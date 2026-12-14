@@ -4,14 +4,13 @@ import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import { useToast } from '../ui/Toast';
 import { useApp } from '../../hooks/useApp';
-import { recordMoodCorrection } from '../../services/feedback';
 import type { FullJournalEntry, Mood } from '../../types';
 
 const MOOD_TEXT: Record<Mood, string> = { Positive: 'Mostly positive', Neutral: 'Mostly neutral', Negative: 'Mostly low' };
 const MOOD_DOT: Record<Mood, string> = { Positive: 'bg-mood-4', Neutral: 'bg-mood-3', Negative: 'bg-mood-1' };
 
 const JournalEntryCard: React.FC<{ entry: FullJournalEntry }> = ({ entry }) => {
-  const { name, locked, updateEntry, removeEntry } = useApp();
+  const { name, updateEntry, removeEntry, correctMood } = useApp();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -21,8 +20,8 @@ const JournalEntryCard: React.FC<{ entry: FullJournalEntry }> = ({ entry }) => {
     if (mood === entry.mood) return;
     const predictedMood = entry.predictedMood ?? entry.mood;
     updateEntry({ ...entry, mood, predictedMood });
-    // With a passcode, corrections are kept without the entry text (they are stored outside the encrypted record).
-    recordMoodCorrection({ entryId: entry.id, user: name, text: locked ? '' : entry.text, predictedMood, predictedEmotions: entry.emotions, correctedMood: mood })
+    // With a passcode, the correction's text is stored encrypted like the rest of the data.
+    correctMood({ entryId: entry.id, user: name, text: entry.text, predictedMood, predictedEmotions: entry.emotions, correctedMood: mood })
       .catch(() => toast('Could not save that correction.', 'error'));
     toast('Thanks. The mood for this entry is updated.');
   };
