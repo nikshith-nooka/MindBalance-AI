@@ -9,7 +9,7 @@ import { personalInsights } from './insights';
 export const MIN_RATED = 2; // sessions with a before and after rating needed before a practice is ranked
 
 export interface Suggestion { id: string; kind: 'breathing' | 'meditation' | 'habit'; title: string; why: string }
-export interface Suggestions { source: 'yours' | 'goals' | 'start'; items: Suggestion[]; note: string }
+export interface Suggestions { source: 'yours' | 'sample' | 'goals' | 'start'; items: Suggestion[]; note: string }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const signed = (x: number) => `${x > 0 ? '+' : ''}${x.toFixed(1)}`;
@@ -54,6 +54,11 @@ export function suggestions(entries: LogEntry[], habits: Habit[], profile: Profi
       why: `Mood ${i.withAvg} on days you did it, against ${i.withoutAvg} on other days (${plural(i.withN + i.withoutN, 'day')}).` });
   }
   if (items.length) {
+    // Habit comparisons use every mood log and ratings may come from sample sessions: any sample entry means this is not only yours.
+    if (entries.some(e => e.sample)) {
+      return { source: 'sample', note: 'Worked out from sample data mixed with anything you logged. Turn off sample data to see your own.',
+        items: items.sort((a, b) => b.score - a.score).slice(0, 4).map(({ score: _, ...s }) => s) };
+    }
     return { source: 'yours', note: 'From your own ratings and logs. They went together for you; that does not prove one caused the other.',
       items: items.sort((a, b) => b.score - a.score).slice(0, 4).map(({ score: _, ...s }) => s) };
   }
