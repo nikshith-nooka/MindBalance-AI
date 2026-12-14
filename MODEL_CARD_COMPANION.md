@@ -10,7 +10,7 @@ The Companion answers in three styles (Listener, Motivator, Mentor). Media Finde
    - Wanting to hurt someone else: step away and call emergency services.
    - "Do I have depression?", medication or dosage questions: the Companion says it cannot diagnose or advise on medication, suggests a doctor or counsellor, and offers to listen.
 2. Greetings, thanks and goodbyes get short replies.
-3. Everything else is matched to the closest of **34 written support topics** (`data/notes.ts`: anxiety, panic, low mood, stress, work, study and exams, sleep, loneliness, relationships, breakup, grief, family, parenting, self-esteem, anger, motivation, overthinking, trauma, substances, eating, abuse, good news, and since 2.2 burnout, health worries, social anxiety, perfectionism, guilt, jealousy, bullying, change and moving, money worries, illness and pain, caring for someone, feeling lost). Each topic has 7 to 14 example messages (359 in all); their vectors are worked out ahead of time (`scripts/embed_notes.ts`), so the first reply only embeds the message; the message is compared with every example using **all-MiniLM-L6-v2** sentence embeddings (int8 ONNX, 23 MB, Apache-2.0, run in the browser with transformers.js). If the model cannot load, a word TF-IDF match over the same examples is used.
+3. Everything else is matched to the closest of **34 written support topics** (`data/notes.ts`: anxiety, panic, low mood, stress, work, study and exams, sleep, loneliness, relationships, breakup, grief, family, parenting, self-esteem, anger, motivation, overthinking, trauma, substances, eating, abuse, good news, and since 2.2 burnout, health worries, social anxiety, perfectionism, guilt, jealousy, bullying, change and moving, money worries, illness and pain, caring for someone, feeling lost). Each topic has 7 to 14 example messages (359 in all); their vectors are worked out ahead of time (`scripts/embed_notes.ts`), so the first reply only embeds the message; the message is compared with every example using **all-MiniLM-L6-v2** sentence embeddings (int8 ONNX, 23 MB, Apache-2.0, run in the browser with transformers.js). Topics are ordered by the mean of their two best-matching examples; the threshold uses the best one. If the model cannot load, a word TF-IDF match over the same examples is used.
 4. Topics the person rated helpful (thumbs under a reply) win when within 0.03 of the best match; topics rated unhelpful give way to a close second. The match must still clear the threshold. Ratings are kept in the person's own record and can be forgotten in Settings.
 5. The style decides how the topic's lines are combined: the **Listener** reflects the feeling and asks an open question (no advice, as in the original persona); the **Motivator** reflects, suggests one small step and encourages; the **Mentor** reflects, offers an idea and asks a question. Lines rotate so the same topic does not repeat itself word for word.
 6. A reply of three words or fewer ("maybe", "not really") stays on the last topic unless it matches another topic strongly (0.5 or more). Below the similarity threshold (0.29), a short follow-up ("yeah", "not really") stays on the previous topic, a personal message gets a gentle "tell me more", and anything else gets a polite "I might not be much help with that one".
@@ -37,7 +37,7 @@ For a mental-health app this is unsafe, and adding guard rails around a model th
 
 ## Does it pick the right topic?
 
-**Everyday messages (2.2)**: 272 messages, 8 per topic (`ml/eval/companion_eval.json`). Before 2.2 (22 topics): right first 52.9 %, top 3 62.5 %. After (34 topics): **90.4 %, top 3 98.5 %**; on the original 22 topics alone 81.8 % -> 92.0 %. Same author as the examples, so an in-app check. Report: [ml/reports/companion_eval.json](ml/reports/companion_eval.json).
+**Everyday messages (2.2)**: 272 messages, 8 per topic (`ml/eval/companion_eval.json`). Before 2.2 (22 topics): right first 52.9 %, top 3 62.5 %. After (34 topics): **90.4 %, top 3 98.5 %**; on the original 22 topics alone 81.8 % -> 92.6 %. Same author as the examples, so an in-app check. Report: [ml/reports/companion_eval.json](ml/reports/companion_eval.json).
 
 ### CounselChat (independent)
 
@@ -48,7 +48,7 @@ Real questions people asked counsellors (CounselChat, MIT), 19 topics that map o
 | Word TF-IDF | 22.5 % | 41.7 % | 4.5 % | 2 of 15 |
 | **MiniLM** | **44.2 %** | **73.5 %** | 4.5 % | 10 of 15 |
 
-**Test with 22 topics (MiniLM, threshold 0.29, 364 questions): right topic first 44.0 %, in the top 3 76.6 %, 4.9 % turned away. With 34 topics (2.2): 38.5 %, 65.1 %, 1.9 % turned away**; the table above is from the 22-topic run. 10 of 15 hand-written off-topic questions were turned away (the off-topic set is not a public benchmark).
+**Test with 22 topics (MiniLM, threshold 0.29, 364 questions): right topic first 44.0 %, in the top 3 76.6 %, 4.9 % turned away. With 34 topics (2.2, ranked by the two best examples): 41.8 %, 71.2 %, 1.9 % turned away**; the table above is from the 22-topic run. 10 of 15 hand-written off-topic questions were turned away (the off-topic set is not a public benchmark).
 
 Read this with care: CounselChat questions are long and often cover several things (a question tagged "depression" may mainly be about a relationship), while each has one tag, so some "wrong" topics are reasonable replies. Chat messages in the app are usually shorter and more direct. The notes were written before any CounselChat question was read.
 
@@ -58,6 +58,6 @@ Speed: MiniLM embeds a message in about 6 ms in Node. In headless Chrome on the 
 
 - It knows 34 topics. It cannot discuss something specific outside them, remember details from earlier in the conversation (beyond the last topic), or write a new reply for an unusual situation. A large cloud model could.
 - Replies are written lines, so they can feel repetitive over a long conversation.
-- Topic matching is right first time for 90.4 % of 272 short everyday messages written for the app (top 3: 98.5 %), but for only 38.5 % of long counselling questions (top 3: 65.1 %, down from 44.0 % and 76.6 % with 22 topics). See [ml/reports/v2_2.md](ml/reports/v2_2.md).
+- Topic matching is right first time for 90.4 % of 272 short everyday messages written for the app (top 3: 98.5 %), but for only 41.8 % of long counselling questions (top 3: 71.2 %, down from 44.0 % and 76.6 % with 22 topics). See [ml/reports/v2_2.md](ml/reports/v2_2.md).
 - The crisis patterns are written rules. They catch all 155 crisis phrasings in `ml/eval/safety_eval.json` and flag 9 of 122 everyday look-alikes such as "I cut myself while cooking dinner", but people express distress in many ways, and indirect messages can be missed. The app says clearly that it is not a crisis service.
 - English only. No diagnosis, ever.
