@@ -1,312 +1,118 @@
-<div align="center">
+# MindBalance AI
 
-# 🌿 MindBalance AI
+A private mental wellness companion that runs entirely in your browser: a journal that reflects back how you feel, quick mood and lifestyle check-ins, a supportive chat with three styles, insights into your patterns, and calming tools (guided breathing, thought reframing, playlist ideas and quick tips).
 
-### *Your Intelligent Mental Health Companion & Emotional Well-Being Tracker*
+There is no API key, no cloud AI and no account server. Your name, entries and feedback stay in your browser (localStorage and IndexedDB). Every answer comes from a small model that runs on your device, a written rule, or text written for the app. It never contacts an outside service: it only loads its own files from wherever it is hosted.
 
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-2.5%20Flash-8E75C2?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Modern-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+> MindBalance AI is not a medical device, does not diagnose, and is not a crisis service. If you are in danger, call your local emergency number. In the US and Canada, call or text 988. In the UK and Ireland, call Samaritans on 116 123.
 
-<p align="center">
-  MindBalance AI is an empathetic, privacy-conscious digital mental health companion designed to foster emotional resilience, mindful reflection, and healthy mental habits through cutting-edge multimodal AI, evidence-informed CBT tools, and interactive mood analytics.
-</p>
+## What each feature uses
 
-[Key Features](#-key-features) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [Project Structure](#-project-structure) • [Safety & Disclaimer](#-safety--medical-disclaimer)
+| Feature | How it works |
+|---|---|
+| **Journal reflection** (mood, feelings, reflection) | An emotion and mood classifier trained on GoEmotions (TF-IDF + logistic regression, 590 kB), read sentence by sentence, plus the feeling words you use about yourself. The reflection names the main feelings, quotes the sentence that carried the most feeling, and closes with a supportive line. Same output as before: `{ summary, mood, emotions }`. You can correct the mood on any entry. |
+| **Daily prompt** | A journal prompt picked from written prompts by your last 5 moods (gentler prompts after low days, savouring prompts after good ones). It stays the same through the day. |
+| **Companion chat** (Listener, Motivator, Mentor) | Safety check, then the message is matched to 23 written support topics with MiniLM sentence embeddings, and the chosen style decides how the reply is put together. Streams word by word like before. Details: [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md). |
+| **Media Finder** (in the chat) | Matches the words in your message ("sleep", "focus", "anxious") and the mood it reads as to 19 playlist ideas, and returns 3 of different kinds (music, meditation, nature sounds, movement, talks). Each opens a YouTube search, as before. |
+| **Wellness report** (Insights) | Rules over your last 30 logs: mood balance, whether your mood is lifting or dipping, same-day patterns with sleep, activity and stress (only with at least 2 days on each side and a clear difference), your most common feelings, and one gentle suggestion. Under 150 words. |
+| **Cognitive reframing** | Looks for 7 common thinking traps (all-or-nothing, labelling, "should" statements, catastrophising, mind reading, blaming yourself, discounting the positive) and gives 3 gentler perspectives. Crisis language gets the crisis reply instead. |
+| **Mindful Media** (Wellness) | 3 playlist ideas of different kinds for Uplifting, Calming or Soothing. |
+| **Quick wellness tip** | Written tips for feeling good, okay or down; never the same tip twice in a row. |
+| **Voice typing** (journal microphone) | Only with on-device speech recognition (Chrome's `processLocally`); the browser downloads its English speech model once. Browsers without on-device recognition don't show the microphone. |
+| **Sign-in and storage** | Enter a name to begin (no password, as before). Entries are stored per name in localStorage; mood corrections in IndexedDB. |
 
----
+The look, layout and colours are the same as the original app.
 
-</div>
+## Safety
 
-## 📖 Table of Contents
+Every journal entry, chat message and reframing thought is checked first (`services/safety.ts`):
 
-- [Overview](#-overview)
-- [Key Features](#-key-features)
-  - [1. Smart Journaling & Voice Dictation](#1-smart-journaling--voice-dictation)
-  - [2. Multi-Persona Emotional Companion](#2-multi-persona-emotional-companion)
-  - [3. Mood & Lifestyle Analytics](#3-mood--lifestyle-analytics)
-  - [4. Evidence-Informed Wellness Toolkit](#4-evidence-informed-wellness-toolkit)
-  - [5. Crisis Intervention & Safety Guardrails](#5-crisis-intervention--safety-guardrails)
-  - [6. Habit Gamification & Streak Tracking](#6-habit-gamification--streak-tracking)
-- [Tech Stack](#-tech-stack)
-- [Architecture & Data Flow](#-architecture--data-flow)
-- [Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Environment Configuration](#environment-configuration)
-  - [Running the Application](#running-the-application)
-- [Project Structure](#-project-structure)
-- [Safety & Medical Disclaimer](#-safety--medical-disclaimer)
-- [Contributing](#-contributing)
-- [License](#-license)
+- **Suicide, self-harm or overdose language** → a dialog (journal and chat) or reply (reframing) with your local emergency number (911, 999, 112), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland). The journal entry is not saved and the chat message is not sent.
+- **Hopelessness** ("I feel hopeless", "I can't take it anymore") → a normal reply plus a line pointing to the same services; the entry's mood is set to low.
+- **Wanting to hurt someone** → step away and call emergency services.
+- **Diagnosis or medication questions** → the app says it cannot diagnose or advise on medication and suggests a doctor or counsellor.
 
----
+The patterns catch all 27 crisis phrasings in `tests/safety.test.ts` and none of the 13 everyday look-alikes ("this homework is killing me", "my phone battery is dead"). They are written rules and can miss indirect messages.
 
-## 🌟 Overview
+## Architecture
 
-Navigating daily emotional fluctuations, stress, and burnout requires both non-judgmental space and constructive self-reflection tools. **MindBalance AI** bridges natural language processing with evidence-informed wellness frameworks (such as Cognitive Behavioral Therapy and mindfulness) to deliver an intuitive companion that:
+![Architecture: you use the React app in your browser; it runs the safety check, the journal classifier, the Companion and the wellness rules, which read the bundled models and written notes; entries are kept in localStorage and mood corrections in IndexedDB. An offline pipeline on the developer machine downloads GoEmotions and CounselChat, trains and tests the classifier, and ships its weights; exported corrections feed back into it.](docs/architecture.svg)
 
-- **Listens without judgment:** Captures thoughts via text or speech dictation.
-- **Extracts emotional insights:** Identifies core moods and nuanced emotions using Gemini 2.5 Flash's structured JSON output schemas.
-- **Promotes balanced perspectives:** Offers Cognitive Behavioral Therapy (CBT) reframing exercises to challenge automatic negative thoughts.
-- **Tracks patterns over time:** Correlates sleep, activity, and stress against emotional health through interactive charts and AI-generated wellness summaries.
-- **Protects privacy:** Stores user records in profile-scoped client-side storage with zero tracking telemetry.
+| Path | Contents |
+|---|---|
+| `components/`, `App.tsx` | Screens and UI (React 19, TypeScript, Tailwind built locally, Recharts) |
+| `services/wellnessService.ts` | Every feature the screens call, same names and shapes as before |
+| `services/emotion.ts` | Journal classifier (TF-IDF + logistic regression), feeling words, reflection |
+| `services/chat.ts`, `services/retrieval.ts` | Companion: safety, intents, note retrieval (MiniLM, TF-IDF fallback), styles |
+| `services/safety.ts` | Crisis and concern patterns, crisis reply |
+| `services/textModel.ts`, `services/runtime.ts` | MiniLM sentence embeddings with transformers.js, pointed at local files only |
+| `services/feedback.ts` | Mood corrections in IndexedDB (Dexie), export |
+| `data/` | Support notes, tips, prompts, playlists, thinking traps |
+| `public/models/` | `emotion-heads.json` (590 kB) and all-MiniLM-L6-v2 int8 ONNX (23 MB) |
+| `ml/`, `scripts/` | Offline pipeline: download with checksums, prepare, extract, train, evaluate |
+| `tests/` | Vitest: safety, classifier parity with scikit-learn, Companion, wellness rules, feedback storage |
 
----
+## Run it
 
-## ✨ Key Features
+Requirements: Node 20+.
 
-### 1. Smart Journaling & Voice Dictation
-- **Speech-to-Text Integration:** Hands-free voice journaling powered by the browser-native Web Speech API.
-- **Context-Aware Daily Prompts:** Gemini 2.5 Flash synthesizes recent logs to formulate personalized, gentle reflection prompts for the day.
-- **Automated Sentiment & Emotion Extraction:** Every entry is processed using strict schema constraints to generate a concise summary, dominant sentiment (`Positive`, `Neutral`, or `Negative`), and granular emotion tags (e.g., *grateful*, *anxious*, *optimistic*).
-
-### 2. Multi-Persona Emotional Companion
-An interactive conversational interface featuring specialized AI companion personas:
-- **🎧 Active Listener:** Employs non-judgmental reflective listening to validate feelings without giving unsolicited advice.
-- **⚡ Motivator:** An upbeat coach delivering positive reinforcement, affirmations, and celebratory encouragement.
-- **🌱 Mentor:** Uses CBT and mindfulness frameworks to guide introspective exploration and inquiry.
-- **🎵 Media Finder:** Detects context and generates targeted YouTube playlist suggestions for calming, uplifting, or focused audio-visual therapy.
-
-### 3. Mood & Lifestyle Analytics
-- **1-Click Emoji Check-Ins:** Quickly log real-time emotional state across varied affective spectrums.
-- **Holistic Lifestyle Tracking:** Record sleep duration (hours), physical activity level (1–5), and stress levels (1–5).
-- **Interactive Visualizations:** Responsive trend charts built with **Recharts** displaying mood trajectories across daily and weekly horizons.
-- **Emotion Frequency Breakdown:** Dynamic tag cloud highlighting top-recurring emotions.
-- **AI-Powered Wellness Reports:** Synthesizes longitudinal data to uncover lifestyle-mood correlations and actionable suggestions.
-
-### 4. Evidence-Informed Wellness Toolkit
-- **Guided Box Breathing:** Calming, rhythmic visual guide with smooth CSS expand/contract keyframe pacing to down-regulate nervous system arousal.
-- **Cognitive Reframer (CBT):** Enter troublesome or intrusive thoughts to receive alternative, constructive, and evidence-grounded perspectives.
-- **Instant Mood-Responsive Tips:** On-demand actionable micro-practices tailored to whether you're feeling down, neutral, or thriving.
-- **Curated Media Recommendations:** Direct search queries for mindfulness soundscapes, ambient meditation music, and motivational talks.
-
-### 5. Crisis Intervention & Safety Guardrails
-- **Automated Distress Detection:** Scans text entries and chat inputs against a comprehensive crisis keyword registry (`self-harm`, `suicide`, etc.).
-- **Immediate Resource Modal:** Prevents conversational hallucinations during emergencies by immediately opening a dedicated modal with 24/7 lifeline contacts:
-  - 🇺🇸 **US & 🇨🇦 Canada:** Call or text `988` (Suicide & Crisis Lifeline)
-  - 🇬🇧 **UK:** Call `111` (NHS Mental Health Services)
-  - International emergency and confidential support links.
-
-### 6. Habit Gamification & Streak Tracking
-- **Streak Counters:** Tracks current consecutive logging days and personal record streaks.
-- **Milestone Recognition:** Visual indicators celebrating consistent self-care routines.
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technology | Description |
-| :--- | :--- | :--- |
-| **Frontend Framework** | [React 19](https://react.dev/) | Modern component-driven UI with functional hooks |
-| **Language** | [TypeScript 5.8](https://www.typescriptlang.org/) | Strict type safety and robust data contracts |
-| **Build Tool & Dev Server** | [Vite 6](https://vitejs.dev/) | Ultra-fast bundling, instant HMR, and asset resolution |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | Utility-first CSS with customized wellness palette and animations |
-| **Artificial Intelligence** | [@google/genai](https://www.npmjs.com/package/@google/genai) | Official Google GenAI SDK running **Gemini 2.5 Flash** |
-| **Data Visualization** | [Recharts 3.1](https://recharts.org/) | Declarative charting library for emotional trend analytics |
-| **Speech Processing** | Web Speech API | Native browser speech recognition for voice journaling |
-| **State & Persistence** | LocalStorage + React Hooks | Profile-isolated local storage for privacy and speed |
-
----
-
-## 📐 Architecture & Data Flow
-
-```
-                      +-----------------------------------------+
-                      |             User Interface              |
-                      |  (Journal, Chat, Analytics, Wellness)   |
-                      +-------------------+---------------------+
-                                          |
-                        +-----------------+-----------------+
-                        |                                   |
-                        v                                   v
-             +--------------------+               +--------------------+
-             | Web Speech API /   |               |   React State &    |
-             | User Text Input    |               |  useLocalStorage   |
-             +---------+----------+               +---------+----------+
-                       |                                    |
-                       v                                    |
-          +------------------------+                        |
-          |  Crisis Keyword Guard  | -- [Detected] --> Emergency Modal
-          +-----------+------------+                        |
-                      | [Passed]                            |
-                      v                                     v
-          +------------------------+              +--------------------+
-          |   Google GenAI SDK     |              | User Isolated Data |
-          |   (Gemini 2.5 Flash)   |              |  `logEntries_{id}` |
-          +-----------+------------+              +--------------------+
-                      |
-        +-------------+-------------+
-        |             |             |
-        v             v             v
-   [Structured   [Multi-turn    [CBT Reframing
-    Sentiment]     Chats]        & Reports]
+```bash
+npm install
+npm run dev            # http://localhost:3000
 ```
 
----
-
-## 🚀 Getting Started
-
-Follow these steps to run the application locally on your machine.
-
-### Prerequisites
-
-Ensure you have the following installed:
-- **Node.js** (v18.0.0 or higher recommended) — [Download Node.js](https://nodejs.org/)
-- **npm** (comes with Node) or **pnpm** / **yarn**
-- A **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/mindbalance-ai.git
-   cd mindbalance-ai
-   ```
-
-2. **Install project dependencies:**
-   ```bash
-   npm install
-   ```
-
-### Environment Configuration
-
-1. Create a `.env.local` file in the root directory (or copy from `.env.example`):
-   ```bash
-   cp .env.example .env.local
-   ```
-
-2. Add your Google Gemini API key to `.env.local`:
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   ```
-
-> 💡 **Note:** Your API key remains private on your machine and is loaded by Vite during development and build time.
-
-### Running the Application
-
-- **Start the development server:**
-  ```bash
-  npm run dev
-  ```
-  The app will be available at `http://localhost:3000` (or the port specified in your console).
-
-- **Create a production build:**
-  ```bash
-  npm run build
-  ```
-
-- **Preview the production build:**
-  ```bash
-  npm run preview
-  ```
-
----
-
-## 📁 Project Structure
-
-```text
-mindbalance-ai/
-├── components/
-│   ├── auth/
-│   │   └── AuthPage.tsx             # Multi-profile login & profile switcher
-│   ├── chat/
-│   │   ├── ChatMessageBubble.tsx    # Message rendering with playlist support
-│   │   ├── ChatPage.tsx             # Persona selection & session coordinator
-│   │   └── ChatWindow.tsx           # Multi-turn streaming chat component
-│   ├── home/
-│   │   ├── HomePage.tsx             # Main dashboard (check-ins, streaks, logs)
-│   │   ├── JournalEditor.tsx        # Voice & text journal with crisis detection
-│   │   ├── JournalEntryCard.tsx     # Display card with sentiment & emotion pills
-│   │   └── LogList.tsx              # Filterable chronological feed of activities
-│   ├── insights/
-│   │   ├── InsightsPage.tsx         # Analytics hub & AI Wellness Report generator
-│   │   └── MoodChart.tsx            # Recharts-based longitudinal mood graph
-│   ├── layout/
-│   │   ├── Layout.tsx               # Primary application wrapper & navigation
-│   │   └── Navbar.tsx               # Responsive header with profile logout
-│   ├── ui/
-│   │   ├── Button.tsx               # Accessible reusable button variants
-│   │   ├── Card.tsx                 # Styled container card
-│   │   ├── Loader.tsx               # Animated feedback spinners
-│   │   └── Modal.tsx                # Accessible overlay modal dialog
-│   └── wellness/
-│       ├── BreathingExercise.tsx    # Animated 4-4-4 box breathing visualizer
-│       ├── CognitiveReframingTool.tsx# CBT negative thought reframing tool
-│       ├── WellnessPage.tsx         # Wellness suite container & micro-tips
-│       └── YouTubeRecommender.tsx   # Mood-based audio-visual recommendation
-├── hooks/
-│   ├── useLocalStorage.ts          # Type-safe, profile-namespaced persistence
-│   └── useSpeechRecognition.ts      # Web Speech API wrapper for speech-to-text
-├── services/
-│   └── geminiService.ts             # Google GenAI SDK schemas, prompts & chat API
-├── utils/
-│   └── gamification.ts              # Streak calculations & logging statistics
-├── constants.tsx                    # System instructions, personas & crisis safety
-├── types.ts                         # Complete TypeScript interfaces & type definitions
-├── index.html                       # HTML5 entry with fonts, SEO & Tailwind script
-├── index.tsx                        # React application bootstrap root
-├── App.tsx                          # Core application state & tab router
-├── vite.config.ts                   # Vite build configuration with alias & env definitions
-├── tsconfig.json                    # Strict TypeScript compiler options
-├── .env.example                     # Environment variables template
-└── README.md                        # Documentation
+```bash
+npm test               # Vitest (79 tests)
+npm run lint           # TypeScript check
+npm run build          # production build in dist/
 ```
 
----
+Everything the app needs is in the repository (about 24 MB of models). Retraining needs Python 3.12 and about 8 MB of downloads; see [DATASET.md](DATASET.md).
 
-## 🔒 Privacy & Local Isolation
+## Results
 
-- **Zero Third-Party Telemetry:** MindBalance AI does not collect behavioral telemetry or track user activity.
-- **Client-Side Profile Storage:** All journal entries, lifestyle metrics, and check-in logs are encrypted within browser `localStorage` keyed uniquely to the active username (`logEntries_{username}`).
-- **Stateless Analysis:** Text sent to the Gemini API is analyzed in transient requests without persisting user identities on remote servers.
+All numbers are measured; full reports are linked.
 
----
+**Journal emotions and mood**, GoEmotions test set (Reddit comments), scored once with the shipped weights. [MODEL_CARD_EMOTION.md](MODEL_CARD_EMOTION.md)
 
-## ⚠️ Safety & Medical Disclaimer
+| Task | Test size | Result |
+|---|---|---|
+| Emotions (27 + neutral) | 5,427 | macro-F1 0.452, micro-F1 0.533 |
+| Mood (Positive / Neutral / Negative) | 5,349 | accuracy 0.703, macro-F1 0.680 (Negative F1 0.568) |
 
-> **MindBalance AI is an AI-powered self-reflection and mental wellness aid, NOT a licensed medical professional, psychiatric clinic, or suicide hotline.**
+Chosen on the validation set over larger TF-IDF vocabularies and over MiniLM embeddings + logistic regression (val emotion macro-F1 0.402 against 0.476, mood 0.655 against 0.675).
 
-The tools, analyses, reframing exercises, and suggestions provided by MindBalance AI are meant solely for educational and personal reflection purposes:
-- It **does not** provide medical diagnosis, clinical psychotherapy, or emergency crisis care.
-- If you or someone you know is experiencing acute emotional distress, suicidal ideation, or a mental health emergency, please immediately contact professional emergency resources:
-  - 🇺🇸 **United States:** Call or text **`988`** to reach the Suicide & Crisis Lifeline, or chat at [988lifeline.org](https://988lifeline.org/).
-  - 🇨🇦 **Canada:** Call or text **`988`** to reach the Suicide Crisis Helpline.
-  - 🇬🇧 **United Kingdom:** Call **`111`** for NHS mental health services or **`116 123`** for Samaritans.
-  - 🌍 **International:** Find a confidential local helpline at [Befrienders Worldwide](https://www.befrienders.org/) or [Find A Helpline](https://findahelpline.com/).
+**Companion topic matching**, real counselling questions (CounselChat), test half scored once: right topic first 44.0 %, in the top 3 76.6 %, 4.9 % turned away. Word TF-IDF matching scored 22.5 % first on val against MiniLM's 44.2 %. [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md)
 
----
+**Small language model trial** (Qwen2.5-0.5B-Instruct, 8-bit, Node on CPU): 1.6 to 7.2 s per reply, and 0 of 3 crisis messages got a crisis line; it gave wound-care steps and painkiller advice for "I have been cutting myself again". Not used.
 
-## 🤝 Contributing
+**Speed** (built app, headless Chrome, Apple Silicon Mac, 3 fresh sessions): 
 
-Contributions make the open-source community a supportive and inspiring place to learn and build. Any contributions you make are **greatly appreciated**.
+| Action | Time |
+|---|---|
+| Save & Reflect (journal reflection) | 53 to 87 ms |
+| First Companion reply (loads the 23 MB embedding model) | 2.1 to 2.3 s |
+| Later Companion replies | 9 to 20 ms |
+| Reframing | 13 to 14 ms |
 
-1. **Fork the Project**
-2. **Create your Feature Branch:**
-   ```bash
-   git checkout -b feature/AmazingFeature
-   ```
-3. **Commit your Changes:**
-   ```bash
-   git commit -m "Add some AmazingFeature"
-   ```
-4. **Push to the Branch:**
-   ```bash
-   git push origin feature/AmazingFeature
-   ```
-5. **Open a Pull Request**
+**Browser check**: every screen at 1440 px and 390 px wide, with light and dark colour-scheme preference: no console errors and no requests outside the app's own address.
 
----
+## Data sources and licences
 
-## 📄 License
+- **GoEmotions** (Google Research), Apache-2.0. Classifier training and test.
+- **CounselChat** (nbertagnolli), MIT. Companion test only (questions, never the answers).
+- **all-MiniLM-L6-v2** (sentence-transformers), Apache-2.0; ONNX export by Xenova.
+- **Inter** font (Rasmus Andersson), SIL Open Font License 1.1, bundled via @fontsource.
+- Support notes, tips, prompts, playlists, thinking traps and safety patterns are written for this app.
 
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/data_manifest.json).
 
----
+## Limitations
 
-<div align="center">
-  <sub>Built with care for mindful, healthy living. If you find MindBalance AI helpful, please consider starring ⭐️ this repository!</sub>
-</div>
+- **Narrower than a large cloud model.** The Companion knows 23 topics and does not remember a conversation beyond its last topic; it cannot discuss something specific outside its notes or write a new reply for an unusual situation. The journal reflection quotes your own sentence instead of writing a fresh summary. Tips, prompts, reports and reframes come from written text and rules, so they are more predictable and less varied.
+- **The classifier was trained on Reddit comments, not journals**, and there is no openly licensed journal dataset to test on. It often calls low entries Neutral (Negative F1 0.568 on the test set). You can correct the mood on any entry.
+- **Topic matching is imperfect**: right first time for about 4 in 10 long counselling questions.
+- **Safety patterns are rules.** They are tuned to over-trigger rather than miss, but can still miss indirect expressions of distress.
+- **English only.**
+- **Data stays on one device.** There is no sync, and clearing the browser's site data deletes your entries. As in the original app there is no password: anyone using the same browser can open an entry list by typing the same name.
+- **Playlist links open YouTube** in a new tab when you click them; that is the only time the app leads you to another site.
