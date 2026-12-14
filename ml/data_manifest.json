@@ -1,0 +1,13 @@
+{
+ "goemotions/test-00000-of-00001.parquet": "fd0953e535ba2569edc6a1daaa1133f8e4b9071691d540c9bab812fda132bc26",
+ "goemotions/train-00000-of-00001.parquet": "b7d74279616ae7c9b8374ab62ea9f9d6504d36a577bb17f745d720dc2b0d4e76",
+ "goemotions/validation-00000-of-00001.parquet": "d46ad5633c4fa41829d22d549743a7bf858d94129536a02af7280c281db5e63a",
+ "goemotions@": "google-research-datasets/go_emotions@add492243ff905527e67aeb8b80c082af02207c3",
+ "counsel-chat/20220401_counsel_chat.csv": "886b7f26ac232f83fa14eb3277b8b00a74ad5550ad37a5cfe4dc2c9b0da3d895",
+ "counsel-chat@": "nbertagnolli/counsel-chat@17501f72697cf8018aaf496162e9dc1408a64e67",
+ "models/minilm/config.json": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+ "models/minilm/tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+ "models/minilm/tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+ "models/minilm/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+ "models/minilm/onnx/model_quantized.onnx": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+}
