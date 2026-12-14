@@ -22,10 +22,7 @@ const useSpeechRecognition = () => {
     if (typeof window === 'undefined') return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      console.warn("Speech recognition not supported in this browser.");
-      return;
-    }
+    if (!SpeechRecognition) return; // no microphone button in this browser
     
     const recognition = new SpeechRecognition();
     if (!('processLocally' in recognition) || typeof SpeechRecognition.available !== 'function') return;
@@ -49,21 +46,19 @@ const useSpeechRecognition = () => {
     
     recognition.onerror = (event: any) => {
       console.error('Speech recognition error', event.error);
-      if(isListening) setIsListening(false);
+      setIsListening(false);
     };
     
-    recognition.onend = () => {
-      if(isListening) setIsListening(false);
-    };
+    recognition.onend = () => setIsListening(false);
     
     recognitionRef.current = recognition;
 
     return () => {
-        if (recognitionRef.current) {
-            recognitionRef.current.stop();
-        }
+      recognition.stop();
+      recognitionRef.current = null;
     };
-  }, [isListening]);
+    // Created once: re-creating it when listening starts used to stop the recognizer that had just started.
+  }, []);
 
   const startListening = async () => {
     if (recognitionRef.current && !isListening) {
