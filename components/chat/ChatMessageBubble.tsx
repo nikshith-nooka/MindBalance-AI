@@ -1,57 +1,33 @@
-
 import React from 'react';
-import { ChatMessage, YouTubePlaylist } from '../../types';
+import Icon from '../ui/Icon';
+import type { ChatMessage, YouTubePlaylist } from '../../types';
 
-interface ChatMessageProps {
-  message: ChatMessage;
-}
+const PlaylistBubble: React.FC<{ playlists: YouTubePlaylist[] }> = ({ playlists }) => (
+  <div className="max-w-[85%] sm:max-w-md rounded-3xl rounded-bl-lg bg-sunken px-4 py-3">
+    <p className="font-medium text-ink text-sm mb-2">A few ideas to listen to. Each opens a YouTube search in a new tab.</p>
+    <ul className="grid gap-2">
+      {playlists.map(p => (
+        <li key={p.query}>
+          <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(p.query)}`} target="_blank" rel="noopener noreferrer"
+            className="row flex items-center gap-3 px-3 py-2.5 hover:bg-accent-soft transition-colors">
+            <span className="w-8 h-8 rounded-full bg-accent-soft text-accent grid place-items-center shrink-0"><Icon name="play" className="w-4 h-4" filled /></span>
+            <span className="text-sm font-medium text-ink">{p.title}<span className="sr-only"> (opens in a new tab)</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
-const PlaylistBubble: React.FC<{ playlists: YouTubePlaylist[] }> = ({ playlists }) => {
-    return (
-        <div className="max-w-xs md:max-w-md lg:max-w-lg px-4 py-3 rounded-2xl bg-base-200 text-text-primary rounded-bl-lg">
-            <p className="font-semibold text-sm mb-2">Here are some playlists I found for you:</p>
-            <div className="space-y-2">
-                {playlists.map((playlist, index) => (
-                    <a
-                        key={index}
-                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(playlist.query)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center p-2 bg-white hover:bg-violet-50 rounded-lg transition-colors group border border-base-300"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-primary mr-3 flex-shrink-0">
-                            <path fillRule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.647c1.295.742 1.295 2.545 0 3.286L7.279 20.99c-1.25.717-2.779-.217-2.779-1.643V5.653z" clipRule="evenodd" />
-                        </svg>
-                        <span className="text-sm font-medium text-text-primary group-hover:text-primary">{playlist.title}</span>
-                    </a>
-                ))}
-            </div>
-        </div>
-    )
-}
-
-const ChatMessageBubble: React.FC<ChatMessageProps> = ({ message }) => {
+const ChatMessageBubble: React.FC<{ message: ChatMessage }> = ({ message }) => {
   const isUser = message.role === 'user';
-
-  if (message.type === 'playlist') {
-      return (
-          <div className="flex justify-start animate-fade-in">
-              <PlaylistBubble playlists={message.playlists} />
-          </div>
-      )
-  }
-
+  if (message.type === 'playlist') return <div className="flex justify-start"><PlaylistBubble playlists={message.playlists} /></div>;
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <div
-        className={`max-w-xs md:max-w-md lg:max-w-lg px-4 py-3 rounded-2xl ${
-          isUser
-            ? 'bg-primary text-white rounded-br-lg'
-            : 'bg-base-200 text-text-primary rounded-bl-lg'
-        }`}
-      >
-        <p className="text-sm break-words">{message.text}</p>
-      </div>
+      <p className={`max-w-[85%] sm:max-w-md px-4 py-3 rounded-3xl break-words leading-relaxed
+        ${isUser ? 'bg-accent text-on-accent rounded-br-lg' : 'bg-sunken text-ink rounded-bl-lg font-serif'}`}>
+        <span className="sr-only">{isUser ? 'You: ' : 'Companion: '}</span>{message.text}
+      </p>
     </div>
   );
 };
