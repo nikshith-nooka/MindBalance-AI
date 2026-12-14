@@ -39,13 +39,15 @@ const LifestyleLogCard: React.FC<{ entry: LifestyleLog }> = ({ entry }) => (
 
 interface LogListProps {
   entries: LogEntry[];
+  updateEntry: (entry: LogEntry) => void;
+  username: string;
 }
 
-const LogList: React.FC<LogListProps> = ({ entries }) => {
+const LogList: React.FC<LogListProps> = ({ entries, updateEntry, username }) => {
   const renderEntry = (entry: LogEntry) => {
     switch(entry.type) {
       case 'journal':
-        return <JournalEntryCard key={entry.id} entry={entry} />;
+        return <JournalEntryCard key={entry.id} entry={entry} updateEntry={updateEntry} username={username} />;
       case 'mood':
         return <MoodCheckInCard key={entry.id} entry={entry} />;
       case 'lifestyle':
