@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { newId } from '../../utils/id';
 import { LogEntry, GamificationStats, MoodCheckIn, LifestyleLog } from '../../types';
 import JournalEditor from './JournalEditor';
 import LogList from './LogList';
@@ -34,7 +35,7 @@ const MoodCheckin: React.FC<{ onCheckIn: (mood: MoodCheckIn) => void }> = ({ onC
             <h3 className="font-bold text-center mb-4">Quick Check-in</h3>
             <div className="grid grid-cols-4 gap-2">
                 {MOOD_OPTIONS.map(({ mood, icon, label }) => (
-                    <button key={label} onClick={() => onCheckIn({ id: new Date().toISOString(), date: new Date().toISOString(), type: 'mood', mood, moodIcon: icon })} className="flex flex-col items-center p-2 rounded-lg hover:bg-base-200 transition-colors text-center">
+                    <button key={label} onClick={() => onCheckIn({ id: newId(), date: new Date().toISOString(), type: 'mood', mood, moodIcon: icon })} className="flex flex-col items-center p-2 rounded-lg hover:bg-base-200 transition-colors text-center">
                         <span className="text-3xl">{icon}</span>
                         <span className="text-xs mt-1 text-text-secondary">{label}</span>
                     </button>
@@ -51,7 +52,7 @@ const LifestyleTracker: React.FC<{ onLog: (log: LifestyleLog) => void }> = ({ on
 
     const handleLog = () => {
         onLog({
-            id: new Date().toISOString(),
+            id: newId(),
             date: new Date().toISOString(),
             type: 'lifestyle',
             sleep,
