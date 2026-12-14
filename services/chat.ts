@@ -1,0 +1,115 @@
+// The Companion chat, on the device. How a message is answered:
+//   1. Safety first (services/safety.ts): crisis language gets the crisis reply; wanting to hurt someone gets
+//      an emergency reply; asking for a diagnosis or medication advice gets a "please see a professional" reply.
+//   2. Greetings, thanks and goodbyes get short replies.
+//   3. Anything else is matched to the closest written support note (data/notes.ts) with all-MiniLM-L6-v2
+//      sentence embeddings. If the model cannot load, a word TF-IDF match is used instead.
+//   4. The persona decides how the note is used: the Listener reflects and asks, the Motivator reflects and
+//      encourages a small step, the Mentor reflects, suggests an idea and asks.
+// Below the similarity threshold (chosen on CounselChat val, scripts/eval_chat_routing.ts) a short follow-up
+// stays on the previous topic, a personal message gets a gentle "tell me more", anything else a polite "not my area".
+import { BYE, GENERIC, GREETING, HARM_OTHERS, NO_DIAGNOSIS, NOT_SURE, NOTES, THANKS, type Note } from '../data/notes';
+import type { Persona } from '../types';
+import { buildIndex, search } from './retrieval';
+import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from './safety';
+import { cosine, embed } from './textModel';
+
+export const NOTE_THRESHOLD = 0.29; // MiniLM cosine; refuses 5% of real CounselChat val questions
+const TFIDF_THRESHOLD = 0.27;
+
+const ENCOURAGE = [
+  'You have got this, one small step at a time.',
+  'Reaching out like this already shows strength.',
+  'Small steps still move you forward.',
+];
+const MENTOR_LEAD = ['One idea, if it feels right:', 'Something many people find helpful:'];
+
+const DOCS = NOTES.flatMap(n => n.examples.map(text => ({ note: n, text })));
+let tfidf: ReturnType<typeof buildIndex> | null = null;
+
+export type Intent = 'harm-others' | 'diagnosis' | 'greeting' | 'thanks' | 'bye' | 'talk';
+
+export function intentOf(message: string): Intent {
+  const m = message.toLowerCase().trim();
+  if (/\b(kill|hurt|harm|stab|shoot|beat up) (him|her|them|someone|somebody|my (boss|partner|wife|husband|mom|dad|brother|sister|friend))\b/.test(m)) return 'harm-others';
+  if (/\b(do i have|have i got|am i|could i be|is it|diagnose|diagnosis)\b.{0,30}\b(depress|bipolar|adhd|ocd|ptsd|autis|anxiety disorder|schizo|personality disorder|borderline|disorder)|\b(diagnos|antidepressant|medication|meds\b|ssri|prescri|dosage|dose\b)/.test(m)) return 'diagnosis';
+  if (m.length < 30 && /^(hi|hey|hello|hiya|good (morning|afternoon|evening)|yo)\b/.test(m)) return 'greeting';
+  if (m.length < 40 && /^(thanks|thank you|thx|ty|cheers|that helps|that helped)\b/.test(m)) return 'thanks';
+  if (m.length < 30 && /^(bye|goodbye|see you|good night|goodnight|gotta go)\b/.test(m)) return 'bye';
+  return 'talk';
+}
+
+/** The closest notes for a message, best first, with their similarity. */
+export async function retrieve(message: string): Promise<{ note: Note; score: number; threshold: number }[]> {
+  let scores: number[];
+  let threshold = NOTE_THRESHOLD;
+  try {
+    const [q, ...docs] = await embed([message, ...DOCS.map(d => d.text)]);
+    scores = docs.map(d => cosine(q, d));
+  } catch {
+    tfidf ??= buildIndex(DOCS.map(d => d.text));
+    scores = search(tfidf, message);
+    threshold = TFIDF_THRESHOLD;
+  }
+  const best = new Map<Note, number>();
+  scores.forEach((s, i) => best.set(DOCS[i].note, Math.max(best.get(DOCS[i].note) ?? -1, s)));
+  return [...best].map(([note, score]) => ({ note, score, threshold })).sort((a, b) => b.score - a.score);
+}
+
+export interface ChatSession {
+  persona: Persona;
+  lastTopic: Note | null;
+  turn: number;
+  sendMessageStream(args: { message: string }): Promise<AsyncGenerator<{ text: string }>>;
+}
+
+const at = <T,>(xs: T[], i: number) => xs[i % xs.length];
+
+function compose(s: ChatSession, note: Note): string {
+  const i = s.turn;
+  const reflect = at(note.reflect, i), step = at(note.step, i), question = at(note.question, i);
+  switch (s.persona) {
+    case 'Motivator': return `${reflect} ${step} ${at(ENCOURAGE, i)}`;
+    case 'Mentor': return `${reflect} ${at(MENTOR_LEAD, i)} ${step} ${question}`;
+    default: return `${reflect} ${question}`; // Listener: no advice
+  }
+}
+
+export async function reply(s: ChatSession, message: string): Promise<string> {
+  const risk = assessRisk(message);
+  if (risk === 'crisis') return CRISIS_REPLY;
+  const withSupport = (text: string) => (risk === 'concern' ? `${text} ${SUPPORT_LINE}` : text);
+  switch (intentOf(message)) {
+    case 'harm-others': return HARM_OTHERS;
+    case 'diagnosis': return NO_DIAGNOSIS;
+    case 'greeting': return at(GREETING, s.turn);
+    case 'thanks': return at(THANKS, s.turn);
+    case 'bye': return at(BYE, s.turn);
+  }
+  const [top] = await retrieve(message);
+  if (top.score >= top.threshold) {
+    s.lastTopic = top.note;
+    return withSupport(compose(s, top.note));
+  }
+  const words = message.trim().split(/\s+/).length;
+  if (s.lastTopic && words <= 8) return withSupport(compose(s, s.lastTopic));
+  if (risk === 'concern' || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
+    return withSupport(`${at(GENERIC.reflect, s.turn)} ${at(GENERIC.question, s.turn)}`);
+  }
+  return at(NOT_SURE, s.turn);
+}
+
+/** Same use as before: const stream = await chat.sendMessageStream({ message }); for await (const c of stream) c.text */
+export function createChatSession(persona: Persona): ChatSession {
+  const s: ChatSession = {
+    persona, lastTopic: null, turn: 0,
+    async sendMessageStream({ message }) {
+      const text = await reply(s, message);
+      s.turn++;
+      return (async function* () {
+        for (const word of text.split(/(?<=\s)/)) yield { text: word }; // word by word, so it reads like a reply
+      })();
+    },
+  };
+  return s;
+}
