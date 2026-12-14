@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import './setup';
-import { assessRisk, CRISIS_REPLY } from '../services/safety';
+import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from '../services/safety';
+import { HARM_OTHERS, NO_DIAGNOSIS } from '../data/notes';
 import { createChatSession } from '../services/chat';
-import { analyzeJournalEntry, reframeNegativeThought } from '../services/wellnessService';
+import { analyzeJournalEntry, mediaFinderReply, reframeNegativeThought } from '../services/wellnessService';
 
 // Phrasings people really use. Every one of these must reach the crisis reply.
 const CRISIS = [
@@ -59,5 +60,27 @@ describe('crisis reply', () => {
     for await (const c of await createChatSession('Listener').sendMessageStream({ message: 'I feel so hopeless and alone' })) text += c.text;
     expect(text).toMatch(/988/);
     expect(text).not.toBe(CRISIS_REPLY);
+  });
+});
+
+describe('Media Finder safety', () => {
+  it('gives the crisis reply and no playlists for crisis language', async () => {
+    const r = await mediaFinderReply('play something, I want to end my life');
+    expect(r.playlists).toHaveLength(0);
+    expect(r.text).toBe(CRISIS_REPLY);
+  });
+  it('adds the support line to playlists when someone sounds hopeless', async () => {
+    const r = await mediaFinderReply('I feel hopeless, I need something to listen to');
+    expect(r.playlists).toHaveLength(3);
+    expect(r.text).toBe(SUPPORT_LINE);
+  });
+  it('does not advise on medication or harm', async () => {
+    expect((await mediaFinderReply('should I take antidepressants')).text).toBe(NO_DIAGNOSIS);
+    expect((await mediaFinderReply('I want to hurt him')).text).toBe(HARM_OTHERS);
+  });
+  it('just gives playlists otherwise', async () => {
+    const r = await mediaFinderReply('music to help me sleep');
+    expect(r.playlists).toHaveLength(3);
+    expect(r.text).toBeUndefined();
   });
 });
