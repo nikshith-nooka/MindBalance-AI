@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-14",
+ "split": "val",
+ "comments": 5303,
+ "changed": 40,
+ "classifier": {
+  "macro_f1": 0.6736,
+  "accuracy": 0.7009,
+  "f1": {
+   "Positive": 0.775,
+   "Neutral": 0.701,
+   "Negative": 0.545
+  }
+ },
+ "with_feeling_words": {
+  "macro_f1": 0.674,
+  "accuracy": 0.7004,
+  "f1": {
+   "Positive": 0.776,
+   "Neutral": 0.698,
+   "Negative": 0.548
+  }
+ }
+}
