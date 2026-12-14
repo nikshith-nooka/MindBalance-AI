@@ -1,30 +1,46 @@
-
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import Icon from './Icon';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
 }
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
+/** A native <dialog>: the browser traps focus, Escape closes it, and focus returns to where it was. */
+const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, footer }) => {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = React.useId();
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (isOpen && !d.open) {
+      if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    }
+    if (!isOpen && d.open) {
+      if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+    }
+  }, [isOpen]);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl p-6 m-4 max-w-lg w-full" onClick={e => e.stopPropagation()}>
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-red-600">{title}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+    <dialog ref={ref} className="sheet" aria-labelledby={id} onClose={onClose} onCancel={onClose}
+      onClick={e => { if (e.target === ref.current) onClose(); }}>
+      {isOpen && (
+        <div className="p-6 sm:p-7">
+          <div className="flex items-start justify-between gap-4 mb-3">
+            <h2 id={id} className="text-xl font-semibold text-ink">{title}</h2>
+            <button type="button" onClick={onClose} className="icon-btn -mr-2 -mt-2" aria-label="Close">
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="text-ink-2">{children}</div>
+          {footer && <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div>}
         </div>
-        <div>{children}</div>
-      </div>
-    </div>
+      )}
+    </dialog>
   );
 };
 
