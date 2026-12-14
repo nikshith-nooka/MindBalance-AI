@@ -119,10 +119,10 @@ Chosen on the validation set over larger TF-IDF vocabularies and over MiniLM emb
 | Set | Before (22 topics) | After (34 topics) |
 |---|---|---|
 | Everyday messages, 272 (right first / in top 3) | 52.9 % / 62.5 % | **90.4 % / 98.5 %** |
-| Same set, original 22 topics only | 81.8 % / 96.6 % | 92.0 % / 98.9 % |
-| CounselChat counselling questions, 364 (right first / in top 3) | 44.0 % / 76.6 % | 38.5 % / 65.1 % |
+| Same set, original 22 topics only | 81.8 % / 96.6 % | 92.6 % / 98.3 % |
+| CounselChat counselling questions, 364 (right first / in top 3) | 44.0 % / 76.6 % | 41.8 % / 71.2 % |
 
-The everyday set was written for the app (same author as the examples, so not an independent benchmark). On the independent CounselChat questions, which are long and carry one tag each, the extra topics take some answers and the score went down; see the report for the breakdown.
+The everyday set was written for the app (same author as the examples, so not an independent benchmark). On the independent CounselChat questions, which are long and carry one tag each, the extra topics take some answers and the score is still below 2.1, even after ranking topics by their two best examples (which recovered 3 to 6 points); see the report.
 
 **Small language model trial** (Qwen2.5-0.5B-Instruct, 8-bit, Node on CPU): 1.6 to 7.2 s per reply, and 0 of 3 crisis messages got a crisis line; it gave wound-care steps and painkiller advice for "I have been cutting myself again". Not used.
 
@@ -153,7 +153,7 @@ Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/
 
 - **Narrower than a large cloud model.** The Companion knows 34 topics and does not remember a conversation beyond its last topic (it does remember the topics you rate). The journal reflection quotes your own sentence instead of writing a fresh summary. Tips, prompts, snapshots and reframes come from written text and rules.
 - **The classifier was trained on Reddit comments, not journals.** It often calls low entries Neutral (Negative F1 0.568 on the test set). You can correct the mood on any entry.
-- **Topic matching is imperfect**: right first time for about 9 in 10 short everyday messages, but under 4 in 10 long counselling questions.
+- **Topic matching is imperfect**: right first time for about 9 in 10 short everyday messages, but about 4 in 10 long counselling questions.
 - **Safety patterns are rules.** They are tuned to over-trigger rather than miss, but can still miss indirect expressions of distress.
 - **English only.**
 - **Data stays on one device.** There is no sync yet, and clearing the browser's site data deletes your entries. Without a passcode, anyone using the same browser can open your space by typing your name.
