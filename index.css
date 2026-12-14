@@ -3,3 +3,160 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Design tokens. Light: a lavender morning with sage and sky. Dark: the same palette at night, for journaling in bed.
+   Values are "R G B" so Tailwind can add opacity. Text pairs are checked for WCAG AA (4.5:1). */
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: 244 242 250;
+    --canvas-2: 234 242 246;
+    --surface: 255 255 255;
+    --glass: 255 255 255 / 0.72;
+    --glass-line: 255 255 255 / 0.9;
+    --sunken: 236 233 245;
+    --line: 220 215 235;
+    --ink: 30 27 46;
+    --ink-2: 88 83 110;
+    --accent: 96 80 172;
+    --accent-2: 64 108 150;
+    --on-accent: 255 255 255;
+    --accent-soft: 230 225 248;
+    --sage: 61 112 88;
+    --sage-soft: 222 238 228;
+    --sky: 56 104 146;
+    --sky-soft: 222 235 245;
+    --peach: 247 228 216;
+    --danger: 166 52 66;
+    --mood-1: 120 112 186;
+    --mood-2: 150 160 206;
+    --mood-3: 150 178 196;
+    --mood-4: 120 186 150;
+    --mood-5: 226 182 92;
+    --shadow: 52 40 110;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --canvas: 21 19 31;
+    --canvas-2: 15 24 32;
+    --surface: 33 30 48;
+    --glass: 36 33 54 / 0.66;
+    --glass-line: 255 255 255 / 0.07;
+    --sunken: 27 25 41;
+    --line: 58 54 80;
+    --ink: 236 233 245;
+    --ink-2: 172 166 194;
+    --accent: 176 162 240;
+    --accent-2: 128 172 214;
+    --on-accent: 21 19 31;
+    --accent-soft: 52 46 84;
+    --sage: 146 200 172;
+    --sage-soft: 34 52 46;
+    --sky: 142 186 224;
+    --sky-soft: 30 44 60;
+    --peach: 64 46 44;
+    --danger: 240 140 152;
+    --mood-1: 140 132 210;
+    --mood-2: 160 168 216;
+    --mood-3: 136 166 186;
+    --mood-4: 120 190 152;
+    --mood-5: 230 190 104;
+    --shadow: 0 0 0;
+  }
+
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    background-image: linear-gradient(160deg, rgb(var(--canvas)) 0%, rgb(var(--canvas-2)) 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  ::selection { background: rgb(var(--accent) / 0.25); color: rgb(var(--ink)); }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 0.5rem; }
+  input, textarea, select { caret-color: rgb(var(--accent)); }
+  input[type='range'] { accent-color: rgb(var(--accent)); }
+  input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--accent)); }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  [hidden] { display: none !important; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  /* Frosted card: the one surface style. Large radius for sections, smaller for rows inside them. */
+  .glass {
+    background: rgb(var(--glass));
+    border: 1px solid rgb(var(--glass-line));
+    box-shadow: 0 12px 32px -18px rgb(var(--shadow) / 0.28);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .card { @apply glass rounded-card p-5 sm:p-6; }
+  .row { @apply rounded-2xl bg-surface/70 border border-line/60; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 min-h-[44px] text-[0.95rem] font-semibold select-none
+      disabled:opacity-50 disabled:cursor-not-allowed;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, box-shadow 160ms ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn-primary {
+    @apply btn text-on-accent;
+    background-image: linear-gradient(120deg, rgb(var(--accent)), rgb(var(--accent-2)));
+    box-shadow: 0 8px 20px -10px rgb(var(--accent) / 0.7);
+  }
+  .btn-secondary { @apply btn bg-surface/80 text-ink border border-line hover:bg-surface; }
+  .btn-quiet { @apply btn bg-transparent text-accent hover:bg-accent-soft px-3; }
+  .btn-danger { @apply btn bg-transparent text-danger border border-danger/40 hover:bg-danger/10; }
+  .icon-btn {
+    @apply inline-flex shrink-0 items-center justify-center rounded-full w-11 h-11 text-ink-2 hover:text-ink hover:bg-sunken;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  .chip {
+    @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 min-h-[40px] text-sm font-medium border border-line bg-surface/70 text-ink
+      cursor-pointer select-none;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip[aria-pressed='true'], .chip[aria-checked='true'], .chip:has(input:checked) {
+    @apply bg-accent-soft border-accent/60 text-ink;
+  }
+
+  .chip:has(input:focus-visible) { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
+
+  .field {
+    @apply w-full rounded-2xl border border-line bg-surface/80 px-4 py-3 text-ink placeholder:text-ink-2/80
+      focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .label { @apply block text-sm font-semibold text-ink mb-1.5; }
+  .hint { @apply text-sm text-ink-2; }
+  .writing { @apply font-serif text-[1.075rem] leading-[1.75]; }
+
+  .skeleton { @apply rounded-xl bg-sunken; animation: pulse-soft 1.6s ease-in-out infinite; }
+}
+
+@keyframes pulse-soft { 50% { opacity: 0.55; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.enter { animation: rise 320ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.typing span { animation: dot 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+/* Dialogs use the native <dialog>: focus is trapped and Escape closes it. */
+dialog.sheet { @apply glass text-ink rounded-card p-0 w-[min(34rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)]; background: rgb(var(--surface)); }
+dialog.sheet::backdrop { background: rgb(var(--canvas-2) / 0.6); backdrop-filter: blur(6px); }
+dialog.sheet[open] { animation: rise 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* Reduced motion: from the system setting, or "Reduce motion" in the app. Fades stay; movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+[data-motion='reduce'] *, [data-motion='reduce'] *::before, [data-motion='reduce'] *::after {
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important;
+}
