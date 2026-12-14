@@ -1,13 +1,14 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ChatMessage, Persona } from '../../types';
-import { createChatSession, getChatYouTubeRecommendations } from '../../services/geminiService';
+import { createChatSession, getChatYouTubeRecommendations } from '../../services/wellnessService';
 import ChatMessageBubble from './ChatMessageBubble';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Modal from '../ui/Modal';
-import { CRISIS_KEYWORDS, CRISIS_HELPLINE_MESSAGE } from '../../constants';
-import type { Chat } from '@google/genai';
+import { CRISIS_HELPLINE_MESSAGE } from '../../constants';
+import { isCrisis } from '../../services/safety';
+import type { ChatSession } from '../../services/chat';
 
 
 interface ChatWindowProps {
@@ -20,7 +21,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isCrisisModalOpen, setIsCrisisModalOpen] = useState(false);
-    const chatSession = useRef<Chat | null>(null);
+    const chatSession = useRef<ChatSession | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -39,8 +40,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
     const handleSend = async () => {
         if (!input.trim()) return;
         
-        const lowercasedInput = input.toLowerCase();
-        if (CRISIS_KEYWORDS.some(keyword => lowercasedInput.includes(keyword))) {
+        if (isCrisis(input)) {
             setIsCrisisModalOpen(true);
             return;
         }
@@ -63,7 +63,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
                 }
             } catch (error) {
                 console.error("Media Finder error:", error);
-                const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "I'm having trouble finding media right now. Please try again later." };
+                const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "Sorry, I couldn't find anything just now. Please try again." };
                 setMessages(prev => [...prev, errorMessage]);
             } finally {
                 setIsLoading(false);
@@ -88,7 +88,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
                 }
             } catch (error) {
                 console.error("Chat error:", error);
-                const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "I'm having trouble connecting right now. Please try again later." };
+                const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "Sorry, something went wrong on my side. Please try sending that again." };
                 setMessages(prev => [...prev, errorMessage]);
             } finally {
                 setIsLoading(false);
@@ -97,7 +97,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
     };
 
     return (
-        <Card className="flex-grow flex flex-col h-full">
+        <Card className="flex-grow flex flex-col min-h-0">
             <div className="flex-grow overflow-y-auto pr-2 space-y-4 mb-4">
                 {messages.map((msg) => (
                     <ChatMessageBubble key={msg.id} message={msg} />
