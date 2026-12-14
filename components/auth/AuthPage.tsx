@@ -44,7 +44,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLogin }) => {
             />
           </div>
           <Button type="submit" className="w-full">
-            Login / Sign Up
+            Get Started
           </Button>
         </form>
       </Card>
