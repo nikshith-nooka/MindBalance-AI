@@ -38,9 +38,9 @@ const ChatPage: React.FC = () => {
     }
 
     return (
-        <div className="flex flex-col h-[calc(100vh-10rem)]">
+        <div className="flex flex-col h-[calc(100dvh-12rem)]">
             <h2 className="text-xl font-bold text-text-primary mb-2 text-center">Emotional Companion</h2>
-            <p className="text-text-secondary mb-4 text-center">Choose a persona and start a conversation.</p>
+            <p className="text-text-secondary mb-4 text-center">Choose how you'd like me to support you, then start talking.</p>
             <PersonaSelector selected={persona} onSelect={handlePersonaChange} disabled={isChatActive} />
             <ChatWindow key={key} persona={persona} onChatStateChange={setIsChatActive} />
         </div>
