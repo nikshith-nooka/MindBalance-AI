@@ -2,10 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { button, click, fakeApp, mount, settle, type } from './helpers';
 import ChatPage from '../components/chat/ChatPage';
+import { DEFAULT_PROFILE } from '../services/accounts';
 
 describe('companion styles', () => {
   it('start in the style picked during onboarding, and can be changed mid-conversation, which starts a new one', async () => {
-    const { Wrap } = fakeApp({ profile: { goals: ['sleep'], companion: 'Motivator', reminder: null, journalStyle: 'prompt', onboarding: 'done', favourites: [] } });
+    const { Wrap } = fakeApp({ profile: { ...DEFAULT_PROFILE, goals: ['sleep'], companion: 'Motivator', onboarding: 'done' } });
     const { el } = await mount(<Wrap><ChatPage /></Wrap>);
     const radio = (n: string) => [...el.querySelectorAll('[role=radio]')].find(r => r.textContent?.startsWith(n))!;
     expect(radio('Motivator').getAttribute('aria-checked')).toBe('true');
