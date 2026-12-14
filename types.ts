@@ -40,6 +40,8 @@ export interface PracticeLog extends Base {
   kind: 'breathing' | 'meditation';
   minutes: number;
   session?: string;
+  before?: MoodLevel; // optional "how do you feel?" before and after the session, for "Things that seemed to help you"
+  after?: MoodLevel;
 }
 
 export type LogEntry = FullJournalEntry | MoodCheckIn | LifestyleLog | PracticeLog;
@@ -51,6 +53,7 @@ export type ChatMessage = {
 } & ({
   type: 'text';
   text: string;
+  topic?: string; // the support topic a Companion reply came from, so it can be rated
 } | {
   type: 'playlist';
   playlists: YouTubePlaylist[];
@@ -68,6 +71,7 @@ export interface YouTubePlaylist {
 // Profile and per-person data
 export type Goal = 'stress' | 'low-mood' | 'sleep' | 'relationships' | 'focus' | 'reflect';
 export type JournalStyle = 'prompt' | 'free';
+export type TodaySection = 'checkin' | 'week' | 'actions' | 'suggestions' | 'habits' | 'lifestyle' | 'recent';
 
 export interface Profile {
   goals: Goal[];
@@ -77,6 +81,8 @@ export interface Profile {
   journalStyle: JournalStyle;
   onboarding: 'done' | 'skipped' | null;
   favourites: string[]; // meditation session ids
+  topicVotes: Record<string, 1 | -1>; // Companion topics rated helpful (1) or not (-1), latest rating per topic
+  layout: { order: TodaySection[]; hidden: TodaySection[] }; // the Today screen's sections
 }
 
 /** A daily habit; `days` holds the local dates (YYYY-MM-DD) it was done. */
@@ -84,6 +90,7 @@ export interface Habit {
   id: string;
   name: string;
   days: string[];
+  reminder?: string | null; // 'HH:MM' local time
 }
 
 export interface UserData {
