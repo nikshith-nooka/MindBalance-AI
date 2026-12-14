@@ -19,15 +19,29 @@ const PlaylistBubble: React.FC<{ playlists: YouTubePlaylist[] }> = ({ playlists 
   </div>
 );
 
-const ChatMessageBubble: React.FC<{ message: ChatMessage }> = ({ message }) => {
+interface Props { message: ChatMessage; vote?: 1 | -1; onVote?: (topic: string, vote: 1 | -1) => void }
+
+/** A message; Companion replies from a support topic can be rated, and the rating is remembered for that topic. */
+const ChatMessageBubble: React.FC<Props> = ({ message, vote, onVote }) => {
   const isUser = message.role === 'user';
   if (message.type === 'playlist') return <div className="flex justify-start"><PlaylistBubble playlists={message.playlists} /></div>;
+  const topic = message.topic;
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+    <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
       <p className={`max-w-[85%] sm:max-w-md px-4 py-3 rounded-3xl break-words leading-relaxed
         ${isUser ? 'bg-accent text-on-accent rounded-br-lg' : 'bg-sunken text-ink rounded-bl-lg font-serif'}`}>
         <span className="sr-only">{isUser ? 'You: ' : 'Companion: '}</span>{message.text}
       </p>
+      {topic && onVote && (
+        <div className="flex items-center gap-1 mt-1 ml-2" role="group" aria-label="Was this helpful?">
+          {([[1, 'thumbUp', 'Helpful'], [-1, 'thumbDown', 'Not helpful']] as const).map(([v, icon, label]) => (
+            <button key={v} type="button" className={`icon-btn w-8 h-8 ${vote === v ? 'text-accent' : 'text-ink-2'}`} aria-pressed={vote === v}
+              aria-label={label} title={label} onClick={() => onVote(topic, v)}>
+              <Icon name={icon} className="w-4 h-4" filled={vote === v} />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
