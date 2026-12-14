@@ -75,9 +75,14 @@ describe('companion personas', () => {
     expect(r).toBe(NO_DIAGNOSIS);
   });
   it('stays on topic for a short follow-up and varies the wording', async () => {
-    const [a, b] = await say('Listener', 'I cannot sleep at night', 'yeah');
+    const [a, b, c, d] = await say('Listener', 'I cannot sleep at night', 'yeah', 'maybe', 'not really');
     expect(b).not.toBe(a);
-    expect(NOTES.find(n => n.topic === 'sleep')!.reflect.some(x => b.includes(x))).toBe(true);
+    const sleep = NOTES.find(n => n.topic === 'sleep')!;
+    for (const r of [b, c, d]) expect(sleep.reflect.some(x => r.includes(x))).toBe(true);
+  });
+  it('still changes topic when a short message clearly names a new one', async () => {
+    const [, b] = await say('Listener', 'I cannot sleep at night', 'I feel lonely');
+    expect(NOTES.find(n => n.topic === 'loneliness')!.reflect.some(x => b.includes(x))).toBe(true);
   });
   it('politely says when something is not its area', async () => {
     const [r] = await say('Listener', 'what is the capital of peru');
