@@ -105,12 +105,13 @@ export interface Insight {
   withoutN: number;
   unit: 'days' | 'mood logs';
   confidence: Confidence;
+  sample: boolean; // sample entries were counted, so it is not only the person's own data
 }
 
 /** How sure to sound: under 14 data points is an early pattern, under 30 moderate, beyond that clearer. */
 export const confidenceFor = (n: number): Confidence => (n < 14 ? 'early' : n < 30 ? 'moderate' : 'clearer');
 export const CONFIDENCE_TEXT: Record<Confidence, string> = { early: 'Early pattern', moderate: 'Moderate pattern', clearer: 'Clearer pattern' };
-export const basedOn = (i: Insight) => `Based on ${i.withN + i.withoutN} ${i.unit}`;
+export const basedOn = (i: Insight) => `Based on ${i.withN + i.withoutN} ${i.unit}${i.sample ? ', includes sample data' : ''}`;
 
 /** Compares two groups of mood scores; null unless both are big enough and differ by MIN_GAP or more. */
 export function compare(withS: number[], withoutS: number[]): { withAvg: number; withoutAvg: number; gap: number } | null {
@@ -151,6 +152,7 @@ const feelingsOf = (e: LogEntry) => (e.type === 'journal' ? e.emotions : e.type 
  */
 export function personalInsights(entries: LogEntry[], habits: Habit[]): Insight[] {
   const out: (Insight & { gap: number })[] = [];
+  const sample = entries.some(e => e.sample); // every comparison draws on all logs, so any sample entry is counted
   const push = (id: string, kind: Insight['kind'], unit: Insight['unit'], withS: number[], withoutS: number[], phrase: (better: boolean, a: number, b: number) => string) => {
     const c = compare(withS, withoutS);
     if (!c) return;
@@ -158,7 +160,7 @@ export function personalInsights(entries: LogEntry[], habits: Habit[]): Insight[
     if (out.some(o => o.kind === kind && o.withN === withS.length && o.withAvg === c.withAvg && o.withoutAvg === c.withoutAvg)) return;
     const better = c.gap > 0;
     out.push({ id, kind, unit, text: phrase(better, c.withAvg, c.withoutAvg), direction: better ? 'better' : 'worse', withAvg: c.withAvg, withoutAvg: c.withoutAvg,
-      withN: withS.length, withoutN: withoutS.length, confidence: confidenceFor(withS.length + withoutS.length), gap: c.gap });
+      withN: withS.length, withoutN: withoutS.length, confidence: confidenceFor(withS.length + withoutS.length), sample, gap: c.gap });
   };
   const dayPhrase = (what: string) => (_: boolean, a: number, b: number) => `On days with ${what}, your mood was ${a} on average, against ${b} on other days.`;
 
