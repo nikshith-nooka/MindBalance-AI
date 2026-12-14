@@ -2,10 +2,10 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import type { Habit, LogEntry, Profile, UserData } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
 import { AppContext, TABS, type AppValue, type Tab } from './hooks/useApp';
-import { accountStatus, deleteAccount as removeAccount, saveUser, signIn } from './services/accounts';
-import { deleteCorrections, stripCorrectionText } from './services/feedback';
+import { accountStatus, deleteAccount as removeAccount, saveUser, signIn, userSalt } from './services/accounts';
+import { deleteCorrections, exportCorrections, recordMoodCorrection, rekeyCorrections, type Lock } from './services/feedback';
 import { forgetKeys } from './services/vault';
-import { msUntil, reminderDue } from './services/profile';
+import { msUntil, reminders } from './services/profile';
 import { useToast } from './components/ui/Toast';
 import AuthPage from './components/auth/AuthPage';
 import Onboarding from './components/onboarding/Onboarding';
@@ -63,19 +63,23 @@ const App: React.FC = () => {
 
   const update = useCallback((f: (d: UserData) => UserData) => setSession(s => s && { ...s, data: f(s.data) }), []);
 
-  // Reminder: a note on Today, and a notification (if allowed) when the time comes while the app is open.
-  const reminder = session?.data.profile.reminder;
+  // Reminders (the check-in and one per habit): a note on Today, and a notification (if allowed) when the time
+  // comes while the app is open. Browsers cannot run them once the tab is closed; the app says so where they are set.
+  const latest = useRef(session);
+  latest.current = session;
+  const schedule = session ? reminders(session.data.profile, session.data.habits, []).map(r => `${r.key}@${r.time}`).join(',') : '';
   useEffect(() => {
-    if (!reminder || !session) return;
-    const timer = setTimeout(() => {
-      if (!reminderDue(session.data.profile, session.data.entries)) return;
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('MindBalance', { body: 'A gentle reminder to check in with yourself.', tag: 'mindbalance-reminder' });
-      }
-      toast('A gentle reminder to check in with yourself.');
-    }, msUntil(reminder));
-    return () => clearTimeout(timer);
-  }, [reminder, session, toast]);
+    const s = latest.current;
+    if (!schedule || !s) return;
+    const timers = reminders(s.data.profile, s.data.habits, []).map(r => setTimeout(() => {
+      const now = latest.current;
+      const due = now && reminders(now.data.profile, now.data.habits, now.data.entries).find(x => x.key === r.key);
+      if (!due || !due.due(new Date())) return;
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('MindBalance', { body: due.body, tag: `mindbalance-${due.key}` });
+      toast(due.body);
+    }, msUntil(r.time)));
+    return () => timers.forEach(clearTimeout);
+  }, [schedule, toast]);
 
   const value = useMemo<AppValue | null>(() => session && {
     name: session.name,
@@ -88,10 +92,13 @@ const App: React.FC = () => {
     setProfile: (p: Partial<Profile>) => update(d => ({ ...d, profile: { ...d.profile, ...p } })),
     setHabits: (f: (hs: Habit[]) => Habit[]) => update(d => ({ ...d, habits: f(d.habits) })),
     setPasscode: async (passcode: string | null) => {
+      const from: Lock | null = session.passcode ? { passcode: session.passcode, salt: userSalt(localStorage, session.name) } : null;
       await saveUser(localStorage, session.name, session.data, passcode);
-      if (passcode) await stripCorrectionText(session.name);
+      await rekeyCorrections(session.name, from, passcode ? { passcode, salt: userSalt(localStorage, session.name) } : null);
       setSession(s => s && { ...s, passcode });
     },
+    correctMood: c => recordMoodCorrection(c, session.passcode ? { passcode: session.passcode, salt: userSalt(localStorage, session.name) } : null),
+    exportCorrections: () => exportCorrections(session.name, session.passcode ? { passcode: session.passcode } : null),
     go,
     signOut: () => { forgetKeys(); setSession(null); setCurrentUser(null); go('today'); },
     deleteAccount: async () => {
