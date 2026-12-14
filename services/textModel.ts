@@ -18,6 +18,9 @@ function load(): Promise<Embedder> {
   return loaded;
 }
 
+/** Starts loading the model in the background (the Companion calls this when it opens), so the first reply is quicker. */
+export const preload = () => load().then(() => undefined, () => undefined);
+
 /** For tests and Node scripts: use a different embedder (e.g. the Node build of the same model). */
 export function setEmbedder(e: Embedder) {
   loaded = Promise.resolve(e);
