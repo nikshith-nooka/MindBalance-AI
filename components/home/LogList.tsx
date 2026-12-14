@@ -1,74 +1,43 @@
 import React from 'react';
-import { LogEntry, FullJournalEntry, MoodCheckIn, LifestyleLog } from '../../types';
 import JournalEntryCard from './JournalEntryCard';
-import Card from '../ui/Card';
+import Icon from '../ui/Icon';
+import { LEGACY_MOODS, MOOD_SCALE } from '../../constants';
+import type { LogEntry } from '../../types';
 
-const MoodCheckInCard: React.FC<{ entry: MoodCheckIn }> = ({ entry }) => (
-    <Card className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-            <span className="text-4xl">{entry.moodIcon}</span>
-            <div>
-                <p className="font-semibold">Mood Check-in</p>
-                <p className="text-sm text-text-secondary">{entry.mood}</p>
-            </div>
-        </div>
-        <p className="text-sm text-text-secondary">
-            {new Date(entry.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-        </p>
-    </Card>
-);
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-const LifestyleLogCard: React.FC<{ entry: LifestyleLog }> = ({ entry }) => (
-    <Card>
-         <div className="flex justify-between items-start">
-            <div>
-                <p className="font-semibold">Lifestyle Log</p>
-                <p className="text-sm text-text-secondary">
-                    {new Date(entry.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </p>
-            </div>
-            <div className="flex gap-4 text-sm text-center">
-                <div>😴 <span className="font-medium">{entry.sleep}</span>h</div>
-                <div>🏃 <span className="font-medium">{entry.activity}</span>/5</div>
-                <div>🧘 <span className="font-medium">{entry.stress}</span>/5</div>
-            </div>
-        </div>
-    </Card>
-);
+const checkInLabel = (e: Extract<LogEntry, { type: 'mood' }>) =>
+  (e.level ? MOOD_SCALE[e.level - 1].label : LEGACY_MOODS[e.moodIcon] ?? e.mood);
+const checkInIcon = (e: Extract<LogEntry, { type: 'mood' }>) => (e.level ? MOOD_SCALE[e.level - 1].icon : e.moodIcon || '•');
 
-
-interface LogListProps {
-  entries: LogEntry[];
-  updateEntry: (entry: LogEntry) => void;
-  username: string;
-}
-
-const LogList: React.FC<LogListProps> = ({ entries, updateEntry, username }) => {
-  const renderEntry = (entry: LogEntry) => {
-    switch(entry.type) {
-      case 'journal':
-        return <JournalEntryCard key={entry.id} entry={entry} updateEntry={updateEntry} username={username} />;
-      case 'mood':
-        return <MoodCheckInCard key={entry.id} entry={entry} />;
-      case 'lifestyle':
-        return <LifestyleLogCard key={entry.id} entry={entry} />;
-      default:
-        return null;
-    }
+/** One line for any entry: used in Recent activity and for everything but journal entries in the list. */
+export const EntryRow: React.FC<{ entry: LogEntry }> = ({ entry: e }) => {
+  let icon: React.ReactNode, title: string, detail: string | undefined;
+  switch (e.type) {
+    case 'mood': icon = checkInIcon(e); title = `Checked in: ${checkInLabel(e)}`; detail = [e.feelings?.join(', '), e.note].filter(Boolean).join('. ') || undefined; break;
+    case 'lifestyle': icon = <Icon name="moon" />; title = `${e.sleep} hours of sleep`; detail = `Activity ${e.activity} of 5, stress ${e.stress} of 5`; break;
+    case 'practice': icon = <Icon name="mindful" />; title = `${e.minutes} ${e.minutes === 1 ? 'minute' : 'minutes'} of ${e.kind}`; detail = e.session; break;
+    case 'journal': icon = <Icon name="journal" />; title = 'Journal entry'; detail = e.summary; break;
   }
-
   return (
-    <div>
-      <h2 className="text-xl font-bold text-text-primary mb-4">Recent Activity</h2>
-      {entries.length === 0 ? (
-        <p className="text-text-secondary text-center py-8">Your activity log is empty. Check in with your mood or write a journal entry to get started!</p>
-      ) : (
-        <div className="space-y-4">
-          {entries.map(renderEntry)}
-        </div>
-      )}
+    <div className="row flex items-start gap-3 px-4 py-3">
+      <span className="w-9 h-9 shrink-0 rounded-full bg-sunken grid place-items-center text-lg text-ink-2" aria-hidden="true">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-ink flex flex-wrap items-baseline gap-x-2">
+          {title}
+          {e.sample && <span className="text-xs font-medium text-accent">Sample</span>}
+        </p>
+        {detail && <p className="text-sm text-ink-2 line-clamp-2">{detail}</p>}
+      </div>
+      <time dateTime={e.date} className="text-xs text-ink-2 whitespace-nowrap pt-1">{when(e.date)}</time>
     </div>
   );
 };
+
+const LogList: React.FC<{ entries: LogEntry[] }> = ({ entries }) => (
+  <ul className="grid gap-3">
+    {entries.map(e => <li key={e.id}>{e.type === 'journal' ? <JournalEntryCard entry={e} /> : <EntryRow entry={e} />}</li>)}
+  </ul>
+);
 
 export default LogList;
