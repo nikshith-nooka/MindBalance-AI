@@ -24,7 +24,12 @@ export function sampleEntries(today = new Date(), days = 21): LogEntry[] {
     const level = Math.min(5, Math.max(1, Math.round(2 + rand() * 1.5 + (sleep >= 7 ? 0.8 : 0) + (practiced ? 0.6 : 0)))) as MoodLevel;
     const iso = (h: number) => { const x = new Date(d); x.setHours(h); return x.toISOString(); };
     out.push({ id: `sample-l-${i}`, date: iso(8), type: 'lifestyle', sleep, activity: 1 + Math.floor(rand() * 5), stress: 1 + Math.floor(rand() * 5), sample: true });
-    if (practiced) out.push({ id: `sample-p-${i}`, date: iso(12), type: 'practice', kind: rand() < 0.5 ? 'breathing' : 'meditation', minutes: 3 + Math.floor(rand() * 6), sample: true });
+    if (practiced) {
+      const breathing = rand() < 0.5;
+      const before = Math.min(4, Math.max(1, level - 1)) as MoodLevel; // made-up before and after ratings, so the suggestions have something to show
+      out.push({ id: `sample-p-${i}`, date: iso(12), type: 'practice', kind: breathing ? 'breathing' : 'meditation', session: breathing ? undefined : 'Body scan',
+        minutes: 3 + Math.floor(rand() * 6), before, after: Math.min(5, before + (rand() < 0.7 ? 1 : 0)) as MoodLevel, sample: true });
+    }
     out.push({ id: `sample-m-${i}`, date: iso(19), type: 'mood', mood: toMood(level), moodIcon: '', level, sample: true });
     if (i % 3 === 0) {
       const j = JOURNAL[i % JOURNAL.length];
