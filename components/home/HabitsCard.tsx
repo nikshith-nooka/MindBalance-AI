@@ -15,6 +15,8 @@ const HabitsCard: React.FC = () => {
   const toast = useToast();
   const [name, setName] = useState('');
   const [adding, setAdding] = useState(false);
+  const [timing, setTiming] = useState<string | null>(null); // habit id whose reminder is being set
+  const [time, setTime] = useState('09:00');
   const today = dayKey(new Date());
   const habits = data.habits;
 
@@ -33,6 +35,13 @@ const HabitsCard: React.FC = () => {
     : { ...h, days: h.days.includes(today) ? h.days.filter(d => d !== today) : [...h.days, today] })));
 
   const done = habits.filter(h => h.days.includes(today)).length;
+
+  const saveReminder = (id: string, reminder: string | null) => {
+    setHabits(hs => hs.map(h => (h.id === id ? { ...h, reminder } : h)));
+    setTiming(null);
+    if (reminder && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+    toast(reminder ? `Reminder set for ${reminder}, while MindBalance is open in a tab.` : 'Reminder removed.');
+  };
 
   return (
     <Card title="Habits" description={habits.length ? `${done} of ${habits.length} done today` : 'Small things you want to do most days.'}
@@ -61,6 +70,10 @@ const HabitsCard: React.FC = () => {
                 </button>
                 <span className={`flex-1 ${on ? 'text-ink-2 line-through decoration-ink-2/40' : 'text-ink'}`}>{h.name}</span>
                 {streak > 1 && <span className="text-xs font-medium text-sage tabular whitespace-nowrap">{streak} days in a row</span>}
+                <button type="button" className={`icon-btn w-9 h-9 ${h.reminder ? 'text-accent' : ''}`} aria-label={h.reminder ? `Reminder for ${h.name} at ${h.reminder}` : `Set a reminder for ${h.name}`}
+                  title={h.reminder ? `Reminder at ${h.reminder}` : 'Set a reminder'} onClick={() => { setTiming(timing === h.id ? null : h.id); setTime(h.reminder ?? '09:00'); }}>
+                  <Icon name="bell" className="w-4 h-4" filled={!!h.reminder} />
+                </button>
                 <button type="button" className="icon-btn w-9 h-9" aria-label={`Remove ${h.name}`}
                   onClick={() => { setHabits(hs => hs.filter(x => x.id !== h.id)); toast(`Removed "${h.name}".`); }}>
                   <Icon name="trash" className="w-4 h-4" />
@@ -70,6 +83,23 @@ const HabitsCard: React.FC = () => {
           })}
         </ul>
       )}
+
+      {timing && (() => {
+        const h = habits.find(x => x.id === timing);
+        if (!h) return null;
+        return (
+          <form className="row p-4 mt-3 grid gap-3" onSubmit={e => { e.preventDefault(); saveReminder(h.id, time); }}>
+            <label htmlFor="habit-time" className="label mb-0">Remind me about "{h.name}" at</label>
+            <div className="flex flex-wrap gap-2">
+              <input id="habit-time" type="time" className="field w-auto" value={time} onChange={e => setTime(e.target.value)} required />
+              <button type="submit" className="btn-primary">Save</button>
+              {h.reminder && <button type="button" className="btn-secondary" onClick={() => saveReminder(h.id, null)}>Remove reminder</button>}
+              <button type="button" className="btn-quiet" onClick={() => setTiming(null)}>Cancel</button>
+            </div>
+            <p className="hint">Only if it isn't ticked by then. Browsers can only remind you while MindBalance is open in a tab; once the tab is closed, no reminder arrives.</p>
+          </form>
+        );
+      })()}
 
       {adding && (
         <form className="flex gap-2 mt-3" onSubmit={e => { e.preventDefault(); add(name); }}>
