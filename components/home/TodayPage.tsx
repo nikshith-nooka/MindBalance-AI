@@ -135,7 +135,7 @@ const TodayPage: React.FC = () => {
         </Card>
       </div>
     ),
-    suggestions: <HelpedCard action={<button type="button" className="btn-quiet" onClick={() => go('mindful')}>Open Mindful</button>} />,
+    suggestions: <HelpedCard action={<button type="button" className="btn-quiet whitespace-nowrap" onClick={() => go('mindful')}>Open Mindful</button>} />,
     actions: (
       <nav aria-label="Things to do" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {ACTIONS.map(a => (
