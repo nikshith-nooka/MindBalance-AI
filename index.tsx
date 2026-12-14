@@ -1,7 +1,9 @@
-
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { PrefsProvider } from './hooks/usePrefs';
+import { SafetyProvider } from './components/ui/Safety';
+import { ToastProvider } from './components/ui/Toast';
 import './index.css';
 
 const rootElement = document.getElementById('root');
@@ -9,9 +11,14 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
-const root = ReactDOM.createRoot(rootElement);
-root.render(
+ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <App />
+    <PrefsProvider>
+      <ToastProvider>
+        <SafetyProvider>
+          <App />
+        </SafetyProvider>
+      </ToastProvider>
+    </PrefsProvider>
   </React.StrictMode>
 );
