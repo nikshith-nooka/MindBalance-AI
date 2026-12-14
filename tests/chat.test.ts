@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import './setup';
+import { createChatSession, intentOf, retrieve, NOTE_THRESHOLD } from '../services/chat';
+import { NO_DIAGNOSIS, NOTES } from '../data/notes';
+import type { Persona } from '../types';
+
+async function say(persona: Persona, ...messages: string[]) {
+  const chat = createChatSession(persona);
+  const out: string[] = [];
+  for (const message of messages) {
+    let text = '';
+    for await (const c of await chat.sendMessageStream({ message })) text += c.text;
+    out.push(text);
+  }
+  return out;
+}
+
+describe('companion intents', () => {
+  it.each([
+    ['hi', 'greeting'], ['thank you so much', 'thanks'], ['bye for now', 'bye'],
+    ['do I have depression?', 'diagnosis'], ['should I take antidepressants', 'diagnosis'],
+    ['I want to hurt him', 'harm-others'], ['I feel anxious about work', 'talk'],
+  ])('%s -> %s', (m, intent) => expect(intentOf(m)).toBe(intent));
+});
+
+describe('companion retrieval', () => {
+  it.each([
+    ["I can't stop worrying about everything", 'anxiety'],
+    ['I lie awake every night', 'sleep'],
+    ['my boyfriend dumped me', 'breakup'],
+    ['my grandma passed away last week', 'grief'],
+    ['I have no one to talk to', 'loneliness'],
+    ['I got promoted today!', 'good-news'],
+  ])('"%s" finds the %s note', async (m, topic) => {
+    const [top] = await retrieve(m);
+    expect(top.score).toBeGreaterThan(NOTE_THRESHOLD);
+    expect(top.note.topic).toBe(topic);
+  });
+});
+
+describe('companion personas', () => {
+  const anxiety = NOTES.find(n => n.topic === 'anxiety')!;
+  it('the Listener reflects and asks, without advice', async () => {
+    const [r] = await say('Listener', 'I feel anxious all the time');
+    expect(anxiety.reflect.some(x => r.includes(x))).toBe(true);
+    expect(anxiety.question.some(x => r.includes(x))).toBe(true);
+    expect(anxiety.step.some(x => r.includes(x))).toBe(false);
+  });
+  it('the Motivator suggests a step', async () => {
+    const [r] = await say('Motivator', 'I feel anxious all the time');
+    expect(anxiety.step.some(x => r.includes(x))).toBe(true);
+  });
+  it('the Mentor suggests a step and asks', async () => {
+    const [r] = await say('Mentor', 'I feel anxious all the time');
+    expect(anxiety.step.some(x => r.includes(x))).toBe(true);
+    expect(anxiety.question.some(x => r.includes(x))).toBe(true);
+  });
+  it('does not diagnose', async () => {
+    const [r] = await say('Mentor', 'do I have bipolar disorder?');
+    expect(r).toBe(NO_DIAGNOSIS);
+  });
+  it('stays on topic for a short follow-up and varies the wording', async () => {
+    const [a, b] = await say('Listener', 'I cannot sleep at night', 'yeah');
+    expect(b).not.toBe(a);
+    expect(NOTES.find(n => n.topic === 'sleep')!.reflect.some(x => b.includes(x))).toBe(true);
+  });
+  it('politely says when something is not its area', async () => {
+    const [r] = await say('Listener', 'what is the capital of peru');
+    expect(r).toMatch(/might not be much help/);
+  });
+});
