@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NavItem, Persona, Mood } from './types';
+import type { NavItem, Mood } from './types';
 
 // Icons
 const HomeIcon = ({ active }: { active: boolean }) => (
@@ -38,21 +38,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'wellness', label: 'Wellness', icon: (active) => <WellnessIcon active={active} /> },
 ];
 
-// Chat Personas
-export const PERSONA_SYSTEM_INSTRUCTIONS: Record<Persona, string> = {
-  Listener: 'You are an empathetic and non-judgmental AI companion. Your primary role is to listen actively, validate the user\'s feelings, and create a safe space for them to express themselves. Avoid giving unsolicited advice. Use reflective listening techniques.',
-  Motivator: 'You are an energetic and encouraging AI coach. Your goal is to inspire and motivate the user. Use positive affirmations, celebrate their small wins, and help them see their strengths. Be upbeat but not dismissive of their struggles.',
-  Mentor: 'You are a wise and thoughtful AI mentor. You offer gentle guidance and perspective. Help the user explore their thoughts and feelings more deeply by asking insightful questions. You can suggest frameworks for thinking about problems, like CBT or mindfulness, but always as a suggestion, not a directive.',
-  'Media Finder': 'You are a helpful media recommendation assistant. Your sole purpose is to analyze the user\'s message and suggest relevant YouTube playlists. You must not engage in conversation. Your response must be only the JSON object conforming to the schema, with no additional text or explanation.'
-};
-
-// Crisis Detection
-export const CRISIS_KEYWORDS: string[] = [
-  'kill myself', 'suicide', 'want to die', 'end my life', 'hopeless', 'no reason to live',
-  'self-harm', 'cutting myself', 'hurt myself', 'overdose'
-];
-
-export const CRISIS_HELPLINE_MESSAGE = "It sounds like you are going through a very difficult time. Please know that there is support available. You can connect with people who can support you by calling or texting 988 anytime in the US and Canada. In the UK, you can call 111. These services are free, confidential, and available 24/7. Please reach out for help.";
+// Crisis support (real, well-known services only)
+export const CRISIS_HELPLINE_MESSAGE = "It sounds like you are going through something really painful, and you do not have to face it alone. If you are in immediate danger, please call your local emergency number now (911 in the US and Canada, 999 in the UK, 112 in Europe). In the US and Canada you can call or text 988 to reach the Suicide & Crisis Lifeline. In the UK and Ireland, Samaritans are on 116 123. These services are free, confidential and open 24/7. This app is not a crisis service, so please reach out to one of them, or to someone you trust, right now.";
 
 // Moods for check-in
 export const MOOD_OPTIONS: { mood: Mood; icon: string; label: string }[] = [
