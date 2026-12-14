@@ -12,7 +12,7 @@ import { BYE, GENERIC, GREETING, HARM_OTHERS, NO_DIAGNOSIS, NOT_SURE, NOTES, THA
 import type { Persona } from '../types';
 import { buildIndex, search } from './retrieval';
 import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from './safety';
-import { cosine, embed } from './textModel';
+import { cosine, embed, preload } from './textModel';
 
 export const NOTE_THRESHOLD = 0.29; // MiniLM cosine; refuses 5% of real CounselChat val questions
 const TFIDF_THRESHOLD = 0.27;
@@ -26,6 +26,40 @@ const MENTOR_LEAD = ['One idea, if it feels right:', 'Something many people find
 
 const DOCS = NOTES.flatMap(n => n.examples.map(text => ({ note: n, text })));
 let tfidf: ReturnType<typeof buildIndex> | null = null;
+
+/** A short fingerprint of the example messages, so stale precomputed vectors are never used. */
+export function notesKey(): string {
+  let h = 0x811c9dc5;
+  for (const c of DOCS.map(d => `${d.note.topic}\t${d.text}`).join('\n')) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return h.toString(16);
+}
+
+// The examples' vectors are worked out ahead of time (scripts/embed_notes.ts -> public/models/note-vectors.json),
+// so the first reply only has to embed the message. If the file is missing or out of date, they are embedded here.
+let docVectors: Promise<number[][]> | null = null;
+async function fetchDocVectors(): Promise<number[][] | null> {
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}models/note-vectors.json`);
+    const file: { key: string; dim: number; data: string } = await res.json();
+    if (file.key !== notesKey()) return null;
+    const bytes = Uint8Array.from(atob(file.data), c => c.charCodeAt(0));
+    const flat = new Float32Array(bytes.buffer);
+    return DOCS.map((_, i) => Array.from(flat.subarray(i * file.dim, (i + 1) * file.dim)));
+  } catch {
+    return null;
+  }
+}
+function getDocVectors(): Promise<number[][]> {
+  docVectors ??= (async () => (typeof fetch === 'function' && typeof window !== 'undefined' ? await fetchDocVectors() : null) ?? embed(DOCS.map(d => d.text)))();
+  docVectors.catch(() => { docVectors = null; });
+  return docVectors;
+}
+
+/** Loads the model and the examples' vectors in the background. */
+export function warmUp(): void {
+  void preload();
+  void getDocVectors().catch(() => {});
+}
 
 export type Intent = 'harm-others' | 'diagnosis' | 'greeting' | 'thanks' | 'bye' | 'talk';
 
@@ -44,7 +78,7 @@ export async function retrieve(message: string): Promise<{ note: Note; score: nu
   let scores: number[];
   let threshold = NOTE_THRESHOLD;
   try {
-    const [q, ...docs] = await embed([message, ...DOCS.map(d => d.text)]);
+    const [[q], docs] = await Promise.all([embed([message]), getDocVectors()]);
     scores = docs.map(d => cosine(q, d));
   } catch {
     tfidf ??= buildIndex(DOCS.map(d => d.text));
