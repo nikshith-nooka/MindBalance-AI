@@ -93,7 +93,7 @@ const InsightsPage: React.FC<InsightsPageProps> = ({ entries, username }) => {
                 {isLoadingReport && <Loader text="Analyzing your progress..."/>}
                 {report && (
                     <div className="mt-4 p-4 bg-violet-50 border-l-4 border-primary rounded-r-lg prose prose-sm max-w-none">
-                        <p dangerouslySetInnerHTML={{ __html: report.replace(/\n/g, '<br />') }} />
+                        <p className="whitespace-pre-line">{report}</p>
                     </div>
                 )}
                 <button onClick={() => downloadFeedback(username)} className="block mt-4 text-sm text-text-secondary hover:text-primary underline">
