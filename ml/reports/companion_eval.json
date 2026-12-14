@@ -334,13 +334,13 @@
   },
   "old_topics": {
    "messages": 176,
-   "top1": 0.92,
-   "top3": 0.989
+   "top1": 0.926,
+   "top3": 0.983
   },
   "new_topics": {
    "messages": 96,
-   "top1": 0.875,
-   "top3": 0.979
+   "top1": 0.865,
+   "top3": 0.99
   },
   "off_topic_turned_away": "14/15",
   "per_topic": {
@@ -366,8 +366,8 @@
    },
    "work": {
     "messages": 8,
-    "top1": 1,
-    "top3": 1
+    "top1": 0.875,
+    "top3": 0.875
    },
    "study": {
     "messages": 8,
@@ -381,7 +381,7 @@
    },
    "loneliness": {
     "messages": 8,
-    "top1": 0.875,
+    "top1": 1,
     "top3": 1
    },
    "relationship": {
@@ -411,12 +411,12 @@
    },
    "self-esteem": {
     "messages": 8,
-    "top1": 0.625,
+    "top1": 0.75,
     "top3": 0.875
    },
    "anger": {
     "messages": 8,
-    "top1": 0.875,
+    "top1": 1,
     "top3": 1
    },
    "motivation": {
@@ -451,12 +451,12 @@
    },
    "good-news": {
     "messages": 8,
-    "top1": 1,
+    "top1": 0.875,
     "top3": 1
    },
    "burnout": {
     "messages": 8,
-    "top1": 0.875,
+    "top1": 1,
     "top3": 1
    },
    "health-worry": {
@@ -466,12 +466,12 @@
    },
    "social-anxiety": {
     "messages": 8,
-    "top1": 1,
+    "top1": 0.875,
     "top3": 1
    },
    "perfectionism": {
     "messages": 8,
-    "top1": 0.75,
+    "top1": 0.875,
     "top3": 0.875
    },
    "guilt": {
@@ -481,7 +481,7 @@
    },
    "jealousy": {
     "messages": 8,
-    "top1": 1,
+    "top1": 0.875,
     "top3": 1
    },
    "bullying": {
@@ -492,11 +492,11 @@
    "change": {
     "messages": 8,
     "top1": 0.875,
-    "top3": 0.875
+    "top3": 1
    },
    "money": {
     "messages": 8,
-    "top1": 1,
+    "top1": 0.875,
     "top3": 1
    },
    "illness": {
@@ -519,25 +519,25 @@
    "anxiety -> overthinking (0.641): my mind keeps jumping to the worst case scenario about everything",
    "panic -> abuse (0.601): I'm scared to leave the house in case I panic again",
    "panic -> sleep (0.612): the attacks wake me up at night, I'm shaking and sweating",
-   "low-mood -> motivation (0.665): I can't be bothered to get out of bed most days",
+   "low-mood -> sleep (0.551): I can't be bothered to get out of bed most days",
    "low-mood -> self-esteem (0.553): life feels like a chore and I'm so low",
-   "loneliness -> self-esteem (0.596): it feels like no one really gets me",
-   "grief -> guilt (0.444): we had to put our cat down yesterday",
-   "self-esteem -> purpose (0.674): I really don't like who I am",
-   "self-esteem -> family (0.482): my inner critic never shuts up",
+   "work -> study (0.514): I have a performance review tomorrow and I'm nervous",
+   "grief -> low-mood (0.41): we had to put our cat down yesterday",
+   "self-esteem -> anger (0.427): my inner critic never shuts up",
    "self-esteem -> purpose (0.594): I always feel like a disappointment",
-   "anger -> anxiety (0.487): I keep getting into arguments because I'm always on edge and annoyed",
    "motivation -> trauma (0.319): how do I get my drive back",
-   "overthinking -> eating (0.419): how do I stop ruminating",
+   "overthinking -> substances (0.406): how do I stop ruminating",
    "abuse -> guilt (0.659): someone hurt me and told me not to tell anyone",
-   "burnout -> work (0.531): I've hit a wall with work and can't keep going like this",
+   "good-news -> study (0.532): I aced my exam!",
    "health-worry -> study (0.772): I'm waiting for test results and I can't stop worrying",
    "health-worry -> panic (0.621): I'm terrified something is wrong with my heart",
    "health-worry -> anxiety (0.651): health anxiety is taking over my life",
-   "perfectionism -> good-news (0.598): nothing I do ever feels good enough to me",
-   "perfectionism -> motivation (0.568): if I can't do it perfectly I don't want to do it at all",
+   "social-anxiety -> anxiety (0.66): I get so anxious around new people",
+   "perfectionism -> self-esteem (0.543): nothing I do ever feels good enough to me",
    "guilt -> eating (0.625): how do I stop feeling guilty all the time",
+   "jealousy -> work (0.494): my best friend got the job I wanted and I'm bitter about it",
    "change -> work (0.538): I'm nervous about starting a new job next week",
+   "money -> breakup (0.483): I'm broke and embarrassed about it",
    "caring -> grief (0.475): looking after my mum with dementia is exhausting",
    "caring -> health-worry (0.475): my sister is sick and I'm the one who has to look after her",
    "caring -> burnout (0.565): I give everything to my family and I'm worn out",
