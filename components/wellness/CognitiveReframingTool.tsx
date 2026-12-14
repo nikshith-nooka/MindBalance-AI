@@ -39,7 +39,7 @@ const CognitiveReframingTool: React.FC = () => {
             {isLoading && <Loader text="Finding alternative views..." />}
             {reframe && (
                 <div className="mt-4 p-4 bg-violet-50 border-l-4 border-primary rounded-r-lg prose prose-sm max-w-none">
-                     <p dangerouslySetInnerHTML={{ __html: reframe.replace(/\n/g, '<br />') }} />
+                     <p className="whitespace-pre-line">{reframe}</p>
                 </div>
             )}
         </Card>
