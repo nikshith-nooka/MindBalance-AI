@@ -40,3 +40,16 @@ export async function getCorrections(user?: string): Promise<Correction[]> {
 export async function exportCorrections(user?: string): Promise<string> {
   return JSON.stringify(await getCorrections(user), null, 1);
 }
+
+/** Deletes every correction for a person (used by "Delete my account"). */
+export async function deleteCorrections(user: string): Promise<void> {
+  await db.corrections.where('user').equals(user).delete();
+}
+
+/**
+ * Removes the entry text from a person's corrections. Used when they turn on the passcode lock: corrections live
+ * in IndexedDB outside the encrypted record, so a locked account keeps only the moods, never the words.
+ */
+export async function stripCorrectionText(user: string): Promise<void> {
+  await db.corrections.where('user').equals(user).modify({ text: '' });
+}
