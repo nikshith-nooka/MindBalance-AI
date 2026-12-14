@@ -4,7 +4,7 @@ import CognitiveReframingTool from './CognitiveReframingTool';
 import YouTubeRecommender from './YouTubeRecommender';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
-import { generateWellnessTip } from '../../services/geminiService';
+import { generateWellnessTip } from '../../services/wellnessService';
 import { Mood } from '../../types';
 
 const WellnessPage: React.FC = () => {
@@ -34,8 +34,8 @@ const WellnessPage: React.FC = () => {
             <YouTubeRecommender />
 
             <Card>
-                <h3 className="text-lg font-semibold mb-4">AI-Powered Wellness Tip</h3>
-                <p className="text-text-secondary mb-4">How are you feeling right now? Get a personalized tip.</p>
+                <h3 className="text-lg font-semibold mb-4">Quick Wellness Tip</h3>
+                <p className="text-text-secondary mb-4">How are you feeling right now? Get a tip you can try right now.</p>
                 <div className="flex flex-wrap gap-2 mb-4">
                     <Button variant="secondary" onClick={() => fetchTip('Positive')} disabled={isLoading}>Feeling Good</Button>
                     <Button variant="secondary" onClick={() => fetchTip('Neutral')} disabled={isLoading}>Feeling Okay</Button>
