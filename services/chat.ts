@@ -50,7 +50,7 @@ async function fetchDocVectors(): Promise<number[][] | null> {
   }
 }
 function getDocVectors(): Promise<number[][]> {
-  docVectors ??= (async () => (typeof fetch === 'function' && typeof window !== 'undefined' ? await fetchDocVectors() : null) ?? embed(DOCS.map(d => d.text)))();
+  docVectors ??= (async () => (import.meta.env.MODE !== 'test' && typeof window !== 'undefined' ? await fetchDocVectors() : null) ?? embed(DOCS.map(d => d.text)))();
   docVectors.catch(() => { docVectors = null; });
   return docVectors;
 }
@@ -93,6 +93,8 @@ export async function retrieve(message: string): Promise<{ note: Note; score: nu
 export interface ChatSession {
   persona: Persona;
   lastTopic: Note | null;
+  replyTopic: string | null; // the topic the latest reply came from, null for greetings, safety replies and "tell me more"
+  votes: Record<string, 1 | -1>; // topics the person rated helpful or not (remembered in their profile)
   turn: number;
   sendMessageStream(args: { message: string }): Promise<AsyncGenerator<{ text: string }>>;
 }
@@ -109,7 +111,10 @@ function compose(s: ChatSession, note: Note): string {
   }
 }
 
+export const VOTE_NUDGE = 0.03;
+
 export async function reply(s: ChatSession, message: string): Promise<string> {
+  s.replyTopic = null;
   const risk = assessRisk(message);
   if (risk === 'crisis') return CRISIS_REPLY;
   const withSupport = (text: string) => (risk === 'concern' ? `${text} ${SUPPORT_LINE}` : text);
@@ -120,13 +125,18 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
     case 'thanks': return at(THANKS, s.turn);
     case 'bye': return at(BYE, s.turn);
   }
-  const [top] = await retrieve(message);
+  // Ratings only break near-ties: a topic rated helpful wins when it is within VOTE_NUDGE of the best match, one
+  // rated unhelpful gives way to a close second. The match itself must still clear the threshold.
+  const ranked = (await retrieve(message)).map(r => ({ ...r, adjusted: r.score + VOTE_NUDGE * (s.votes[r.note.topic] ?? 0) }))
+    .sort((a, b) => b.adjusted - a.adjusted);
+  const top = ranked[0];
   if (top.score >= top.threshold) {
     s.lastTopic = top.note;
+    s.replyTopic = top.note.topic;
     return withSupport(compose(s, top.note));
   }
   const words = message.trim().split(/\s+/).length;
-  if (s.lastTopic && words <= 8) return withSupport(compose(s, s.lastTopic));
+  if (s.lastTopic && words <= 8) { s.replyTopic = s.lastTopic.topic; return withSupport(compose(s, s.lastTopic)); }
   if (risk === 'concern' || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
     return withSupport(`${at(GENERIC.reflect, s.turn)} ${at(GENERIC.question, s.turn)}`);
   }
@@ -134,9 +144,9 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
 }
 
 /** Same use as before: const stream = await chat.sendMessageStream({ message }); for await (const c of stream) c.text */
-export function createChatSession(persona: Persona): ChatSession {
+export function createChatSession(persona: Persona, votes: Record<string, 1 | -1> = {}): ChatSession {
   const s: ChatSession = {
-    persona, lastTopic: null, turn: 0,
+    persona, lastTopic: null, replyTopic: null, votes, turn: 0,
     async sendMessageStream({ message }) {
       const text = await reply(s, message);
       s.turn++;
