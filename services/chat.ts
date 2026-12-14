@@ -10,7 +10,7 @@
 // stays on the previous topic, a personal message gets a gentle "tell me more", anything else a polite "not my area".
 import { BYE, GENERIC, GREETING, HARM_OTHERS, NO_DIAGNOSIS, NOT_SURE, NOTES, THANKS, type Note } from '../data/notes';
 import type { Persona } from '../types';
-import { buildIndex, search } from './retrieval';
+import { buildIndex, rankTopics, search } from './retrieval';
 import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from './safety';
 import { cosine, embed, preload } from './textModel';
 
@@ -85,7 +85,7 @@ export function intentOf(message: string): Intent {
 }
 
 /** The closest notes for a message, best first, with their similarity. */
-export async function retrieve(message: string): Promise<{ note: Note; score: number; threshold: number }[]> {
+export async function retrieve(message: string): Promise<{ note: Note; score: number; rank: number; threshold: number }[]> {
   let scores: number[];
   let threshold = NOTE_THRESHOLD;
   try {
@@ -96,9 +96,7 @@ export async function retrieve(message: string): Promise<{ note: Note; score: nu
     scores = search(tfidf, message);
     threshold = TFIDF_THRESHOLD;
   }
-  const best = new Map<Note, number>();
-  scores.forEach((s, i) => best.set(DOCS[i].note, Math.max(best.get(DOCS[i].note) ?? -1, s)));
-  return [...best].map(([note, score]) => ({ note, score, threshold })).sort((a, b) => b.score - a.score);
+  return rankTopics(scores.map((score, i) => ({ topic: DOCS[i].note, score }))).map(({ topic, score, rank }) => ({ note: topic, score, rank, threshold }));
 }
 
 export interface ChatSession {
@@ -139,7 +137,7 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
   }
   // Ratings only break near-ties: a topic rated helpful wins when it is within VOTE_NUDGE of the best match, one
   // rated unhelpful gives way to a close second. The match itself must still clear the threshold.
-  const ranked = (await retrieve(message)).map(r => ({ ...r, adjusted: r.score + VOTE_NUDGE * (s.votes[r.note.topic] ?? 0) }))
+  const ranked = (await retrieve(message)).map(r => ({ ...r, adjusted: r.rank + VOTE_NUDGE * (s.votes[r.note.topic] ?? 0) }))
     .sort((a, b) => b.adjusted - a.adjusted);
   const top = ranked[0];
   const words = message.trim().split(/\s+/).length;
