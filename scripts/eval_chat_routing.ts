@@ -1,7 +1,7 @@
 // Which retrieval should the Companion use to find the right support note? Compares, on real questions people
 // asked counsellors (CounselChat, MIT), whether the closest note's topic matches the question's topic:
 //   tfidf    word TF-IDF over the notes' example messages, best cosine
-//   minilm   all-MiniLM-L6-v2 int8 embeddings (same as the app would load), best cosine over examples
+//   minilm   all-MiniLM-L6-v2 int8 embeddings (same as the app would load), topics ordered by the mean of their two best examples
 // Method and "not sure" threshold are chosen on the val half; the test half is scored once with that choice.
 // The off-topic questions are hand-written (no public set), so the off-topic numbers are a sanity check.
 // Writes ml/reports/chat_routing.json.  Usage: node scripts/eval_chat_routing.ts
@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { env, pipeline } from '@huggingface/transformers';
 import { NOTES } from '../data/notes.ts';
-import { buildIndex, search } from '../services/retrieval.ts';
+import { buildIndex, rankTopics, search } from '../services/retrieval.ts';
 
 const root = resolve(import.meta.dirname, '..');
 env.allowRemoteModels = false;
@@ -52,9 +52,8 @@ const embedMs = (performance.now() - t0) / (qs.length + OFF_TOPIC.length);
 
 function ranked(method: string, i: number, text: string) {
   const scores = method === 'tfidf' ? search(tf, text) : docVecs.map(d => dot(qVecs[i], d));
-  const best = new Map<string, number>();
-  scores.forEach((s, j) => best.set(docs[j].topic, Math.max(best.get(docs[j].topic) ?? -1, s)));
-  return [...best].sort((a, b) => b[1] - a[1]);
+  // Same ordering as the app: by the mean of the two best examples; the threshold uses the best one.
+  return rankTopics(scores.map((s, j) => ({ topic: docs[j].topic, score: s }))).map(r => [r.topic, r.score] as const);
 }
 
 function evaluate(method: string, split: string, threshold: number) {
