@@ -8,8 +8,11 @@ import { useToast } from '../ui/Toast';
 import SampleDataButton from '../insights/SampleDataButton';
 import { CompanionQuestion, GoalsQuestion, LookQuestion, RhythmQuestion } from '../onboarding/Questions';
 import { useApp } from '../../hooks/useApp';
-import { exportData } from '../../services/accounts';
-import { exportCorrections } from '../../services/feedback';
+import { exportData, TODAY_SECTIONS } from '../../services/accounts';
+import { GOALS } from '../../services/profile';
+import { topicLabel } from '../../data/notes';
+import { SESSIONS } from '../../data/meditations';
+import type { Profile } from '../../types';
 
 const download = (name: string, text: string) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -53,12 +56,50 @@ const PasscodeForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   );
 };
 
+/** Everything the app has learned about the person, each item forgettable, plus "forget all". */
+const Memory: React.FC<{ onForgetAll: () => void }> = ({ onForgetAll }) => {
+  const { data, locked, setProfile } = useApp();
+  const toast = useToast();
+  const p = data.profile;
+  const votes = Object.entries(p.topicVotes ?? {});
+  const layoutChanged = (p.layout?.hidden.length ?? 0) > 0 || (p.layout?.order ?? TODAY_SECTIONS).join() !== TODAY_SECTIONS.join();
+  const forget = (change: Partial<Profile>, what: string) => { setProfile(change); toast(`Forgotten: ${what}.`); };
+  const Item: React.FC<{ label: string; onForget: () => void }> = ({ label, onForget }) => (
+    <li className="chip pr-1">{label}
+      <button type="button" className="icon-btn w-7 h-7" aria-label={`Forget ${label}`} onClick={onForget}><Icon name="close" className="w-3.5 h-3.5" /></button>
+    </li>
+  );
+  const rows: { title: string; empty: string; items: React.ReactNode[] }[] = [
+    { title: 'Your goals', empty: 'No goals saved.', items: p.goals.map(g => { const label = GOALS.find(x => x.id === g)!.label; return <Item key={g} label={label} onForget={() => forget({ goals: p.goals.filter(x => x !== g) }, label)} />; }) },
+    { title: 'In your own words', empty: 'Nothing saved.', items: p.note ? [<Item key="note" label={`"${p.note.length > 40 ? `${p.note.slice(0, 40)}…` : p.note}"`} onForget={() => forget({ note: undefined }, 'your note')} />] : [] },
+    { title: 'Preferred companion style', empty: 'Listener (the default).', items: p.companion !== 'Listener' ? [<Item key="style" label={p.companion} onForget={() => forget({ companion: 'Listener' }, 'your preferred style')} />] : [] },
+    { title: 'Companion topics you rated helpful', empty: 'None yet. Use the thumbs under a Companion reply.', items: votes.filter(([, v]) => v === 1).map(([t]) => <Item key={t} label={topicLabel(t)} onForget={() => { const { [t]: _, ...rest } = p.topicVotes; forget({ topicVotes: rest }, topicLabel(t)); }} />) },
+    { title: 'Companion topics you rated not helpful', empty: 'None.', items: votes.filter(([, v]) => v === -1).map(([t]) => <Item key={t} label={topicLabel(t)} onForget={() => { const { [t]: _, ...rest } = p.topicVotes; forget({ topicVotes: rest }, topicLabel(t)); }} />) },
+    { title: 'Favourite meditations', empty: 'None.', items: p.favourites.map(id => { const label = SESSIONS.find(x => x.id === id)?.title ?? id; return <Item key={id} label={label} onForget={() => forget({ favourites: p.favourites.filter(f => f !== id) }, label)} />; }) },
+    { title: 'Your Today layout', empty: 'The usual layout.', items: layoutChanged ? [<Item key="layout" label="Custom order" onForget={() => forget({ layout: { order: TODAY_SECTIONS, hidden: [] } }, 'your Today layout')} />] : [] },
+  ];
+  return (
+    <Card title="What MindBalance remembers"
+      description={`What the app has learned from your answers and choices, used to personalise the Companion, suggestions and Today. Stored only in this browser${locked ? ', encrypted with your passcode' : ''}, and included in "Download my data".`}>
+      <dl className="grid gap-4">
+        {rows.map(r => (
+          <div key={r.title}>
+            <dt className="label">{r.title}</dt>
+            <dd>{r.items.length ? <ul className="flex flex-wrap gap-2">{r.items}</ul> : <p className="hint">{r.empty}</p>}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-5"><Button variant="secondary" onClick={onForgetAll}>Forget all of this</Button></div>
+    </Card>
+  );
+};
+
 const SettingsPage: React.FC = () => {
   const app = useApp();
   const { name, data, locked, setProfile, setPasscode, setEntries, signOut, deleteAccount } = app;
   const toast = useToast();
   const [editingPass, setEditingPass] = useState(false);
-  const [confirm, setConfirm] = useState<'entries' | 'account' | 'unlock' | null>(null);
+  const [confirm, setConfirm] = useState<'entries' | 'account' | 'unlock' | 'memory' | null>(null);
   const p = data.profile;
 
   return (
@@ -85,6 +126,8 @@ const SettingsPage: React.FC = () => {
         </div>
       </Card>
 
+      <Memory onForgetAll={() => setConfirm('memory')} />
+
       <Card title="Privacy and security" description="Everything is stored in this browser only. There is no server and no cloud copy.">
         <div className="grid gap-3">
           <div className="row p-4">
@@ -93,7 +136,7 @@ const SettingsPage: React.FC = () => {
                 <p className="font-semibold text-ink flex items-center gap-2"><Icon name="lock" className="w-4 h-4" />Passcode lock {locked ? 'is on' : 'is off'}</p>
                 <p className="hint mt-0.5">
                   {locked
-                    ? 'Your entries, habits and answers are stored encrypted (AES-GCM, with a key made from your passcode). Mood corrections are kept without entry text.'
+                    ? 'Your entries, habits, answers and mood corrections are stored encrypted (AES-GCM, with a key made from your passcode).'
                     : 'With a passcode, your entries are stored encrypted and nobody else using this browser can read them. A forgotten passcode cannot be recovered.'}
                 </p>
               </div>
@@ -111,7 +154,7 @@ const SettingsPage: React.FC = () => {
             <Button variant="secondary" onClick={() => { download(`mindbalance-${name}.json`, exportData(name, data)); toast('Downloaded your data.'); }}>
               <Icon name="download" className="w-4 h-4" />Download my data
             </Button>
-            <Button variant="secondary" onClick={async () => { download('mindbalance-mood-feedback.json', await exportCorrections(name)); toast('Downloaded your mood corrections.'); }}>
+            <Button variant="secondary" onClick={async () => { download('mindbalance-mood-feedback.json', await app.exportCorrections()); toast('Downloaded your mood corrections.'); }}>
               <Icon name="download" className="w-4 h-4" />Download mood corrections
             </Button>
             <SampleDataButton />
@@ -143,6 +186,14 @@ const SettingsPage: React.FC = () => {
         footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep my account</Button>
           <Button variant="danger" onClick={async () => { await deleteAccount(); toast('Your account and everything in it were deleted.'); }}>Delete everything</Button></>}>
         <p>Your space "{name}", with all entries, habits, answers and mood corrections, is removed from this browser and you are signed out. This can't be undone.</p>
+      </Modal>
+      <Modal isOpen={confirm === 'memory'} onClose={() => setConfirm(null)} title="Forget everything MindBalance remembers?"
+        footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep it</Button>
+          <Button variant="danger" onClick={() => {
+            setProfile({ goals: [], note: undefined, companion: 'Listener', topicVotes: {}, favourites: [], layout: { order: TODAY_SECTIONS, hidden: [] } });
+            setConfirm(null); toast('Forgotten. MindBalance starts fresh with your choices.');
+          }}>Forget all</Button></>}>
+        <p>Your goals, note, preferred companion style, topic ratings, favourite meditations and Today layout are cleared. Your entries, habits, reminders and passcode stay.</p>
       </Modal>
       <Modal isOpen={confirm === 'unlock'} onClose={() => setConfirm(null)} title="Turn off the passcode?"
         footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep it on</Button>
