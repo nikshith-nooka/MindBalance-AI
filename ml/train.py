@@ -14,7 +14,7 @@ val score is exported (smaller file, same quality). The weights are stored as in
 thresholds are picked on val with those int8 weights, and the test split is scored once with exactly the exported
 weights, after every choice is made.
 
---feedback FILE adds mood corrections exported from the app (Insights -> "Download my feedback"). Each has the
+--feedback FILE adds mood corrections exported from the app (Insights -> "Download my mood feedback"). Each has the
 entry text and the mood the person chose; they go into the mood head's train set only, so test numbers stay
 comparable between retrains.
 
