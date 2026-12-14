@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { NavItem, LogEntry } from './types';
 import { NAV_ITEMS } from './constants';
 import Layout from './components/layout/Layout';
@@ -13,19 +13,8 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavItem>(NAV_ITEMS[0]);
   const [currentUser, setCurrentUser] = useLocalStorage<string | null>('currentUser', null);
   
-  // Use a dynamic key for log entries based on the current user
-  // An invalid key is used when logged out to prevent data mismatch.
-  const [logEntries, setLogEntries] = useLocalStorage<LogEntry[]>(
-    currentUser ? `logEntries_${currentUser}` : '', 
-    []
-  );
-
-  // Clear log entries when the user logs out
-  useEffect(() => {
-    if (!currentUser) {
-      setLogEntries([]);
-    }
-  }, [currentUser, setLogEntries]);
+  // Entries are stored per name. Signed out, the key is empty: nothing is loaded or saved.
+  const [logEntries, setLogEntries] = useLocalStorage<LogEntry[]>(currentUser ? `logEntries_${currentUser}` : '', []);
 
   const addLogEntry = (entry: LogEntry) => {
     // Ensure no duplicate entries on fast clicks
