@@ -25,3 +25,17 @@ export function search(index: Index, text: string): number[] {
   const q = vector(text, index.idf);
   return index.vecs.map(v => { let s = 0; for (const [t, w] of q) s += w * (v.get(t) ?? 0); return s; });
 }
+
+/**
+ * Topic scores from per-example similarities. `score` is the best single example (used for the "not sure"
+ * threshold); `rank` is the mean of the two best examples, which orders topics. Chosen on CounselChat val over the
+ * best example alone (scripts/eval_chat_routing.ts): a topic needs more than one close example to come first.
+ */
+export function rankTopics<T>(items: { topic: T; score: number }[]): { topic: T; score: number; rank: number }[] {
+  const by = new Map<T, number[]>();
+  for (const { topic, score } of items) by.set(topic, [...(by.get(topic) ?? []), score]);
+  return [...by].map(([topic, xs]) => {
+    const [a, b = a] = [...xs].sort((x, y) => y - x);
+    return { topic, score: a, rank: (a + b) / 2 };
+  }).sort((x, y) => y.rank - x.rank);
+}
