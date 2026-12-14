@@ -1,0 +1,297 @@
+{
+ "date": "2026-12-14",
+ "split_sizes": {
+  "train": 43410,
+  "val": 5426,
+  "test": 5427
+ },
+ "feedback_rows": 0,
+ "candidates": {
+  "tfidf-10k": {
+   "val_score": 0.5754,
+   "selection": {
+    "emotion": {
+     "0.1": {
+      "macro_f1": 0.3391,
+      "micro_f1": 0.5104
+     },
+     "0.3": {
+      "macro_f1": 0.4088,
+      "micro_f1": 0.5239
+     },
+     "1.0": {
+      "macro_f1": 0.4506,
+      "micro_f1": 0.5398
+     },
+     "3.0": {
+      "macro_f1": 0.476,
+      "micro_f1": 0.5431
+     },
+     "10.0": {
+      "macro_f1": 0.4621,
+      "micro_f1": 0.5198
+     }
+    },
+    "mood": {
+     "0.1": {
+      "macro_f1": 0.6034,
+      "accuracy": 0.6681
+     },
+     "0.3": {
+      "macro_f1": 0.6547,
+      "accuracy": 0.6934
+     },
+     "1.0": {
+      "macro_f1": 0.6747,
+      "accuracy": 0.7022
+     },
+     "3.0": {
+      "macro_f1": 0.6679,
+      "accuracy": 0.6919
+     },
+     "10.0": {
+      "macro_f1": 0.655,
+      "accuracy": 0.6774
+     }
+    }
+   },
+   "chosen_C": {
+    "emotion": 3.0,
+    "mood": 1.0
+   }
+  },
+  "tfidf-20k": {
+   "val_score": 0.5763,
+   "selection": {
+    "emotion": {
+     "0.1": {
+      "macro_f1": 0.3237,
+      "micro_f1": 0.4939
+     },
+     "0.3": {
+      "macro_f1": 0.3992,
+      "micro_f1": 0.5203
+     },
+     "1.0": {
+      "macro_f1": 0.4547,
+      "micro_f1": 0.5521
+     },
+     "3.0": {
+      "macro_f1": 0.4803,
+      "micro_f1": 0.5425
+     },
+     "10.0": {
+      "macro_f1": 0.4709,
+      "micro_f1": 0.5249
+     }
+    },
+    "mood": {
+     "0.1": {
+      "macro_f1": 0.5918,
+      "accuracy": 0.6653
+     },
+     "0.3": {
+      "macro_f1": 0.653,
+      "accuracy": 0.6936
+     },
+     "1.0": {
+      "macro_f1": 0.6723,
+      "accuracy": 0.7009
+     },
+     "3.0": {
+      "macro_f1": 0.6665,
+      "accuracy": 0.69
+     },
+     "10.0": {
+      "macro_f1": 0.652,
+      "accuracy": 0.6736
+     }
+    }
+   },
+   "chosen_C": {
+    "emotion": 3.0,
+    "mood": 1.0
+   }
+  },
+  "tfidf-50k": {
+   "val_score": 0.5706,
+   "selection": {
+    "emotion": {
+     "0.1": {
+      "macro_f1": 0.3034,
+      "micro_f1": 0.4937
+     },
+     "0.3": {
+      "macro_f1": 0.3895,
+      "micro_f1": 0.5195
+     },
+     "1.0": {
+      "macro_f1": 0.4501,
+      "micro_f1": 0.5412
+     },
+     "3.0": {
+      "macro_f1": 0.4689,
+      "micro_f1": 0.5502
+     },
+     "10.0": {
+      "macro_f1": 0.4545,
+      "micro_f1": 0.5384
+     }
+    },
+    "mood": {
+     "0.1": {
+      "macro_f1": 0.5784,
+      "accuracy": 0.6592
+     },
+     "0.3": {
+      "macro_f1": 0.6442,
+      "accuracy": 0.6889
+     },
+     "1.0": {
+      "macro_f1": 0.6713,
+      "accuracy": 0.7002
+     },
+     "3.0": {
+      "macro_f1": 0.6722,
+      "accuracy": 0.6949
+     },
+     "10.0": {
+      "macro_f1": 0.6582,
+      "accuracy": 0.6783
+     }
+    }
+   },
+   "chosen_C": {
+    "emotion": 3.0,
+    "mood": 3.0
+   }
+  },
+  "minilm": {
+   "val_score": 0.5283,
+   "selection": {
+    "emotion": {
+     "0.1": {
+      "macro_f1": 0.3133,
+      "micro_f1": 0.4408
+     },
+     "0.3": {
+      "macro_f1": 0.3637,
+      "micro_f1": 0.4505
+     },
+     "1.0": {
+      "macro_f1": 0.3947,
+      "micro_f1": 0.4666
+     },
+     "3.0": {
+      "macro_f1": 0.4016,
+      "micro_f1": 0.4692
+     },
+     "10.0": {
+      "macro_f1": 0.3992,
+      "micro_f1": 0.4583
+     }
+    },
+    "mood": {
+     "0.1": {
+      "macro_f1": 0.6428,
+      "accuracy": 0.6723
+     },
+     "0.3": {
+      "macro_f1": 0.6515,
+      "accuracy": 0.6777
+     },
+     "1.0": {
+      "macro_f1": 0.6532,
+      "accuracy": 0.6785
+     },
+     "3.0": {
+      "macro_f1": 0.6551,
+      "accuracy": 0.68
+     },
+     "10.0": {
+      "macro_f1": 0.652,
+      "accuracy": 0.6772
+     }
+    }
+   },
+   "chosen_C": {
+    "emotion": 3.0,
+    "mood": 3.0
+   }
+  }
+ },
+ "chosen": "tfidf-10k",
+ "val_with_int8": {
+  "macro_f1": 0.4774,
+  "micro_f1": 0.5424
+ },
+ "test": {
+  "comments": 5427,
+  "emotion": {
+   "macro_f1": 0.4519,
+   "micro_f1": 0.5326
+  },
+  "emotion_f1": {
+   "admiration": 0.627,
+   "amusement": 0.788,
+   "anger": 0.411,
+   "annoyance": 0.291,
+   "approval": 0.294,
+   "caring": 0.266,
+   "confusion": 0.373,
+   "curiosity": 0.376,
+   "desire": 0.346,
+   "disappointment": 0.237,
+   "disapproval": 0.314,
+   "disgust": 0.492,
+   "embarrassment": 0.306,
+   "excitement": 0.37,
+   "fear": 0.603,
+   "gratitude": 0.915,
+   "grief": 0.5,
+   "joy": 0.554,
+   "love": 0.772,
+   "nervousness": 0.196,
+   "optimism": 0.56,
+   "pride": 0.48,
+   "realization": 0.228,
+   "relief": 0.111,
+   "remorse": 0.657,
+   "sadness": 0.504,
+   "surprise": 0.44,
+   "neutral": 0.643
+  },
+  "mood_comments": 5349,
+  "mood_accuracy": 0.7029,
+  "mood_macro_f1": 0.6801,
+  "mood_f1": {
+   "Positive": 0.761,
+   "Neutral": 0.711,
+   "Negative": 0.568
+  },
+  "mood_confusion": {
+   "labels": [
+    "Positive",
+    "Neutral",
+    "Negative"
+   ],
+   "matrix": [
+    [
+     1490,
+     466,
+     70
+    ],
+    [
+     268,
+     1708,
+     163
+    ],
+    [
+     131,
+     491,
+     562
+    ]
+   ]
+  }
+ }
+}
