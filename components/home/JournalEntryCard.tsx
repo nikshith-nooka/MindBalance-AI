@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { FullJournalEntry, Mood } from '../../types';
 import Card from '../ui/Card';
+import { recordMoodCorrection } from '../../services/feedback';
 
 interface JournalEntryCardProps {
   entry: FullJournalEntry;
+  updateEntry: (entry: FullJournalEntry) => void;
+  username: string;
 }
 
 const moodColors: Record<Mood, { bg: string; text: string; border: string }> = {
@@ -24,8 +27,16 @@ const EmotionTag: React.FC<{ emotion: string }> = ({ emotion }) => (
     </span>
 );
 
-const JournalEntryCard: React.FC<JournalEntryCardProps> = ({ entry }) => {
+const JournalEntryCard: React.FC<JournalEntryCardProps> = ({ entry, updateEntry, username }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+
+  const changeMood = (mood: Mood) => {
+    if (mood === entry.mood) return;
+    const predictedMood = entry.predictedMood ?? entry.mood;
+    updateEntry({ ...entry, mood, predictedMood });
+    recordMoodCorrection({ entryId: entry.id, user: username, text: entry.text, predictedMood, predictedEmotions: entry.emotions, correctedMood: mood })
+      .catch(error => console.error('Could not save feedback:', error));
+  };
 
   return (
     <Card className={`border-l-4 ${moodColors[entry.mood].border} transition-all`}>
@@ -46,7 +57,7 @@ const JournalEntryCard: React.FC<JournalEntryCardProps> = ({ entry }) => {
       </div>
 
       <div className="mt-4">
-        <h3 className="font-semibold text-text-primary">AI Reflection</h3>
+        <h3 className="font-semibold text-text-primary">Reflection</h3>
         <p className="text-text-secondary italic">"{entry.summary}"</p>
       </div>
 
@@ -61,6 +72,19 @@ const JournalEntryCard: React.FC<JournalEntryCardProps> = ({ entry }) => {
 
           <h4 className="font-semibold text-text-primary">Your Entry</h4>
           <p className="text-text-secondary whitespace-pre-wrap mt-1">{entry.text}</p>
+
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            <span className="text-sm text-text-secondary">Not quite right? This entry felt:</span>
+            {(['Positive', 'Neutral', 'Negative'] as Mood[]).map(m => (
+              <button
+                key={m}
+                onClick={() => changeMood(m)}
+                className={`px-2 py-1 text-xs font-semibold rounded-full transition-opacity ${moodColors[m].bg} ${moodColors[m].text} ${entry.mood === m ? 'ring-2 ring-primary' : 'opacity-60 hover:opacity-100'}`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </Card>
