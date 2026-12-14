@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { FullJournalEntry } from '../../types';
-import { analyzeJournalEntry } from '../../services/geminiService';
+import { analyzeJournalEntry } from '../../services/wellnessService';
 import useSpeechRecognition from '../../hooks/useSpeechRecognition';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Modal from '../ui/Modal';
-import { CRISIS_KEYWORDS, CRISIS_HELPLINE_MESSAGE } from '../../constants';
+import { CRISIS_HELPLINE_MESSAGE } from '../../constants';
+import { isCrisis as hasCrisisLanguage } from '../../services/safety';
 
 interface JournalEditorProps {
   addEntry: (entry: FullJournalEntry) => void;
@@ -30,9 +31,7 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt }) 
     e.preventDefault();
     if (!text.trim()) return;
 
-    const lowercasedText = text.toLowerCase();
-    const isCrisis = CRISIS_KEYWORDS.some(keyword => lowercasedText.includes(keyword));
-    if (isCrisis) {
+    if (hasCrisisLanguage(text)) {
       setIsCrisisModalOpen(true);
       return;
     }
