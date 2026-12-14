@@ -4,13 +4,24 @@ import MoodChart from './MoodChart';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
-import { generateWellnessReport } from '../../services/geminiService';
+import { generateWellnessReport } from '../../services/wellnessService';
+import { exportCorrections } from '../../services/feedback';
 
 interface InsightsPageProps {
   entries: LogEntry[];
+  username: string;
 }
 
-const InsightsPage: React.FC<InsightsPageProps> = ({ entries }) => {
+const downloadFeedback = async (username: string) => {
+  const url = URL.createObjectURL(new Blob([await exportCorrections(username)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mindbalance-feedback.json';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+const InsightsPage: React.FC<InsightsPageProps> = ({ entries, username }) => {
   const [report, setReport] = useState<string>('');
   const [isLoadingReport, setIsLoadingReport] = useState<boolean>(false);
   
@@ -74,7 +85,7 @@ const InsightsPage: React.FC<InsightsPageProps> = ({ entries }) => {
           </div>
 
            <Card>
-                <h3 className="text-lg font-semibold mb-2">AI Wellness Report</h3>
+                <h3 className="text-lg font-semibold mb-2">Your Wellness Report</h3>
                 <p className="text-text-secondary mb-4">Get a personalized summary of your recent activity and moods.</p>
                 <Button onClick={handleGenerateReport} isLoading={isLoadingReport} disabled={isLoadingReport}>
                     Generate My Report
@@ -85,6 +96,9 @@ const InsightsPage: React.FC<InsightsPageProps> = ({ entries }) => {
                         <p dangerouslySetInnerHTML={{ __html: report.replace(/\n/g, '<br />') }} />
                     </div>
                 )}
+                <button onClick={() => downloadFeedback(username)} className="block mt-4 text-sm text-text-secondary hover:text-primary underline">
+                    Download my mood feedback
+                </button>
             </Card>
         </>
       )}
