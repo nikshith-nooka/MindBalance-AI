@@ -1,0 +1,30 @@
+import { createContext, useContext } from 'react';
+import type { Habit, LogEntry, Profile, UserData } from '../types';
+
+export type Tab = 'today' | 'journal' | 'companion' | 'mindful' | 'progress' | 'settings';
+export const TABS: Tab[] = ['today', 'journal', 'companion', 'mindful', 'progress', 'settings'];
+
+/** The signed-in person and everything the screens can do with their data. */
+export interface AppValue {
+  name: string;
+  data: UserData;
+  locked: boolean; // has a passcode
+  addEntry: (e: LogEntry) => void;
+  updateEntry: (e: LogEntry) => void;
+  removeEntry: (id: string) => void;
+  setEntries: (f: (es: LogEntry[]) => LogEntry[]) => void;
+  setProfile: (p: Partial<Profile>) => void;
+  setHabits: (f: (hs: Habit[]) => Habit[]) => void;
+  setPasscode: (passcode: string | null) => Promise<void>;
+  go: (tab: Tab) => void;
+  signOut: () => void;
+  deleteAccount: () => Promise<void>;
+}
+
+export const AppContext = createContext<AppValue | null>(null);
+
+export function useApp(): AppValue {
+  const v = useContext(AppContext);
+  if (!v) throw new Error('useApp needs AppContext');
+  return v;
+}
