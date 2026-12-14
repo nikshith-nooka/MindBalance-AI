@@ -5,11 +5,10 @@ import Icon from '../ui/Icon';
 import { useToast } from '../ui/Toast';
 import MoodChart from './MoodChart';
 import { useApp } from '../../hooks/useApp';
-import { activeStreak, bestWeekday, daysNeededForChart, impacts, lastDays, practiceMinutesThisWeek } from '../../services/insights';
+import { basedOn, CONFIDENCE_TEXT, daysNeededForChart, lastDays, logsNeededForInsights, personalInsights, practiceMinutesThisWeek, streaks } from '../../services/insights';
 import { hasSample } from '../../services/sample';
 import SampleDataButton from './SampleDataButton';
 import { generateWellnessReport } from '../../services/wellnessService';
-import { exportCorrections } from '../../services/feedback';
 
 const download = (name: string, text: string) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -19,7 +18,7 @@ const download = (name: string, text: string) => {
 };
 
 const InsightsPage: React.FC = () => {
-  const { name, data } = useApp();
+  const { data, exportCorrections } = useApp();
   const toast = useToast();
   const entries = data.entries;
   const [range, setRange] = useState(30);
@@ -27,8 +26,9 @@ const InsightsPage: React.FC = () => {
 
   const days = useMemo(() => lastDays(entries, range), [entries, range]);
   const needed = daysNeededForChart(entries);
-  const weekday = useMemo(() => bestWeekday(entries), [entries]);
-  const found = useMemo(() => impacts(entries, data.habits), [entries, data.habits]);
+  const found = useMemo(() => personalInsights(entries, data.habits), [entries, data.habits]);
+  const logsNeeded = logsNeededForInsights(entries);
+  const streak = useMemo(() => streaks(entries, data.habits), [entries, data.habits]);
   const feelings = useMemo(() => {
     const n = new Map<string, number>();
     entries.forEach(e => (e.type === 'journal' ? e.emotions : e.type === 'mood' ? e.feelings ?? [] : []).forEach(f => n.set(f.toLowerCase(), (n.get(f.toLowerCase()) ?? 0) + 1)));
@@ -37,7 +37,7 @@ const InsightsPage: React.FC = () => {
 
   const checkins30 = lastDays(entries, 30).reduce((s, d) => s + d.count, 0);
   const stats: [string, string][] = [
-    [String(activeStreak(entries)), 'days in a row'],
+    [String(streak.current), `days in a row (longest ${streak.longest})`],
     [String(practiceMinutesThisWeek(entries)), 'mindful minutes, last 7 days'],
     [String(checkins30), 'moods logged, last 30 days'],
     [String(entries.filter(e => e.type === 'journal').length), 'journal entries'],
@@ -89,25 +89,32 @@ const InsightsPage: React.FC = () => {
       </dl>
 
       <div className="grid md:grid-cols-2 gap-5 md:gap-6 items-start">
-        <Card title="Patterns" description="What tends to go with your better days. Patterns in your logs, not causes.">
-          <ul className="grid gap-3">
-            <li className="row px-4 py-3">
-              {'weekday' in weekday
-                ? <p className="text-ink">You tend to feel best on <span className="font-semibold">{weekday.weekday}s</span>: {weekday.average} out of 5 on average across {weekday.logs} logs, against {weekday.overall} overall.</p>
-                : weekday.needed > 0
-                  ? <p className="text-ink-2">Your best day of the week shows after {weekday.needed} more mood {weekday.needed === 1 ? 'log' : 'logs'}.</p>
-                  : <p className="text-ink-2">No day of the week stands out yet. Your mood is fairly even across the week.</p>}
-            </li>
-            {found.map(f => (
-              <li key={f.label} className="row px-4 py-3 flex gap-3">
-                <span className="w-8 h-8 rounded-full bg-sage-soft text-sage grid place-items-center shrink-0"><Icon name="sparkle" className="w-4 h-4" /></span>
-                <p className="text-ink">Days with {f.label}: <span className="font-semibold">{f.withAvg}</span> out of 5 on average ({f.withDays} days), against {f.withoutAvg} on other days ({f.withoutDays} days).</p>
-              </li>
-            ))}
-            {found.length === 0 && (
-              <li className="hint px-1">Nothing clear yet. Patterns appear when a habit, a session, sleep or activity goes with a mood at least half a point higher, on at least 2 days each way.</li>
-            )}
-          </ul>
+        <Card title="Your patterns" description="What has gone with your better and harder days. These go together in your logs; that does not mean one causes the other.">
+          {logsNeeded > 0 ? (
+            <p className="hint">Patterns start after {logsNeeded} more mood {logsNeeded === 1 ? 'log' : 'logs'} (a check-in or journal entry). Until then there is too little to say anything fair.</p>
+          ) : found.length === 0 ? (
+            <p className="hint">Nothing clear yet. A pattern shows when something goes with a mood at least half a point higher or lower, with at least 3 days or logs on each side.</p>
+          ) : (
+            <ul className="grid gap-3">
+              {found.slice(0, 8).map(f => (
+                <li key={f.id} className="row px-4 py-3 flex gap-3">
+                  <span className={`w-8 h-8 rounded-full grid place-items-center shrink-0 ${f.direction === 'better' ? 'bg-sage-soft text-sage' : 'bg-peach text-ink'}`}>
+                    <Icon name={f.direction === 'better' ? 'up' : 'down'} className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-ink">{f.text}</p>
+                    <p className="hint mt-0.5">{CONFIDENCE_TEXT[f.confidence]}. {basedOn(f)}.</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(streak.checkIn > 1 || streak.bestHabit) && (
+            <p className="text-sm text-ink-2 mt-4">
+              {streak.checkIn > 1 && `You've logged your mood ${streak.checkIn} days in a row. `}
+              {streak.bestHabit && `"${streak.bestHabit.name}" is on a ${streak.bestHabit.days}-day run.`}
+            </p>
+          )}
         </Card>
 
         <Card title="Feelings that came up most" description="From your journal reflections and check-in words.">
@@ -120,7 +127,7 @@ const InsightsPage: React.FC = () => {
       <Card title="Your wellness snapshot" description="A short summary of your last 30 logs, with one gentle suggestion.">
         <div className="flex flex-wrap gap-2">
           <Button onClick={async () => setReport(await generateWellnessReport(entries))}>{report ? 'Refresh snapshot' : 'Make my snapshot'}</Button>
-          <Button variant="quiet" onClick={async () => { download('mindbalance-mood-feedback.json', await exportCorrections(name)); toast('Downloaded your mood corrections.'); }}>
+          <Button variant="quiet" onClick={async () => { download('mindbalance-mood-feedback.json', await exportCorrections()); toast('Downloaded your mood corrections.'); }}>
             <Icon name="download" className="w-4 h-4" />Download mood corrections
           </Button>
         </div>
