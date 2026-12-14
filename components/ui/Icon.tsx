@@ -31,6 +31,10 @@ const PATHS = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   back: <path d="M19 12H5M11 18l-6-6 6-6" />,
   sparkle: <path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  thumbUp: <path d="M7 10v10H4V10h3Zm0 0 4-7a2 2 0 0 1 2.9 2.2L13 9h5.5a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.1 20H7" />,
+  thumbDown: <path d="M7 14V4H4v10h3Zm0 0 4 7a2 2 0 0 0 2.9-2.2L13 15h5.5a2 2 0 0 0 2-2.4l-1.4-7A2 2 0 0 0 17.1 4H7" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;
