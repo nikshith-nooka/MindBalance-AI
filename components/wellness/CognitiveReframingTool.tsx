@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
-import { reframeNegativeThought } from '../../services/geminiService';
+import { reframeNegativeThought } from '../../services/wellnessService';
 
 const CognitiveReframingTool: React.FC = () => {
     const [thought, setThought] = useState('');
