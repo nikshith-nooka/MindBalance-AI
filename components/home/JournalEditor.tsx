@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { newId } from '../../utils/id';
 import { FullJournalEntry } from '../../types';
 import { analyzeJournalEntry } from '../../services/wellnessService';
 import useSpeechRecognition from '../../hooks/useSpeechRecognition';
@@ -40,7 +41,7 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt }) 
     try {
       const analysis = await analyzeJournalEntry(text);
       const newEntry: FullJournalEntry = {
-        id: new Date().toISOString(),
+        id: newId(),
         date: new Date().toISOString(),
         type: 'journal',
         text,
