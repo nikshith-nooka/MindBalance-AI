@@ -6,6 +6,8 @@ import { GENERAL_REFRAMES, PLAYLISTS, PROMPTS, TIPS, TRAPS, type Playlist } from
 import type { FullJournalEntry, LifestyleLog, LogEntry, Mood, MoodCheckIn, YouTubePlaylist } from '../types';
 import { score } from './emotion';
 import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from './safety';
+import { intentOf } from './chat';
+import { HARM_OTHERS, NO_DIAGNOSIS } from '../data/notes';
 
 export { analyzeJournalEntry } from './emotion';
 export { createChatSession } from './chat';
@@ -131,4 +133,19 @@ export async function getChatYouTubeRecommendations(message: string): Promise<Yo
   return diverse(PLAYLISTS.map(p => ({
     p, s: p.tags.filter(t => new RegExp(`\\b${t}\\b`).test(m)).length * 2 + (p.moods.includes(feel) ? 1 : 0) + Math.random() * 0.1,
   })));
+}
+
+/**
+ * Media Finder in the chat, with the same safety checks as the other companions: crisis language gets the crisis
+ * reply and no playlists, wanting to hurt someone or asking about a diagnosis or medication gets the same reply
+ * the companion gives, and hopelessness gets the playlists plus the support line.
+ */
+export async function mediaFinderReply(message: string): Promise<{ playlists: YouTubePlaylist[]; text?: string }> {
+  const risk = assessRisk(message);
+  if (risk === 'crisis') return { playlists: [], text: CRISIS_REPLY };
+  const intent = intentOf(message);
+  if (intent === 'harm-others') return { playlists: [], text: HARM_OTHERS };
+  if (intent === 'diagnosis') return { playlists: [], text: NO_DIAGNOSIS };
+  const playlists = await getChatYouTubeRecommendations(message);
+  return risk === 'concern' ? { playlists, text: SUPPORT_LINE } : { playlists };
 }
