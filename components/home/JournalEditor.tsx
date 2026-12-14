@@ -1,97 +1,85 @@
-import React, { useState, useEffect } from 'react';
-import { newId } from '../../utils/id';
-import { FullJournalEntry } from '../../types';
-import { analyzeJournalEntry } from '../../services/wellnessService';
-import useSpeechRecognition from '../../hooks/useSpeechRecognition';
+import React, { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button';
-import Card from '../ui/Card';
-import Modal from '../ui/Modal';
-import { CRISIS_HELPLINE_MESSAGE } from '../../constants';
-import { isCrisis as hasCrisisLanguage } from '../../services/safety';
+import Icon from '../ui/Icon';
+import { useSafety } from '../ui/Safety';
+import { useToast } from '../ui/Toast';
+import useSpeechRecognition from '../../hooks/useSpeechRecognition';
+import { analyzeJournalEntry } from '../../services/wellnessService';
+import { newId } from '../../utils/id';
+import type { FullJournalEntry, JournalStyle } from '../../types';
 
 interface JournalEditorProps {
   addEntry: (entry: FullJournalEntry) => void;
   dailyPrompt: string;
+  style: JournalStyle;
 }
 
-const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt }) => {
+const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt, style }) => {
   const [text, setText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isCrisisModalOpen, setIsCrisisModalOpen] = useState(false);
+  const [showPrompt, setShowPrompt] = useState(style === 'prompt');
+  const { guard } = useSafety();
+  const toast = useToast();
+  const area = useRef<HTMLTextAreaElement>(null);
   const { isListening, transcript, setTranscript, toggleListening, hasRecognitionSupport } = useSpeechRecognition();
+
+  useEffect(() => setShowPrompt(style === 'prompt'), [style]);
 
   useEffect(() => {
     if (transcript) {
-        setText(prevText => prevText.trim() ? `${prevText} ${transcript}` : transcript);
-        setTranscript('');
+      setText(prev => (prev.trim() ? `${prev} ${transcript}` : transcript));
+      setTranscript('');
     }
   }, [transcript, setTranscript]);
-  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-
-    if (hasCrisisLanguage(text)) {
-      setIsCrisisModalOpen(true);
-      return;
-    }
+    if (guard(text) === 'crisis') return; // the help window is open; the entry is not saved
 
     setIsLoading(true);
     try {
       const analysis = await analyzeJournalEntry(text);
-      const newEntry: FullJournalEntry = {
-        id: newId(),
-        date: new Date().toISOString(),
-        type: 'journal',
-        text,
-        ...analysis,
-      };
-      addEntry(newEntry);
+      addEntry({ id: newId(), date: new Date().toISOString(), type: 'journal', text, ...analysis });
       setText('');
-    } catch (error) {
-      console.error("Failed to submit journal entry:", error);
+      toast('Entry saved. Its reflection is below.');
+    } catch {
+      // The words stay in the box; nothing about them is logged.
+      toast("Couldn't read this entry just now. Your words are still here, so try saving again.", 'error');
     } finally {
       setIsLoading(false);
     }
   };
 
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+
   return (
-    <>
-      <Card>
-        <h2 className="text-xl font-bold text-text-primary mb-4">How are you feeling today?</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={dailyPrompt || "Let your thoughts flow..."}
-            className="w-full h-40 p-3 border border-base-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition"
-            disabled={isLoading}
-          />
-          <div className="flex justify-between items-center">
-            {hasRecognitionSupport && (
-                <button type="button" onClick={toggleListening} className={`p-2 rounded-full transition-colors ${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-base-200 text-text-primary hover:bg-base-300'}`}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
-                        <path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z" />
-                        <path d="M6 10.5a.75.75 0 01.75.75v1.5a4.5 4.5 0 109 0v-1.5a.75.75 0 011.5 0v1.5a6 6 0 11-12 0v-1.5A.75.75 0 016 10.5z" />
-                    </svg>
-                </button>
-            )}
-            <div className="flex-grow"></div>
-            <Button type="submit" isLoading={isLoading} disabled={!text.trim() || isLoading}>
-              Save & Reflect
-            </Button>
-          </div>
-        </form>
-      </Card>
-      <Modal 
-        isOpen={isCrisisModalOpen} 
-        onClose={() => setIsCrisisModalOpen(false)} 
-        title="Important: Please Reach Out for Help"
-      >
-        <p className="text-text-secondary">{CRISIS_HELPLINE_MESSAGE}</p>
-      </Modal>
-    </>
+    <form onSubmit={handleSubmit} className="card md:p-7" aria-labelledby="write-title">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h2 id="write-title" className="text-lg font-semibold text-ink">Write</h2>
+        {!showPrompt && dailyPrompt && <button type="button" className="btn-quiet text-sm" onClick={() => setShowPrompt(true)}>Need a prompt?</button>}
+      </div>
+      {showPrompt && dailyPrompt && (
+        <p className="font-serif italic text-xl md:text-2xl leading-snug text-ink mb-4 max-w-[38rem]">{dailyPrompt}</p>
+      )}
+      <label htmlFor="journal-text" className="sr-only">Journal entry</label>
+      <textarea id="journal-text" ref={area} value={text} onChange={e => setText(e.target.value)} disabled={isLoading}
+        placeholder={showPrompt ? 'Start anywhere…' : 'Whatever is on your mind…'}
+        className="field writing min-h-[200px] md:min-h-[240px] resize-y bg-surface/60" />
+      <div className="flex items-center gap-3 mt-4">
+        {hasRecognitionSupport && (
+          <button type="button" onClick={toggleListening} aria-pressed={isListening}
+            aria-label={isListening ? 'Stop voice typing' : 'Start voice typing (on this device)'}
+            className={`icon-btn border ${isListening ? 'bg-danger/10 text-danger border-danger/40' : 'border-line'}`}>
+            <Icon name="mic" />
+          </button>
+        )}
+        {isListening && <span className="text-sm text-danger" role="status">Listening…</span>}
+        <span className="flex-1 hint tabular" aria-live="off">{words > 0 ? `${words} ${words === 1 ? 'word' : 'words'}` : ''}</span>
+        <Button type="submit" isLoading={isLoading} disabled={!text.trim()}>Save and reflect</Button>
+      </div>
+      <p className="hint mt-3">Read on this device by a small emotion model. It can be wrong; you can correct the mood on any entry.</p>
+    </form>
   );
 };
 
