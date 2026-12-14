@@ -1,52 +1,44 @@
 import React, { useState } from 'react';
-import Card from '../ui/Card';
-import Button from '../ui/Button';
-import Loader from '../ui/Loader';
+import Icon from '../ui/Icon';
 import { recommendYouTubePlaylists } from '../../services/wellnessService';
-import { Mood, YouTubePlaylist } from '../../types';
+import type { Mood, YouTubePlaylist } from '../../types';
+
+const KINDS: { mood: Mood; label: string }[] = [
+  { mood: 'Positive', label: 'Uplifting' },
+  { mood: 'Neutral', label: 'Calming' },
+  { mood: 'Negative', label: 'Soothing' },
+];
 
 const YouTubeRecommender: React.FC = () => {
-    const [recommendations, setRecommendations] = useState<YouTubePlaylist[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
+  const [picked, setPicked] = useState<Mood | null>(null);
+  const [recommendations, setRecommendations] = useState<YouTubePlaylist[]>([]);
 
-    const fetchRecommendations = async (mood: Mood) => {
-        setIsLoading(true);
-        setRecommendations([]);
-        const results = await recommendYouTubePlaylists(mood);
-        setRecommendations(results);
-        setIsLoading(false);
-    }
+  const fetchRecommendations = async (mood: Mood) => {
+    setPicked(mood);
+    setRecommendations(await recommendYouTubePlaylists(mood));
+  };
 
-    return (
-        <Card>
-            <h3 className="text-lg font-semibold mb-2">Mindful Media</h3>
-            <p className="text-text-secondary mb-4">Find YouTube playlists tailored to your current mood.</p>
-            <div className="flex flex-wrap gap-2 mb-4">
-                <Button variant="secondary" onClick={() => fetchRecommendations('Positive')} disabled={isLoading}>Uplifting</Button>
-                <Button variant="secondary" onClick={() => fetchRecommendations('Neutral')} disabled={isLoading}>Calming</Button>
-                <Button variant="secondary" onClick={() => fetchRecommendations('Negative')} disabled={isLoading}>Soothing</Button>
-            </div>
-            {isLoading && <Loader text="Finding playlists for you..." />}
-            {recommendations.length > 0 && (
-                <div className="mt-4 space-y-3">
-                    {recommendations.map((playlist, index) => (
-                        <a
-                            key={index}
-                            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(playlist.query)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center p-3 bg-base-200 hover:bg-base-300 rounded-lg transition-colors group"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 text-primary mr-4">
-                                <path fillRule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.647c1.295.742 1.295 2.545 0 3.286L7.279 20.99c-1.25.717-2.779-.217-2.779-1.643V5.653z" clipRule="evenodd" />
-                            </svg>
-                            <span className="font-medium text-text-primary group-hover:text-primary">{playlist.title}</span>
-                        </a>
-                    ))}
-                </div>
-            )}
-        </Card>
-    );
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Kind of listening">
+        {KINDS.map(k => <button key={k.mood} type="button" className="chip" aria-pressed={picked === k.mood} onClick={() => fetchRecommendations(k.mood)}>{k.label}</button>)}
+      </div>
+      {recommendations.length > 0 && (
+        <ul className="grid gap-2">
+          {recommendations.map(p => (
+            <li key={p.query}>
+              <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(p.query)}`} target="_blank" rel="noopener noreferrer"
+                className="row flex items-center gap-3 px-4 py-3 hover:bg-accent-soft transition-colors">
+                <span className="w-9 h-9 rounded-full bg-accent-soft text-accent grid place-items-center shrink-0"><Icon name="play" className="w-4 h-4" filled /></span>
+                <span className="font-medium text-ink">{p.title}<span className="sr-only"> (opens a YouTube search in a new tab)</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="hint">Each idea opens a YouTube search in a new tab. That is the only time MindBalance leads you to another site.</p>
+    </div>
+  );
 };
 
 export default YouTubeRecommender;
