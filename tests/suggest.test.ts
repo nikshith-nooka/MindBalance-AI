@@ -51,3 +51,13 @@ describe('things that seemed to help you', () => {
     expect(s.source).toBe('start');
   });
 });
+
+describe('sample data is never shown as the person\'s own results', () => {
+  it('labels suggestions "sample" when any sample entry is present', () => {
+    const mine = [session('breathing', 2, 4), session('breathing', 2, 4)];
+    expect(suggestions(mine, [], profile()).source).toBe('yours');
+    const s = suggestions([...mine, { ...check(3, 4), sample: true }], [], profile());
+    expect(s.source).toBe('sample');
+    expect(s.note).toMatch(/Turn off sample data/);
+  });
+});
