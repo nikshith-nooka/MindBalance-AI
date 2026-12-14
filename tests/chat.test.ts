@@ -97,10 +97,11 @@ describe('companion memory', () => {
     return chat.replyTopic;
   };
   it('lets ratings break a near-tie, but never override a clear match', async () => {
-    expect(await topicFor('I feel stuck and unmotivated')).toBe('purpose'); // purpose and motivation within 0.01
-    expect(await topicFor('I feel stuck and unmotivated', { motivation: 1 })).toBe('motivation');
-    expect(await topicFor('I feel stuck and unmotivated', { purpose: -1 })).toBe('motivation');
-    expect(await topicFor('I am burnt out from my job', { burnout: -1 })).toBe('burnout'); // 0.23 ahead
+    const m = 'I keep putting off my work and feel lost'; // burnout and motivation within 0.01
+    expect(await topicFor(m)).toBe('burnout');
+    expect(await topicFor(m, { motivation: 1 })).toBe('motivation');
+    expect(await topicFor(m, { burnout: -1 })).toBe('motivation');
+    expect(await topicFor('I have no energy for anything', { motivation: -1 })).toBe('motivation'); // 0.21 ahead
   });
   it('only marks replies that came from a topic', async () => {
     expect(await topicFor('hi')).toBeNull();
