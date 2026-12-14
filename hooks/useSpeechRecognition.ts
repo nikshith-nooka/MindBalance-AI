@@ -8,7 +8,12 @@ declare global {
   }
 }
 
+// Voice typing only runs with on-device recognition (Chrome's processLocally), so speech never leaves the
+// device. Browsers without it don't show the microphone button.
+const LOCAL = { langs: ['en-US'], processLocally: true };
+
 const useSpeechRecognition = () => {
+  const [localStatus, setLocalStatus] = useState<string>('unavailable');
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const recognitionRef = useRef<any>(null);
@@ -23,6 +28,9 @@ const useSpeechRecognition = () => {
     }
     
     const recognition = new SpeechRecognition();
+    if (!('processLocally' in recognition) || typeof SpeechRecognition.available !== 'function') return;
+    recognition.processLocally = true;
+    SpeechRecognition.available(LOCAL).then(setLocalStatus).catch(() => setLocalStatus('unavailable'));
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
@@ -57,8 +65,14 @@ const useSpeechRecognition = () => {
     };
   }, [isListening]);
 
-  const startListening = () => {
+  const startListening = async () => {
     if (recognitionRef.current && !isListening) {
+      if (localStatus === 'downloadable') {
+        // One-time download of the browser's own English speech model; after that it works offline.
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!(await SpeechRecognition.install(LOCAL).catch(() => false))) return;
+        setLocalStatus('available');
+      }
       // Don't clear transcript, allow appending
       recognitionRef.current.start();
       setIsListening(true);
@@ -80,7 +94,7 @@ const useSpeechRecognition = () => {
       }
   }
 
-  return { isListening, transcript, setTranscript, toggleListening, hasRecognitionSupport: !!recognitionRef.current };
+  return { isListening, transcript, setTranscript, toggleListening, hasRecognitionSupport: !!recognitionRef.current && (localStatus === 'available' || localStatus === 'downloadable') };
 };
 
 export default useSpeechRecognition;
