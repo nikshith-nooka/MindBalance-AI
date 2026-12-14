@@ -10,15 +10,18 @@ import type { ChatMessage, Persona } from '../../types';
 interface ChatWindowProps {
   persona: Persona;
   greeting: string;
+  votes?: Record<string, 1 | -1>;
+  onVote?: (topic: string, vote: 1 | -1) => void;
 }
 
-const ChatWindow: React.FC<ChatWindowProps> = ({ persona, greeting }) => {
+const ChatWindow: React.FC<ChatWindowProps> = ({ persona, greeting, votes = {}, onVote }) => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{ id: newId(), role: 'model', type: 'text', text: greeting }]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [firstReply, setFirstReply] = useState(true);
   const { guard } = useSafety();
-  const chatSession = useRef<ChatSession>(createChatSession(persona === 'Media Finder' ? 'Listener' : persona));
+  const chatSession = useRef<ChatSession>(createChatSession(persona === 'Media Finder' ? 'Listener' : persona, votes));
+  chatSession.current.votes = votes; // ratings made during this conversation count straight away
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [messages, isLoading]);
@@ -49,7 +52,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, greeting }) => {
         const stream = await chatSession.current.sendMessageStream({ message: text });
         const id = newId();
         let reply = '';
-        add({ id, role: 'model', type: 'text', text: '' });
+        add({ id, role: 'model', type: 'text', text: '', topic: chatSession.current.replyTopic ?? undefined });
         for await (const chunk of stream) {
           reply += chunk.text;
           setMessages(prev => prev.map(m => (m.id === id && m.type === 'text' ? { ...m, text: reply } : m)));
@@ -66,7 +69,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, greeting }) => {
   return (
     <div className="card flex-1 flex flex-col min-h-0 p-0 sm:p-0 overflow-hidden">
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-4" role="log" aria-live="polite" aria-label="Conversation">
-        {messages.map(m => <ChatMessageBubble key={m.id} message={m} />)}
+        {messages.map(m => <ChatMessageBubble key={m.id} message={m} vote={m.type === 'text' && m.topic ? votes[m.topic] : undefined} onVote={onVote} />)}
         {isLoading && (
           <div className="flex items-center gap-3">
             <div className="typing rounded-3xl rounded-bl-lg bg-sunken px-4 py-3 flex gap-1" aria-hidden="true">
