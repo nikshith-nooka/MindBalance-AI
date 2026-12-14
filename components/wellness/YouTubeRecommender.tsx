@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
-import { recommendYouTubePlaylists } from '../../services/geminiService';
+import { recommendYouTubePlaylists } from '../../services/wellnessService';
 import { Mood, YouTubePlaylist } from '../../types';
 
 const YouTubeRecommender: React.FC = () => {
