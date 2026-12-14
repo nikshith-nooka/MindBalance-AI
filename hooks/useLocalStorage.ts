@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 
 function useLocalStorage<T,>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
+  const read = (): T => {
     try {
       const item = window.localStorage.getItem(key);
       return item ? JSON.parse(item) : initialValue;
@@ -10,7 +10,16 @@ function useLocalStorage<T,>(key: string, initialValue: T): [T, React.Dispatch<R
       console.error(error);
       return initialValue;
     }
-  });
+  };
+  const [storedValue, setStoredValue] = useState<T>(read);
+  const [loadedKey, setLoadedKey] = useState(key);
+
+  // The key changes when someone logs in: load that person's saved data instead of keeping the old value
+  // (otherwise their first new entry would overwrite their history).
+  if (loadedKey !== key) {
+    setLoadedKey(key);
+    setStoredValue(read());
+  }
 
   const setValue = (value: T | ((val: T) => T)) => {
     try {
