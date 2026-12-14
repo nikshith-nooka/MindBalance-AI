@@ -2,31 +2,41 @@
  "date": "2026-12-14",
  "val": {
   "tfidf": {
-   "threshold": 0.266,
+   "threshold": 0.246,
    "questions": 355,
-   "top1_answered_right": 0.225,
-   "top3": 0.417,
-   "refused": 0.045,
-   "off_topic_refused": "2/15"
+   "top1_answered_right": 0.189,
+   "top3": 0.369,
+   "refused": 0.048,
+   "off_topic_refused": "1/15"
   },
   "minilm": {
-   "threshold": 0.29,
+   "threshold": 0.328,
    "questions": 355,
-   "top1_answered_right": 0.442,
-   "top3": 0.735,
-   "refused": 0.045,
-   "off_topic_refused": "10/15"
+   "top1_answered_right": 0.358,
+   "top3": 0.639,
+   "refused": 0.048,
+   "off_topic_refused": "11/15"
   }
  },
- "minilm_ms_per_message_node": 6.4,
+ "minilm_ms_per_message_node": 5.9,
  "chosen": "minilm",
  "test": {
   "method": "minilm",
+  "threshold": 0.328,
+  "questions": 364,
+  "top1_answered_right": 0.368,
+  "top3": 0.651,
+  "refused": 0.063,
+  "off_topic_refused": "11/15"
+ },
+ "test_at_app_threshold": {
+  "method": "minilm",
   "threshold": 0.29,
   "questions": 364,
-  "top1_answered_right": 0.44,
-  "top3": 0.766,
-  "refused": 0.049,
-  "off_topic_refused": "10/15"
- }
+  "top1_answered_right": 0.385,
+  "top3": 0.651,
+  "refused": 0.019,
+  "off_topic_refused": "8/15"
+ },
+ "topics": 34
 }
