@@ -120,6 +120,15 @@ describe('personal insights', () => {
     expect(found.find(i => i.id === 'time:morning')).toMatchObject({ direction: 'better', withN: 7, withoutN: 4 });
   });
 
+  it('says when sample entries were counted', () => {
+    const es = [0, 1, 2, 3].flatMap(d => [practice(d), check(d, 5)]).concat([4, 5, 6, 7].map(d => check(d, 3)));
+    expect(basedOn(personalInsights(es, [])[0])).toBe('Based on 8 days');
+    const withSample = [...es, { ...check(20, 3), sample: true }];
+    const [top] = personalInsights(withSample, []);
+    expect(top.sample).toBe(true);
+    expect(basedOn(top)).toBe('Based on 9 days, includes sample data');
+  });
+
   it('ignores small differences', () => {
     const es = Array.from({ length: 12 }, (_, d) => check(d, 3)).concat([practice(0), practice(1), practice(2)]);
     expect(personalInsights(es, [])).toEqual([]);
