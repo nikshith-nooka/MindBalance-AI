@@ -1,6 +1,6 @@
 // Does the Companion pick the right topic for everyday messages? Scores the written notes against
-// ml/eval/companion_eval.json with the same MiniLM model and matching as the app (best cosine over each topic's
-// examples):
+// ml/eval/companion_eval.json with the same MiniLM model and matching as the app (topics ordered by the mean of
+// their two best examples, threshold on the best):
 //   top1   the right topic came first and cleared the "not sure" threshold
 //   top3   the right topic was among the first three
 // "old topics" are the 22 topics from before 2.2, so the before/after comparison on them is like for like.
@@ -9,6 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { env, pipeline } from '@huggingface/transformers';
+import { rankTopics } from '../services/retrieval';
 
 const root = resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
@@ -32,9 +33,8 @@ const set: { messages: { topic: string; text: string }[]; off_topic: string[] } 
 const docs = (NOTES as { topic: string; examples: string[] }[]).flatMap(n => n.examples.map(e => ({ topic: n.topic, text: e })));
 const docVecs = await embedAll(docs.map(d => d.text));
 const ranked = (q: number[]) => {
-  const best = new Map<string, number>();
-  docVecs.forEach((d, j) => best.set(docs[j].topic, Math.max(best.get(docs[j].topic) ?? -1, dot(q, d))));
-  return [...best].sort((a, b) => b[1] - a[1]);
+  // Same ordering as the app (services/retrieval.ts rankTopics); the threshold uses the best example.
+  return rankTopics(docVecs.map((d, j) => ({ topic: docs[j].topic, score: dot(q, d) }))).map(r => [r.topic, r.score] as const);
 };
 
 const qVecs = await embedAll(set.messages.map(m => m.text));
