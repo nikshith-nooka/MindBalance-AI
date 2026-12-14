@@ -84,3 +84,21 @@ describe('companion personas', () => {
     expect(r).toMatch(/might not be much help/);
   });
 });
+
+describe('companion memory', () => {
+  const topicFor = async (message: string, votes: Record<string, 1 | -1> = {}) => {
+    const chat = createChatSession('Listener', votes);
+    for await (const _ of await chat.sendMessageStream({ message })) { /* read the reply */ }
+    return chat.replyTopic;
+  };
+  it('lets ratings break a near-tie, but never override a clear match', async () => {
+    expect(await topicFor('I feel stuck and unmotivated')).toBe('purpose'); // purpose and motivation within 0.01
+    expect(await topicFor('I feel stuck and unmotivated', { motivation: 1 })).toBe('motivation');
+    expect(await topicFor('I feel stuck and unmotivated', { purpose: -1 })).toBe('motivation');
+    expect(await topicFor('I am burnt out from my job', { burnout: -1 })).toBe('burnout'); // 0.23 ahead
+  });
+  it('only marks replies that came from a topic', async () => {
+    expect(await topicFor('hi')).toBeNull();
+    expect(await topicFor('what is the capital of peru')).toBeNull();
+  });
+});
