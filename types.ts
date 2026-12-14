@@ -17,6 +17,7 @@ export interface FullJournalEntry {
   summary: string;
   mood: Mood;
   emotions: string[];
+  predictedMood?: Mood; // the app's own mood, kept when the person changes it
 }
 
 export interface MoodCheckIn {
