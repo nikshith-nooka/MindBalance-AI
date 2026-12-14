@@ -21,6 +21,8 @@ export const NOTES: Note[] = [
     examples: [
       'I feel anxious all the time', 'my anxiety is really bad today', 'I keep worrying about everything',
       'I feel nervous and on edge', 'my chest is tight and I cannot stop worrying', 'I am scared something bad will happen',
+      'I have a feeling of dread I cannot explain', 'I always expect the worst to happen', 'I feel tense and restless all day',
+      'my worries will not switch off', 'I get butterflies and a knot in my stomach from worry', 'what can I do about constant worry',
     ],
     reflect: [
       'That constant worry sounds exhausting, and it makes sense that you feel on edge.',
@@ -41,6 +43,8 @@ export const NOTES: Note[] = [
     examples: [
       'I think I am having a panic attack', 'my heart is racing and I cannot breathe', 'I get panic attacks out of nowhere',
       'I feel like I am going to faint and lose control', 'sudden waves of fear and shaking',
+      'my hands tingle and I feel like I cannot get enough air', 'I am afraid of having another panic attack in public', 'I woke up in a panic with my heart pounding',
+      'everything feels unreal and I get dizzy and scared', 'how do I calm down during a panic attack', 'I avoid places where I panicked before',
     ],
     reflect: [
       'Panic is frightening, and the feelings in your body are very real, even though they will pass.',
@@ -60,6 +64,8 @@ export const NOTES: Note[] = [
     examples: [
       'I feel sad and empty', 'I have been feeling down for weeks', 'nothing makes me happy anymore',
       'I feel numb and tired of everything', 'I cry for no reason', 'I think I might be depressed',
+      'I have lost interest in things I used to enjoy', 'I feel flat and heavy every day', 'everything feels pointless and grey',
+      'I struggle to get out of bed because I feel so low', 'I feel miserable most of the time', 'I am down and nothing lifts it',
     ],
     reflect: [
       'I am sorry you are carrying this. Feeling low and empty for a while is heavy, and it is not a sign of weakness.',
@@ -78,7 +84,9 @@ export const NOTES: Note[] = [
     topic: 'stress',
     examples: [
       'I am so stressed out', 'I have too much on my plate', 'I feel overwhelmed by everything I need to do',
-      'everything is piling up and I cannot keep up', 'I am burnt out', 'I feel under so much pressure',
+      'everything is piling up and I cannot keep up', 'I feel under so much pressure',
+      'I have too many things going on at once', 'I am stretched in every direction', 'my responsibilities are crushing me',
+      'I am at breaking point with everything I have to do', 'how do I cope with stress',
     ],
     reflect: [
       'It sounds like you are carrying a lot at once, and feeling overwhelmed is a natural response to that.',
@@ -99,6 +107,9 @@ export const NOTES: Note[] = [
     examples: [
       'my boss is making my life difficult', 'I hate my job', 'work is stressing me out',
       'I had a conflict with a coworker', 'I am worried about losing my job', 'my manager criticised me in front of everyone',
+      'I dread Mondays because of work', 'my colleague undermines me at work', 'my workload is unmanageable',
+      'I am nervous about a meeting with my boss', 'my job makes me miserable but I need the money', 'there is tension in my team at the office',
+      'I might lose my job',
     ],
     reflect: [
       'Work troubles can follow us home and colour everything. It makes sense that this is weighing on you.',
@@ -118,6 +129,9 @@ export const NOTES: Note[] = [
     examples: [
       'I have exams and I am freaking out', 'I am failing my classes', 'school is too much',
       'I cannot focus on studying', 'I am scared of my test results', 'college pressure is getting to me',
+      'I have not revised enough for my exams', 'exam stress is taking over', 'I blank out in tests',
+      'I am behind on my assignments and deadlines', 'I am scared I will fail my exams', 'my grades are slipping',
+      'I am worried about disappointing my parents with my results', 'university work is too much for me',
     ],
     reflect: [
       'Exam pressure is real, and it is normal to feel nervous when something matters to you.',
@@ -137,6 +151,9 @@ export const NOTES: Note[] = [
     examples: [
       'I cannot sleep', 'I have insomnia', 'I keep waking up at night', 'my mind races when I try to sleep',
       'I am exhausted but I cannot fall asleep', 'I sleep too much and still feel tired',
+      'I lie awake for hours at night', 'I wake up in the early hours and stay awake', 'my sleep schedule is a mess',
+      'I only get a few hours of sleep', 'I have bad dreams and wake up exhausted', 'I cannot switch off at bedtime',
+      'how can I sleep better',
     ],
     reflect: [
       'Poor sleep makes everything harder, and lying awake can feel lonely and frustrating.',
@@ -157,6 +174,8 @@ export const NOTES: Note[] = [
     examples: [
       'I feel so lonely', 'I have no friends', 'nobody understands me', 'I feel isolated and alone',
       'I moved to a new city and know no one', 'I feel left out by everyone',
+      'I have nobody to talk to', 'I spend most of my time alone', 'I feel alone even in a crowd',
+      'my friends have drifted away', 'I want to make friends but do not know how', 'working from home makes me feel cut off',
     ],
     reflect: [
       'Loneliness really hurts, and I am glad you said it out loud here.',
@@ -176,6 +195,8 @@ export const NOTES: Note[] = [
     examples: [
       'my partner and I keep fighting', 'I am having problems in my relationship', 'my boyfriend does not listen to me',
       'my girlfriend and I argue all the time', 'I do not trust my partner', 'my marriage is struggling',
+      'my partner does not appreciate me', 'we have grown apart', 'I am not sure if I still love my partner',
+      'my husband and I hardly talk', 'how do I bring up a problem with my partner', 'my wife and I keep having the same argument',
     ],
     reflect: [
       'It hurts when things feel tense with someone you care about.',
@@ -195,6 +216,8 @@ export const NOTES: Note[] = [
     examples: [
       'we broke up', 'my partner left me', 'I am heartbroken', 'I cannot stop thinking about my ex',
       'my divorce is really hard', 'she ended things and I am devastated',
+      'I got dumped', 'I miss my ex so much', 'we split up and I feel lost',
+      'how do I move on from a breakup', 'I keep looking at my ex online', 'my long relationship just ended',
     ],
     reflect: [
       'I am so sorry. Heartbreak is a real loss, and it makes sense that it hurts this much.',
@@ -214,6 +237,9 @@ export const NOTES: Note[] = [
     examples: [
       'someone I love died', 'I lost my mother', 'my dog passed away', 'I am grieving',
       'I miss my dad who passed', 'my friend died and I cannot accept it',
+      'my grandmother passed away', 'I lost someone close to me', 'it is the anniversary of a death in my family',
+      'we lost our pet and I am heartbroken', 'I never got to say goodbye to them', 'since the funeral I cannot stop crying',
+      'people think I should be over the loss',
     ],
     reflect: [
       'I am so sorry for your loss. Grief is love with nowhere to go, and there is no right way to feel it.',
@@ -233,6 +259,8 @@ export const NOTES: Note[] = [
     examples: [
       'my parents do not understand me', 'I fight with my family all the time', 'my mom is always criticising me',
       'my family is toxic', 'my siblings and I do not get along', 'my parents are getting divorced',
+      'my parents argue constantly', 'my mother tries to control my life', 'my sister and I are not speaking',
+      'my father never approves of me', 'I dread family gatherings', 'there is always conflict at home with my family',
     ],
     reflect: [
       'Family tension can be especially painful because these are people we cannot easily step away from.',
@@ -252,6 +280,9 @@ export const NOTES: Note[] = [
     examples: [
       'my child will not listen to me', 'I feel like a bad parent', 'parenting is exhausting',
       'my teenager is pulling away from me', 'I am struggling with my kids',
+      'my toddler has tantrums all day', 'my kids fight and I lose my patience', 'I shout at my children and feel guilty',
+      'looking after a baby is exhausting', 'I am a single parent and it is hard', 'my son will not open up to me',
+      'how do I get my child to listen',
     ],
     reflect: [
       'Parenting is hard work, and the fact that you are worried shows how much you care.',
@@ -271,6 +302,8 @@ export const NOTES: Note[] = [
     examples: [
       'I hate myself', 'I am not good enough', 'I feel worthless', 'I am ugly', 'I am a failure',
       'I compare myself to everyone and feel inferior', 'I have no confidence',
+      'I do not like myself', 'I feel like I am worth less than other people', 'my inner voice is so harsh to me',
+      'I feel less than everyone around me', 'how do I build self-confidence', 'I feel unattractive and boring',
     ],
     reflect: [
       'I am sorry you are feeling this way about yourself. Those thoughts can be really loud, but they are not the whole truth.',
@@ -290,6 +323,8 @@ export const NOTES: Note[] = [
     examples: [
       'I am so angry', 'I lose my temper easily', 'I snapped at someone and regret it', 'I feel rage',
       'everything makes me irritated', 'I cannot control my anger',
+      'small things make me explode', 'I yell when I get frustrated', 'I am furious and cannot calm down',
+      'I get really irritable and short with people', 'how do I manage my anger', 'I am so annoyed with someone I live with',
     ],
     reflect: [
       'Anger often shows up when something feels unfair or when we are hurting underneath. It is a valid feeling.',
@@ -309,6 +344,8 @@ export const NOTES: Note[] = [
     examples: [
       'I have no motivation', 'I keep procrastinating', 'I cannot get out of bed', 'I feel lazy and stuck',
       'I want to change but I cannot start', 'I keep putting things off',
+      'I cannot make myself start anything', 'I leave everything to the last minute', 'I know what to do but I do not do it',
+      'I never finish what I start', 'how do I get motivated again', 'I have no energy or drive to do anything',
     ],
     reflect: [
       'Feeling stuck is frustrating, and it is often a sign of being tired or overwhelmed, not lazy.',
@@ -328,6 +365,8 @@ export const NOTES: Note[] = [
     examples: [
       'I overthink everything', 'I cannot turn my brain off', 'I keep replaying conversations in my head',
       'my thoughts keep going round in circles', 'I keep thinking about the worst case',
+      'I analyse everything to death', 'I go over what I said again and again', 'I cannot make a decision because I keep going back and forth',
+      'my thoughts spiral', 'I am always stuck in my own head',
     ],
     reflect: [
       'An overactive mind can be tiring. It makes sense you want some quiet.',
@@ -347,6 +386,8 @@ export const NOTES: Note[] = [
     examples: [
       'something bad happened to me and I cannot forget it', 'I keep having flashbacks', 'I was abused as a child',
       'I think I have trauma', 'nightmares about what happened', 'I was assaulted',
+      'I keep reliving what happened', 'I startle at loud noises since the event', 'I avoid anything that reminds me of it',
+      'I have not felt safe since it happened', 'memories from my past keep coming back', 'I was in an accident and cannot get over it',
     ],
     reflect: [
       'Thank you for trusting me with something so painful. What happened was not your fault.',
@@ -366,6 +407,8 @@ export const NOTES: Note[] = [
     examples: [
       'I drink too much', 'I think I am addicted', 'I cannot stop smoking weed', 'I use drugs to cope',
       'I want to quit drinking', 'my drinking is getting out of control',
+      'I need a drink every night to unwind', 'I relapsed', 'I want to stop vaping but the cravings are strong',
+      'I think I have a gambling problem', 'I rely on pills to get through the day', 'I am worried about how much I drink',
     ],
     reflect: [
       'It takes courage to notice this and say it. That is a meaningful first step.',
@@ -385,6 +428,8 @@ export const NOTES: Note[] = [
     examples: [
       'I hate my body', 'I keep binge eating', 'I feel guilty when I eat', 'I am scared of gaining weight',
       'I have been skipping meals', 'I make myself throw up after eating',
+      'I count every calorie', 'I binge and then feel ashamed', 'I feel disgusting after eating',
+      'food takes over my thoughts', 'I hate how my body looks',
     ],
     reflect: [
       'Food and body worries can be really painful and all-consuming. I am glad you shared this.',
@@ -404,6 +449,8 @@ export const NOTES: Note[] = [
     examples: [
       'my partner hits me', 'I am being abused', 'I am scared of my partner', 'someone at home hurts me',
       'my partner controls everything I do', 'I do not feel safe at home',
+      'my partner gets violent', 'my partner stops me from seeing friends and checks my phone', 'I am afraid of someone I live with',
+      'my parent hits me', 'someone threatens me and puts me down every day', 'my partner controls my money',
     ],
     reflect: [
       'I am really sorry this is happening. No one deserves to be hurt or controlled, and it is not your fault.',
@@ -418,11 +465,254 @@ export const NOTES: Note[] = [
       'Is there someone you trust who knows what is going on?',
     ],
   },
+  // Added in 2.2, where people often need support. Same rules: general wellbeing ideas, no diagnosis, and a
+  // pointer to a professional where one helps.
+  {
+    topic: 'burnout',
+    examples: [
+      'I am burnt out', 'I feel completely drained by work', 'I have nothing left to give',
+      'I have been working too hard for too long and I am exhausted', 'I do not care about my job anymore, I am just tired',
+      'rest does not help, I am still worn out', 'I think I am burning out', 'I feel depleted and empty from overwork',
+    ],
+    reflect: [
+      'It sounds like you have been running on empty for a long time. Burnout is a sign of how much you have been carrying, not a personal failing.',
+      'Feeling drained even after rest is really hard. It makes sense that you are worn down after so long at full stretch.',
+    ],
+    step: [
+      'Pick one thing you could drop, delay or hand to someone else this week, and protect one short break each day that is only for you.',
+      'Try to set a clear finish time for work and do something restful after it, even ten minutes. If the exhaustion goes on, talking to a doctor or your workplace can help you find support.',
+    ],
+    question: [
+      'What has been taking most of your energy lately?',
+      'When did you last have time that felt truly restful?',
+    ],
+  },
+  {
+    topic: 'health-worry',
+    examples: [
+      'I keep worrying that I am seriously ill', 'I look up my symptoms online and panic', 'every small pain makes me think the worst',
+      'I am anxious while waiting for medical results', 'the doctor reassured me but I still worry', 'I keep checking my body for signs of illness',
+      'I am scared there is something wrong with me physically', 'worrying about my health takes up so much of my day',
+    ],
+    reflect: [
+      'Health worries can feel all-consuming, and the not knowing is often the hardest part.',
+      'It makes sense to want certainty about your body. That worry sounds tiring to carry.',
+    ],
+    step: [
+      'Try setting a short "worry window" each day and, outside it, gently move your attention to something you are doing. Searching symptoms online usually makes the worry bigger, not smaller.',
+      'If you have a symptom that is new or getting worse, book a check with a doctor and write your questions down beforehand. If the worry itself is taking over, a doctor or counsellor can help with that too.',
+    ],
+    question: [
+      'What tends to set the worry off?',
+      'What do you usually do when the worry about your health shows up?',
+    ],
+  },
+  {
+    topic: 'social-anxiety',
+    examples: [
+      'I feel anxious in social situations', 'I am scared of talking in front of people', 'I worry that people are judging me',
+      'I avoid parties and gatherings', 'making phone calls makes me nervous', 'I freeze up when someone starts a conversation with me',
+      'public speaking terrifies me', 'I feel awkward around people I do not know',
+    ],
+    reflect: [
+      'Feeling on show around other people is really uncomfortable, and many more people feel it than you might think.',
+      'It sounds like social situations take a lot out of you. That makes sense if part of you is always watching for judgement.',
+    ],
+    step: [
+      'Before a social moment, take a few slow breaths and choose to focus outward: on what the other person is saying, not on how you look. People notice us far less than it feels.',
+      'Try one small step a little outside your comfort zone, like asking a shop assistant a question, and notice what actually happens. Small, repeated steps make it easier over time.',
+    ],
+    question: [
+      'Which situations feel hardest for you?',
+      'What do you imagine people are thinking in those moments?',
+    ],
+  },
+  {
+    topic: 'perfectionism',
+    examples: [
+      'everything I do has to be perfect', 'I am never satisfied with my work', 'I hold myself to really high standards',
+      'small mistakes make me feel like a failure', 'I keep redoing things because they are not good enough', 'I am a perfectionist',
+      'I avoid starting things in case I cannot do them perfectly', 'I am really hard on myself when I get something wrong',
+    ],
+    reflect: [
+      'Holding yourself to such high standards sounds exhausting. It often comes from caring a lot, but it can leave little room to breathe.',
+      'It is really hard when nothing ever feels finished or good enough.',
+    ],
+    step: [
+      'Try aiming for "good enough" on one small task today, set a time limit, and notice whether anything bad actually happens.',
+      'When you spot a mistake, try talking to yourself the way you would talk to a friend who made the same one.',
+    ],
+    question: [
+      'Where do you think your high standards come from?',
+      'What would "good enough" look like for the thing you are working on now?',
+    ],
+  },
+  {
+    topic: 'guilt',
+    examples: [
+      'I feel guilty', 'I regret what I did', 'I cannot forgive myself', 'I feel ashamed of myself',
+      'I hurt someone and I feel awful about it', 'I made a mistake and I keep thinking about it', 'I let people down',
+      'I feel bad about something I said',
+    ],
+    reflect: [
+      'Guilt can weigh heavily. That you feel it at all shows how much you care about doing right by people.',
+      'It sounds like this has been sitting with you for a while. Carrying shame on your own is really hard.',
+    ],
+    step: [
+      'If there is something you can do to put it right, like an apology, think about one small step towards it. If not, try writing down what you have learned from it.',
+      'Ask yourself what you would say to a friend who felt this way. Most of us are far kinder to others than to ourselves.',
+    ],
+    question: [
+      'What is the part that feels hardest to let go of?',
+      'Is there anything you feel you could still do about it?',
+    ],
+  },
+  {
+    topic: 'jealousy',
+    examples: [
+      'I feel jealous', 'I am envious of other people', 'I get jealous when my partner talks to someone else',
+      'seeing other people succeed makes me feel bitter', 'I compare my life to others on social media and feel envious',
+      'I am jealous of my sibling', 'jealousy is causing problems for me',
+    ],
+    reflect: [
+      'Jealousy is a very human feeling, even if it is an uncomfortable one. It often points to something we want or are afraid of losing.',
+      'It sounds like that feeling has been hard to sit with.',
+    ],
+    step: [
+      'Try asking what the jealousy is pointing to: is there something you want more of in your own life? That can turn it into a small goal.',
+      'If social media sets it off, try a short break from it and notice how you feel. If jealousy is causing problems with a partner, a calm, honest talk about how you feel can help.',
+    ],
+    question: [
+      'What do you think the jealousy is telling you that you want?',
+      'When does the feeling tend to be strongest?',
+    ],
+  },
+  {
+    topic: 'bullying',
+    examples: [
+      'I am being bullied', 'people keep picking on me', 'someone is harassing me online', 'people make fun of me',
+      'a group keeps leaving me out and laughing at me', 'I get mean messages every day', 'someone at work humiliates me',
+      'I do not want to go to school because of the people there',
+    ],
+    reflect: [
+      'I am really sorry this is happening. Being bullied is never your fault, and you deserve to feel safe.',
+      'That sounds really painful and lonely. Nobody should be treated like that.',
+    ],
+    step: [
+      'Tell someone you trust, like a parent, teacher, manager or HR, and keep a note or screenshots of what happens. You can block and report online accounts that target you.',
+      'Spend time with people who make you feel good about yourself. If you ever feel unsafe, contact someone who can help straight away.',
+    ],
+    question: [
+      'Is there anyone you trust who knows this is happening?',
+      'How long has this been going on?',
+    ],
+  },
+  {
+    topic: 'change',
+    examples: [
+      'I moved to a new place and I feel homesick', 'I am finding it hard to settle in somewhere new', 'so much in my life is changing',
+      'I miss how things used to be', 'I am anxious about a big change coming up', 'I just started university away from home',
+      'I feel out of place since moving', 'my children moved out and I feel lost',
+    ],
+    reflect: [
+      'Big changes can unsettle us even when they are good ones. It is natural to miss what was familiar.',
+      'Settling in takes time, and it makes sense that you feel a bit unanchored right now.',
+    ],
+    step: [
+      'Try building one small routine in your new situation, like a regular walk or a weekly call home. Familiar rhythms help a new place feel like yours.',
+      'Look for one way to connect locally, such as a club, class or group with a shared interest. Give yourself time; most people need months, not weeks, to settle.',
+    ],
+    question: [
+      'What do you miss most about how things were?',
+      'What has been the hardest part of the change so far?',
+    ],
+  },
+  {
+    topic: 'money',
+    examples: [
+      'I am worried about money', 'I cannot afford my bills', 'I am in debt and it is stressing me out', 'I do not know how I will pay rent',
+      'money problems keep me awake', 'I am struggling financially', 'I lost my income and I am scared', 'I feel ashamed about my finances',
+    ],
+    reflect: [
+      'Money worries are really stressful, and they can touch every part of life. You are not alone in this.',
+      'It sounds like a lot of pressure. Feeling ashamed about money is common, but it is not a reflection of your worth.',
+    ],
+    step: [
+      'Try writing down what comes in and what has to go out, then pick the most urgent bill. Many places have free, confidential debt and money advice services that can help you make a plan.',
+      'If you are behind on a bill, contacting the company early often opens up options like a payment plan.',
+    ],
+    question: [
+      'What feels most urgent right now?',
+      'Is there anyone you could talk this through with?',
+    ],
+  },
+  {
+    topic: 'illness',
+    examples: [
+      'I live with chronic pain', 'I have a long-term illness and it is hard', 'I was recently diagnosed with a condition and feel overwhelmed',
+      'being ill all the time is wearing me down', 'my health condition stops me doing what I love', 'people do not understand my illness',
+      'recovery is taking so long', 'I am frustrated with my body',
+    ],
+    reflect: [
+      'Living with ongoing illness or pain takes so much energy, and it is understandable to feel worn down and frustrated.',
+      'It sounds like your health has changed a lot about your life. That kind of loss deserves care too.',
+    ],
+    step: [
+      'Try pacing: break the day into smaller pieces with rest in between, and plan one small thing you enjoy. Your doctor or care team can also help with both the physical and emotional side.',
+      'Many people find support groups for their condition helpful, in person or online, because others there understand.',
+    ],
+    question: [
+      'What has been the hardest part for you lately?',
+      'Is there anyone who understands what you are going through?',
+    ],
+  },
+  {
+    topic: 'caring',
+    examples: [
+      'I am a carer and I am exhausted', 'looking after a family member is wearing me out', 'I have no time for myself because I care for someone',
+      'I feel guilty for resenting being a carer', 'I care for my parent and it is so hard', 'nobody asks how I am doing',
+      'caring for my child with extra needs is draining',
+    ],
+    reflect: [
+      'Caring for someone you love can be deeply meaningful and completely exhausting at the same time. Both can be true.',
+      'It sounds like you give a lot and get little time back for yourself. Your wellbeing matters too.',
+    ],
+    step: [
+      'Try to find one small break each day that is just yours, even fifteen minutes. Carer support services and groups can offer practical help and a chance to talk with people who get it.',
+      'If anyone has offered to help, try saying yes to one specific thing. Feeling resentful at times is normal and does not mean you care any less.',
+    ],
+    question: [
+      'When did you last have some time just for you?',
+      'Who could share some of the load, even a little?',
+    ],
+  },
+  {
+    topic: 'purpose',
+    examples: [
+      'I do not know what to do with my life', 'I feel lost', 'I feel stuck in life', 'I have no direction',
+      'everyone else seems ahead of me', 'I feel like I have not achieved anything', 'I do not know who I am',
+      'I want to find meaning in my life',
+    ],
+    reflect: [
+      'Feeling lost is uncomfortable, and it is something many people go through, often more than once.',
+      'It sounds like you are searching for something that feels like yours. That question matters.',
+    ],
+    step: [
+      'Try noticing what gives you even a little energy or curiosity this week, and write it down. Direction often grows from small experiments rather than one big answer.',
+      'Think about what you value, like kindness, learning or creativity, and pick one small action that fits it.',
+    ],
+    question: [
+      'What has given you a sense of meaning in the past, even briefly?',
+      'If nobody else\'s expectations mattered, what would you try?',
+    ],
+  },
   {
     topic: 'good-news',
     examples: [
       'I had a great day', 'I feel happy today', 'something good happened', 'I got the job',
       'I am proud of myself', 'I finally finished my project', 'today was really good',
+      'I passed my test', 'I got a promotion', 'things are going well for me',
+      'I feel really good today', 'I had a lovely time with friends', 'life is finally getting better',
     ],
     reflect: [
       'That is wonderful to hear! It is worth pausing to enjoy moments like this.',
