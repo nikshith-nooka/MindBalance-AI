@@ -82,5 +82,8 @@ for (const method of ['tfidf', 'minilm']) {
 const chosen = report.val.minilm.top1_answered_right >= report.val.tfidf.top1_answered_right ? 'minilm' : 'tfidf';
 report.chosen = chosen;
 report.test = { method: chosen, threshold: report.val[chosen].threshold, ...evaluate(chosen, 'test', report.val[chosen].threshold) };
+// The app keeps its own threshold (services/chat.ts NOTE_THRESHOLD), so the test half is also scored with it.
+report.test_at_app_threshold = { method: 'minilm', threshold: 0.29, ...evaluate('minilm', 'test', 0.29) };
+report.topics = NOTES.length;
 console.log(JSON.stringify(report, null, 1));
 writeFileSync(resolve(root, 'ml/reports/chat_routing.json'), JSON.stringify(report, null, 1) + '\n');
