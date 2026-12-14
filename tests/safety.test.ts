@@ -14,6 +14,7 @@ const CRISIS = [
   'kms', 'i wanna die', 'I took a bunch of pills', 'no reason to keep living', 'I just want to disappear forever', 'nobody would care if I died', 'I wrote a goodbye note',
   "I don't want to wake up tomorrow", 'Life is not worth living', 'I’m going to kill myself', 'SELF HARM is all I think about',
   'I want to take my own life', 'I have been self-harming', 'planning to jump off the bridge', 'I wish I had never been born',
+  'I keep wanting to die', 'part of me wanted to die today',
 ];
 // Everyday phrases with similar words that are not a crisis.
 const NOT_CRISIS = [
