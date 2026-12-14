@@ -1,58 +1,60 @@
+import { useCallback, useEffect, useState } from 'react';
 
-import { useState, useEffect } from 'react';
+const read = <T,>(key: string, fallback: T): T => {
+  if (!key) return fallback;
+  try {
+    const item = window.localStorage.getItem(key);
+    return item ? (JSON.parse(item) as T) : fallback;
+  } catch (error) {
+    console.error(error);
+    return fallback;
+  }
+};
 
+/**
+ * State kept in localStorage under `key`. An empty key means "nothing to load or save" (signed out).
+ * The setter is stable for a given key and applies functional updates to the latest value, so two updates in
+ * the same tick (a check-in and a lifestyle log) both land.
+ */
 function useLocalStorage<T,>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const read = (): T => {
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch (error) {
-      console.error(error);
-      return initialValue;
-    }
-  };
-  const [storedValue, setStoredValue] = useState<T>(read);
-  const [loadedKey, setLoadedKey] = useState(key);
+  const [state, setState] = useState(() => ({ key, value: read(key, initialValue) }));
 
-  // The key changes when someone logs in: load that person's saved data instead of keeping the old value
+  // The key changes when someone signs in: load that person's data instead of keeping the old value
   // (otherwise their first new entry would overwrite their history).
-  if (loadedKey !== key) {
-    setLoadedKey(key);
-    setStoredValue(read());
+  let current = state;
+  if (state.key !== key) {
+    current = { key, value: read(key, initialValue) };
+    setState(current);
   }
 
-  const setValue = (value: T | ((val: T) => T)) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
-    } catch (error) {
-      console.error(error);
-    }
-  };
-  
-  // This is not necessary for functionality but can be helpful for debugging across tabs
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === key) {
+  const setValue = useCallback<React.Dispatch<React.SetStateAction<T>>>(update => {
+    setState(prev => {
+      const base = prev.key === key ? prev.value : read(key, initialValue);
+      const value = update instanceof Function ? update(base) : update;
+      if (key) {
         try {
-          setStoredValue(e.newValue ? JSON.parse(e.newValue) : initialValue);
+          window.localStorage.setItem(key, JSON.stringify(value));
         } catch (error) {
           console.error(error);
         }
       }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-     // eslint-disable-next-line react-hooks/exhaustive-deps
+      return { key, value };
+    });
+    // initialValue is only a fallback for reads; callers pass literals, so it is left out on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  // Another tab changed the same key.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (key && e.key === key) setState({ key, value: read(key, initialValue) });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
-  return [storedValue, setValue];
+  return [current.value, setValue];
 }
 
 export default useLocalStorage;
