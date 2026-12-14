@@ -35,6 +35,10 @@ const App: React.FC = () => {
     });
   };
 
+  const updateEntry = (entry: LogEntry) => {
+    setLogEntries(prevEntries => prevEntries.map(e => (e.id === entry.id ? entry : e)));
+  };
+
   const handleLogin = (username: string) => {
     setCurrentUser(username);
   };
@@ -50,15 +54,15 @@ const App: React.FC = () => {
   const renderContent = () => {
     switch (activeTab.id) {
       case 'home':
-        return <HomePage logEntries={logEntries} addEntry={addLogEntry} />;
+        return <HomePage logEntries={logEntries} addEntry={addLogEntry} updateEntry={updateEntry} username={currentUser} />;
       case 'chat':
         return <ChatPage />;
       case 'insights':
-        return <InsightsPage entries={logEntries} />;
+        return <InsightsPage entries={logEntries} username={currentUser} />;
       case 'wellness':
         return <WellnessPage />;
       default:
-        return <HomePage logEntries={logEntries} addEntry={addLogEntry} />;
+        return <HomePage logEntries={logEntries} addEntry={addLogEntry} updateEntry={updateEntry} username={currentUser} />;
     }
   };
 
