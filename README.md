@@ -1,38 +1,62 @@
 # MindBalance AI
 
-A private mental wellness companion that runs entirely in your browser: a journal that reflects back how you feel, quick mood and lifestyle check-ins, a supportive chat with three styles, insights into your patterns, and calming tools (guided breathing, thought reframing, playlist ideas and quick tips).
+A private mental wellness space that runs entirely in your browser. You can check in with an emoji mood scale, keep a journal that reflects back how you seem to feel, talk things through with a companion in three styles, breathe with an animated pacer, follow short written meditations, track a few habits and see your own patterns over time.
 
-There is no API key, no cloud AI and no account server. Your name, entries and feedback stay in your browser (localStorage and IndexedDB). Every answer comes from a small model that runs on your device, a written rule, or text written for the app. It never contacts an outside service: it only loads its own files from wherever it is hosted.
+There is no API key, no cloud AI and no account server. Your entries stay in this browser (localStorage and IndexedDB), and you can lock them with a passcode. Every answer comes from a small model that runs on your device, a written rule, or text written for the app. The app only loads its own files from wherever it is hosted.
 
-> MindBalance AI is not a medical device, does not diagnose, and is not a crisis service. If you are in danger, call your local emergency number. In the US and Canada, call or text 988. In the UK and Ireland, call Samaritans on 116 123.
+> MindBalance AI is not a medical device, does not diagnose, does not give medication advice and is not a substitute for professional care. It is not a crisis service. If you are in danger, call your local emergency number. In the US and Canada, call or text 988. In the UK and Ireland, call Samaritans on 116 123.
 
-## What each feature uses
+## What's in the app
+
+| Screen | What you can do |
+|---|---|
+| **Welcome** | Enter a name to open your space or make a new one, with an optional passcode. |
+| **Onboarding** (optional, five steps, skippable) | Pick what brings you here, how the companion should talk with you, how you like to journal, a daily reminder time, and theme and reduced motion. The answers are used: they set the companion's first message, the order of the Mindful tools, suggested habits and the reminder. You can change them in Settings. |
+| **Today** | A greeting, the mood check-in (five levels, optional feelings and a note), this week's mood, what you've done today, shortcuts, habits with streaks, sleep and activity, and recent activity. |
+| **Journal** | Write from a daily prompt or a blank page. Each entry gets a short reflection made on your device, and you can correct its mood. Filter everything you've logged. |
+| **Companion** | Listener, Motivator, Mentor or Media Finder. Switch styles at any time. |
+| **Mindful** | Guided breathing (in 4, hold 2, out 6) with a pacer circle, five written meditations with a timer, category chips and favourites, thought reframing, music ideas and quick tips. Breathing and meditation sessions are logged. |
+| **Progress** | Mood over 14 or 30 days, streaks and totals, patterns (best weekday, sleep, activity, stress and practice), common feelings and a short wellness snapshot. |
+| **Settings** | Theme, reduced motion, your onboarding answers, passcode on, change or off, download your data, download mood corrections, sample data, delete all entries, delete your account, crisis resources, sign out. |
+
+Charts, streaks and patterns only use what you have logged. With too little data, Progress says how many more days of check-ins it needs. Patterns need enough logs on both sides and a clear difference, and they are described as patterns, not causes. Sample data only appears when you press "Try with sample data", is labelled "Sample" everywhere, and can be removed in one step.
+
+Light and dark themes follow your device unless you choose one. Reduced motion follows your device setting, or you can turn it on in the app; the breathing circle then stays still and the words guide you. On phones and tablets the navigation is a bar at the bottom; on wider screens it sits at the top. "Get help now" is on every screen.
+
+Reminders show a banner on Today if you haven't logged anything by your chosen time. If you allow notifications, you also get one while MindBalance is open in a tab. Browsers cannot remind you once the tab is closed, and the app says so.
+
+## How each feature works
 
 | Feature | How it works |
 |---|---|
-| **Journal reflection** (mood, feelings, reflection) | An emotion and mood classifier trained on GoEmotions (TF-IDF + logistic regression, 590 kB), read sentence by sentence, plus the feeling words you use about yourself. The reflection names the main feelings, quotes the sentence that carried the most feeling, and closes with a supportive line. Same output as before: `{ summary, mood, emotions }`. You can correct the mood on any entry. |
+| **Journal reflection** (mood, feelings, reflection) | An emotion and mood classifier trained on GoEmotions (TF-IDF + logistic regression, 590 kB), read sentence by sentence, plus the feeling words you use about yourself. The reflection names the main feelings, quotes the sentence that carried the most feeling, and closes with a supportive line. You can correct the mood on any entry. |
 | **Daily prompt** | A journal prompt picked from written prompts by your last 5 moods (gentler prompts after low days, savouring prompts after good ones). It stays the same through the day. |
-| **Companion chat** (Listener, Motivator, Mentor) | Safety check, then the message is matched to 23 written support topics with MiniLM sentence embeddings, and the chosen style decides how the reply is put together. Streams word by word like before. Details: [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md). |
-| **Media Finder** (in the chat) | Matches the words in your message ("sleep", "focus", "anxious") and the mood it reads as to 19 playlist ideas, and returns 3 of different kinds (music, meditation, nature sounds, movement, talks). Each opens a YouTube search, as before. |
-| **Wellness report** (Insights) | Rules over your last 30 logs: mood balance, whether your mood is lifting or dipping, same-day patterns with sleep, activity and stress (only with at least 2 days on each side and a clear difference), your most common feelings, and one gentle suggestion. Under 150 words. |
-| **Cognitive reframing** | Looks for 7 common thinking traps (all-or-nothing, labelling, "should" statements, catastrophising, mind reading, blaming yourself, discounting the positive) and gives 3 gentler perspectives. Crisis language gets the crisis reply instead. |
-| **Mindful Media** (Wellness) | 3 playlist ideas of different kinds for Uplifting, Calming or Soothing. |
-| **Quick wellness tip** | Written tips for feeling good, okay or down; never the same tip twice in a row. |
-| **Voice typing** (journal microphone) | Only with on-device speech recognition (Chrome's `processLocally`); the browser downloads its English speech model once. Browsers without on-device recognition don't show the microphone. |
-| **Sign-in and storage** | Enter a name to begin (no password, as before). Entries are stored per name in localStorage; mood corrections in IndexedDB. |
+| **Companion** (Listener, Motivator, Mentor) | Safety check, then the message is matched to 23 written support topics with MiniLM sentence embeddings, and the chosen style decides how the reply is put together. Details: [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md). |
+| **Media Finder** | The same safety checks as the companion, then the words in your message and the mood it reads as are matched to 19 playlist ideas. Each opens a YouTube search in a new tab. |
+| **Wellness snapshot** | Rules over your last 30 logs: mood balance, whether your mood is lifting or dipping, patterns with sleep, activity and stress, your most common feelings, and one gentle suggestion. |
+| **Thought reframing** | Looks for 7 common thinking traps and gives 3 gentler perspectives. |
+| **Meditations** | Five sessions written for the app (3 to 8 minutes) with timed cues on screen. The optional start and end chime is synthesised in the browser; there are no audio files. |
+| **Voice typing** (journal microphone) | Only with on-device speech recognition (Chrome's `processLocally`). Browsers without it don't show the microphone. |
 
-The look, layout and colours are the same as the original app.
+## Privacy and storage
+
+- **Accounts are local.** Each name has its own space in this browser. A name is not a password: anyone using the same browser can open a space that has no passcode by typing its name.
+- **Passcode lock.** With a passcode, your entries, habits and answers are encrypted with AES-GCM (256-bit) using a key derived from the passcode with PBKDF2-SHA-256 (310,000 iterations), with a fresh IV on every save. `tests/vault.test.ts` and `tests/accounts.test.ts` check that the stored record contains no plaintext and that the wrong passcode cannot open it. The derived key is kept in memory only for the session. A forgotten passcode cannot be recovered. While the lock is on, mood corrections are kept without the entry text.
+- **Export and deletion.** Download all your data as JSON, delete all entries, or delete your account (entries, answers, habits and corrections).
+- **No journal text in logs or URLs.** Navigation uses `#/today`-style addresses only.
+- **Migration.** Data saved by earlier versions (`logEntries_<name>`) is moved into the new format the first time you sign in, and the old key is removed. `tests/accounts.test.ts` covers this.
 
 ## Safety
 
-Every journal entry, chat message and reframing thought is checked first (`services/safety.ts`):
+Every place you can type is checked first by `services/safety.ts`: journal entries, the check-in note, companion and Media Finder messages, thoughts in the reframing tool, the onboarding note and habit names.
 
-- **Suicide, self-harm or overdose language** → a dialog (journal and chat) or reply (reframing) with your local emergency number (911, 999, 112), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland). The journal entry is not saved and the chat message is not sent.
-- **Hopelessness** ("I feel hopeless", "I can't take it anymore") → a normal reply plus a line pointing to the same services; the entry's mood is set to low.
-- **Wanting to hurt someone** → step away and call emergency services.
-- **Diagnosis or medication questions** → the app says it cannot diagnose or advise on medication and suggests a doctor or counsellor.
+- **Suicide, self-harm or overdose language** opens a dialog with your local emergency number (911, 999, 112), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland), as tap-to-call and tap-to-text links. Nothing is saved or sent.
+- **Hopelessness** ("I feel hopeless", "I can't take it anymore") gets a normal reply plus a line pointing to the same services.
+- **Wanting to hurt someone** gets advice to step away and call emergency services.
+- **Diagnosis or medication questions** get a reply that the app cannot diagnose or advise on medication, with a suggestion to see a doctor or counsellor.
+- **"Get help now"** opens the same resources from every screen, including before you sign in.
 
-The patterns catch all 27 crisis phrasings in `tests/safety.test.ts` and none of the 13 everyday look-alikes ("this homework is killing me", "my phone battery is dead"). They are written rules and can miss indirect messages.
+The patterns catch all 32 crisis phrasings in `tests/safety.test.ts` and none of the 13 everyday look-alikes ("this homework is killing me", "my phone battery is dead"). `tests/screens.test.tsx` checks that crisis language opens the dialog from each input. The patterns are written rules and can miss indirect messages.
 
 ## Architecture
 
@@ -40,17 +64,19 @@ The patterns catch all 27 crisis phrasings in `tests/safety.test.ts` and none of
 
 | Path | Contents |
 |---|---|
-| `components/`, `App.tsx` | Screens and UI (React 19, TypeScript, Tailwind built locally, Recharts) |
-| `services/wellnessService.ts` | Every feature the screens call, same names and shapes as before |
+| `App.tsx`, `components/` | Screens and UI (React 19, TypeScript, Tailwind built locally, Recharts loaded only on Progress) |
+| `services/accounts.ts`, `services/vault.ts` | Local accounts, migration, passcode encryption |
+| `services/insights.ts`, `services/profile.ts`, `services/sample.ts` | Streaks and patterns, onboarding answers, opt-in sample data |
+| `services/wellnessService.ts` | Journal analysis, reports, reframing, playlists and tips |
 | `services/emotion.ts` | Journal classifier (TF-IDF + logistic regression), feeling words, reflection |
 | `services/chat.ts`, `services/retrieval.ts` | Companion: safety, intents, note retrieval (MiniLM, TF-IDF fallback), styles |
 | `services/safety.ts` | Crisis and concern patterns, crisis reply |
 | `services/textModel.ts`, `services/runtime.ts` | MiniLM sentence embeddings with transformers.js, pointed at local files only |
 | `services/feedback.ts` | Mood corrections in IndexedDB (Dexie), export |
-| `data/` | Support notes, tips, prompts, playlists, thinking traps |
+| `data/` | Support notes, tips, prompts, playlists, thinking traps, meditations |
 | `public/models/` | `emotion-heads.json` (590 kB) and all-MiniLM-L6-v2 int8 ONNX (23 MB) |
 | `ml/`, `scripts/` | Offline pipeline: download with checksums, prepare, extract, train, evaluate |
-| `tests/` | Vitest: safety, classifier parity with scikit-learn, Companion, wellness rules, feedback storage |
+| `tests/` | Vitest: safety, encryption, accounts and migration, insight maths, onboarding, every input's crisis path, an end-to-end walk, classifier parity with scikit-learn, Companion |
 
 ## Run it
 
@@ -62,10 +88,12 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest (79 tests)
+npm test               # Vitest (139 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
 ```
+
+CI runs install, type check, tests, build and `npm audit --omit=dev --audit-level=high` on every push.
 
 Everything the app needs is in the repository (about 24 MB of models). Retraining needs Python 3.12 and about 8 MB of downloads; see [DATASET.md](DATASET.md).
 
@@ -86,33 +114,37 @@ Chosen on the validation set over larger TF-IDF vocabularies and over MiniLM emb
 
 **Small language model trial** (Qwen2.5-0.5B-Instruct, 8-bit, Node on CPU): 1.6 to 7.2 s per reply, and 0 of 3 crisis messages got a crisis line; it gave wound-care steps and painkiller advice for "I have been cutting myself again". Not used.
 
-**Speed** (built app, headless Chrome, Apple Silicon Mac, 3 fresh sessions): 
+**Speed** (headless Chrome, Apple Silicon Mac):
 
 | Action | Time |
 |---|---|
-| Save & Reflect (journal reflection) | 53 to 87 ms |
-| First Companion reply (loads the 23 MB embedding model) | 2.1 to 2.3 s |
+| Save and reflect (journal) | 53 to 87 ms on the built app (3 sessions); 59 ms in the 2.0 dev build |
+| First Companion reply (loads the 23 MB embedding model) | 2.1 to 2.3 s on the built app; 2.7 s in the 2.0 dev build |
 | Later Companion replies | 9 to 20 ms |
 | Reframing | 13 to 14 ms |
 
-**Browser check**: every screen at 1440 px and 390 px wide, with light and dark colour-scheme preference: no console errors and no requests outside the app's own address.
+**Bundle**: the main script is 465 kB (150 kB gzipped), down from 848 kB (259 kB) in 1.0; the charts load only when you open Progress.
+
+**Browser check**: every screen at 1440 and 390 px wide in light and dark, plus 768 and 1024 px, including the crisis dialog: no console errors.
 
 ## Data sources and licences
 
 - **GoEmotions** (Google Research), Apache-2.0. Classifier training and test.
 - **CounselChat** (nbertagnolli), MIT. Companion test only (questions, never the answers).
 - **all-MiniLM-L6-v2** (sentence-transformers), Apache-2.0; ONNX export by Xenova.
-- **Inter** font (Rasmus Andersson), SIL Open Font License 1.1, bundled via @fontsource.
-- Support notes, tips, prompts, playlists, thinking traps and safety patterns are written for this app.
+- **Figtree** (Erik Kennedy) and **Literata** (TypeTogether), SIL Open Font License 1.1, bundled via @fontsource.
+- Support notes, tips, prompts, playlists, thinking traps, meditations and safety patterns are written for this app.
 
 Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/data_manifest.json).
 
 ## Limitations
 
-- **Narrower than a large cloud model.** The Companion knows 23 topics and does not remember a conversation beyond its last topic; it cannot discuss something specific outside its notes or write a new reply for an unusual situation. The journal reflection quotes your own sentence instead of writing a fresh summary. Tips, prompts, reports and reframes come from written text and rules, so they are more predictable and less varied.
-- **The classifier was trained on Reddit comments, not journals**, and there is no openly licensed journal dataset to test on. It often calls low entries Neutral (Negative F1 0.568 on the test set). You can correct the mood on any entry.
+- **Narrower than a large cloud model.** The Companion knows 23 topics and does not remember a conversation beyond its last topic. The journal reflection quotes your own sentence instead of writing a fresh summary. Tips, prompts, snapshots and reframes come from written text and rules.
+- **The classifier was trained on Reddit comments, not journals.** It often calls low entries Neutral (Negative F1 0.568 on the test set). You can correct the mood on any entry.
 - **Topic matching is imperfect**: right first time for about 4 in 10 long counselling questions.
 - **Safety patterns are rules.** They are tuned to over-trigger rather than miss, but can still miss indirect expressions of distress.
 - **English only.**
-- **Data stays on one device.** There is no sync, and clearing the browser's site data deletes your entries. As in the original app there is no password: anyone using the same browser can open an entry list by typing the same name.
+- **Data stays on one device.** There is no sync yet, and clearing the browser's site data deletes your entries. Without a passcode, anyone using the same browser can open your space by typing your name.
+- **No offline install yet.** The app works without a network once loaded, but a reload while offline needs a service worker, which is not added yet.
+- **Reminders only work while a tab is open.**
 - **Playlist links open YouTube** in a new tab when you click them; that is the only time the app leads you to another site.
