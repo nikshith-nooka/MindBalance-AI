@@ -49,13 +49,13 @@ const MoodChart: React.FC<MoodChartProps> = ({ data }) => {
         margin={{
           top: 5,
           right: 30,
-          left: -20,
+          left: 0,
           bottom: 5,
         }}
       >
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="date" />
-        <YAxis 
+        <YAxis width={70}
             domain={[-1.1, 1.1]} 
             ticks={[-1, 0, 1]}
             tickFormatter={(tick) => valueToMood(tick)}
