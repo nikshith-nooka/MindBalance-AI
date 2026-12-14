@@ -9,8 +9,21 @@ import { useApp } from '../../hooks/useApp';
 import { practiceMinutesThisWeek } from '../../services/insights';
 import { toolOrder, type Tool } from '../../services/profile';
 import { generateWellnessTip } from '../../services/wellnessService';
+import HelpedCard from './HelpedCard';
 import { newId } from '../../utils/id';
-import type { Mood } from '../../types';
+import { MOOD_SCALE } from '../../constants';
+import type { Mood, MoodLevel, PracticeLog } from '../../types';
+
+/** Five small faces for "how do you feel?" before and after a session. */
+const MoodPicker: React.FC<{ label: string; value: MoodLevel | null; onPick: (l: MoodLevel) => void }> = ({ label, value, onPick }) => (
+  <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+    {MOOD_SCALE.map(m => (
+      <button key={m.level} type="button" className="chip" aria-pressed={value === m.level} onClick={() => onPick(m.level)}>
+        <span aria-hidden="true">{m.icon}</span>{m.label}
+      </button>
+    ))}
+  </div>
+);
 
 const Tip: React.FC = () => {
   const [tip, setTip] = useState('');
@@ -29,13 +42,25 @@ const Tip: React.FC = () => {
 };
 
 const MindfulPage: React.FC = () => {
-  const { data, addEntry } = useApp();
+  const { data, addEntry, updateEntry } = useApp();
   const toast = useToast();
+  const [before, setBefore] = useState<MoodLevel | null>(null);
+  const [pending, setPending] = useState<PracticeLog | null>(null); // a session just finished, waiting for "how do you feel now?"
 
   const log = useCallback((kind: 'breathing' | 'meditation', minutes: number, session?: string) => {
-    addEntry({ id: newId(), date: new Date().toISOString(), type: 'practice', kind, minutes, session });
+    const entry: PracticeLog = { id: newId(), date: new Date().toISOString(), type: 'practice', kind, minutes, session, before: before ?? undefined };
+    addEntry(entry);
+    setPending(entry);
+    setBefore(null);
     toast(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of ${kind} saved to your progress.`);
-  }, [addEntry, toast]);
+  }, [addEntry, toast, before]);
+
+  const rateAfter = (after: MoodLevel) => {
+    if (!pending) return;
+    updateEntry({ ...pending, after });
+    setPending(null);
+    toast(pending.before ? 'Thanks. Before and after are saved, so you can see what helps you.' : 'Thanks, saved.');
+  };
 
   const tools: Record<Tool, React.ReactNode> = {
     breathing: <Card key="breathing" title="Guided breathing"><BreathingExercise onFinish={m => log('breathing', m)} /></Card>,
@@ -53,6 +78,19 @@ const MindfulPage: React.FC = () => {
         <h1 className="text-[2rem] md:text-[2.6rem] font-light text-ink leading-tight">Mindful</h1>
         <p className="text-ink-2 mt-1">{minutes > 0 ? `${minutes} mindful ${minutes === 1 ? 'minute' : 'minutes'} in the last 7 days.` : 'Breathing, meditation and gentle tools. Finished sessions count towards your progress.'}</p>
       </header>
+      {pending ? (
+        <Card title="How do you feel now?" description={pending.before ? 'Compared with before you started. This is how "Things that seemed to help you" learns what works for you.' : 'Optional. Next time, rate how you feel before you start too, to compare.'}>
+          <div className="grid gap-3">
+            <MoodPicker label="How do you feel now?" value={null} onPick={rateAfter} />
+            <div><button type="button" className="btn-quiet -ml-3" onClick={() => setPending(null)}>Skip</button></div>
+          </div>
+        </Card>
+      ) : (
+        <Card title="Before you start" description="Optional: how do you feel right now? Rate it again afterwards to see what helps you.">
+          <MoodPicker label="How do you feel before you start?" value={before} onPick={l => setBefore(before === l ? null : l)} />
+        </Card>
+      )}
+      <HelpedCard />
       {toolOrder(data.profile).map(t => tools[t])}
     </div>
   );
