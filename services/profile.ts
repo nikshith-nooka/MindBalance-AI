@@ -3,7 +3,8 @@
 //   companion      -> the style the Companion starts in
 //   reminder       -> a gentle reminder on Today and, with permission, a browser notification while the app is open
 //   journalStyle   -> whether Today offers the daily prompt above the journal or a blank page
-import type { Companion, Goal, LogEntry, Profile } from '../types';
+import type { Companion, Goal, Habit, LogEntry, Profile } from '../types';
+import { topicLabel } from '../data/notes';
 import { dayKey } from './insights';
 
 export const GOALS: { id: Goal; label: string }[] = [
@@ -48,8 +49,13 @@ export function companionGreeting(profile: Profile, persona: Companion, name: st
     : persona === 'Mentor' ? `Hello ${name}. Take your time.`
     : `Hi ${name}. I am here to listen.`;
   const goal = profile.goals[0];
-  return goal ? `${hello} ${GOAL_LINE[goal]}` : `${hello} How are you feeling right now?`;
+  const base = goal ? `${hello} ${GOAL_LINE[goal]}` : `${hello} How are you feeling right now?`;
+  const helped = helpfulTopics(profile);
+  return helped.length ? `${base} Last time, you found our talks about ${helped.slice(0, 2).map(topicLabel).join(' and ')} helpful.` : base;
 }
+
+/** Topics the person rated helpful, most recent first. */
+export const helpfulTopics = (profile: Profile) => Object.entries(profile.topicVotes ?? {}).filter(([, v]) => v === 1).map(([t]) => t).reverse();
 
 export type Tool = 'breathing' | 'meditation' | 'reframing' | 'media' | 'tip';
 
@@ -88,6 +94,23 @@ export function reminderDue(profile: Profile, entries: LogEntry[], now = new Dat
   const [h, m] = profile.reminder.split(':').map(Number);
   const passed = now.getHours() * 60 + now.getMinutes() >= h * 60 + m;
   return passed && !entries.some(e => dayKey(e.date) === dayKey(now));
+}
+
+const passed = (time: string, now: Date) => { const [h, m] = time.split(':').map(Number); return now.getHours() * 60 + now.getMinutes() >= h * 60 + m; };
+
+/** True when a habit's reminder time has passed today and it is not ticked yet. */
+export const habitReminderDue = (habit: Habit, now = new Date()) => !!habit.reminder && passed(habit.reminder, now) && !habit.days.includes(dayKey(now));
+
+export interface Reminder { key: string; time: string; body: string; due: (now: Date) => boolean }
+
+/** Every reminder for the day: the check-in at the chosen time, and one per habit that has a time set. */
+export function reminders(profile: Profile, habits: Habit[], entries: LogEntry[]): Reminder[] {
+  const out: Reminder[] = [];
+  if (profile.reminder) out.push({ key: 'check-in', time: profile.reminder, body: 'A gentle reminder to check in with yourself.', due: now => reminderDue(profile, entries, now) });
+  for (const h of habits) {
+    if (h.reminder) out.push({ key: `habit:${h.id}`, time: h.reminder, body: `A reminder for your habit: ${h.name}.`, due: now => habitReminderDue(h, now) });
+  }
+  return out;
 }
 
 export const greetingFor = (now = new Date()) => {
