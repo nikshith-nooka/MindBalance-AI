@@ -77,7 +77,7 @@ describe('companion ratings', () => {
     const { el } = await mount(<Wrap><ChatPage /></Wrap>);
     await type(el.querySelector('#chat-input')!, 'I cannot sleep at night, I lie awake for hours');
     await click(button(el, 'Send'));
-    await settle(300);
+    for (let i = 0; i < 100 && !button(el, 'Helpful'); i++) await settle(50); // the reply can take a while on a slow machine
     await click(button(el, 'Helpful'));
     expect(state.data.profile.topicVotes).toEqual({ sleep: 1 });
     await click([...el.querySelectorAll('[role=radio]')].find(r => r.textContent?.startsWith('Mentor')));
