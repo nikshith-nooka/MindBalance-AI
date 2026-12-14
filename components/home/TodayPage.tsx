@@ -9,10 +9,12 @@ import HabitsCard from './HabitsCard';
 import { EntryRow } from './LogList';
 import { useApp, type Tab } from '../../hooks/useApp';
 import { activeStreak, todayOverview } from '../../services/insights';
-import { greetingFor, reminderDue } from '../../services/profile';
+import { greetingFor, habitReminderDue, reminderDue } from '../../services/profile';
+import HelpedCard from '../wellness/HelpedCard';
+import { TODAY_SECTIONS } from '../../services/accounts';
 import { newId } from '../../utils/id';
 import { hasSample } from '../../services/sample';
-import type { LifestyleLog } from '../../types';
+import type { LifestyleLog, TodaySection } from '../../types';
 
 const LifestyleForm: React.FC<{ onLog: (l: LifestyleLog) => void }> = ({ onLog }) => {
   const [sleep, setSleep] = useState(7);
@@ -49,13 +51,57 @@ const ACTIONS: { tab: Tab; icon: IconName; title: string; text: string }[] = [
   { tab: 'progress', icon: 'progress', title: 'Your progress', text: 'Patterns over time' },
 ];
 
+const SECTION_NAMES: Record<TodaySection, string> = {
+  checkin: 'Mood check-in', week: 'Your week and today so far', suggestions: 'Things that seemed to help you', actions: 'Shortcuts',
+  habits: 'Habits', lifestyle: 'Sleep and activity', recent: 'Recent activity',
+};
+const HALF: TodaySection[] = ['habits', 'lifestyle'];
+
+/** The saved order, with any section added in a later version placed at the end. */
+export const sectionOrder = (layout: { order: TodaySection[]; hidden: TodaySection[] } | undefined): TodaySection[] => {
+  const saved = (layout?.order ?? []).filter(s => TODAY_SECTIONS.includes(s));
+  return [...saved, ...TODAY_SECTIONS.filter(s => !saved.includes(s))];
+};
+
+/** Move sections up or down and show or hide them. Saved to this account (encrypted with the passcode). */
+const Customise: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { data, setProfile } = useApp();
+  const order = sectionOrder(data.profile.layout);
+  const hidden = data.profile.layout?.hidden ?? [];
+  const save = (o: TodaySection[], h: TodaySection[]) => setProfile({ layout: { order: o, hidden: h } });
+  const move = (i: number, d: -1 | 1) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; save(o, hidden); };
+  return (
+    <Card title="Customise Today" description="Reorder the sections or hide the ones you don't use. This is saved to your account."
+      action={<button type="button" className="btn-primary" onClick={onDone}>Done</button>}>
+      <ol className="grid gap-2">
+        {order.map((sec, i) => (
+          <li key={sec} className="row flex items-center gap-2 pl-4 pr-1 py-1.5">
+            <span className={`flex-1 ${hidden.includes(sec) ? 'text-ink-2 line-through decoration-ink-2/40' : 'text-ink'}`}>{SECTION_NAMES[sec]}</span>
+            <label className="flex items-center gap-2 text-sm text-ink-2 mr-1">
+              <input type="checkbox" className="w-4 h-4" checked={!hidden.includes(sec)}
+                onChange={e => save(order, e.target.checked ? hidden.filter(h => h !== sec) : [...hidden, sec])} />
+              Show<span className="sr-only"> {SECTION_NAMES[sec]}</span>
+            </label>
+            <button type="button" className="icon-btn w-9 h-9" disabled={i === 0} aria-label={`Move ${SECTION_NAMES[sec]} up`} onClick={() => move(i, -1)}><Icon name="up" className="w-4 h-4" /></button>
+            <button type="button" className="icon-btn w-9 h-9" disabled={i === order.length - 1} aria-label={`Move ${SECTION_NAMES[sec]} down`} onClick={() => move(i, 1)}><Icon name="down" className="w-4 h-4" /></button>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="btn-quiet mt-3 -ml-3" onClick={() => save(TODAY_SECTIONS, [])}>Reset to the usual layout</button>
+    </Card>
+  );
+};
+
 const TodayPage: React.FC = () => {
   const { name, data, addEntry, go } = useApp();
   const toast = useToast();
+  const [customising, setCustomising] = useState(false);
   const { entries, habits, profile } = data;
   const o = todayOverview(entries, habits);
   const streak = activeStreak(entries);
   const due = reminderDue(profile, entries);
+  const habitsDue = habits.filter(h => habitReminderDue(h));
+  const hidden = profile.layout?.hidden ?? [];
 
   const overview: [string, string][] = [
     [String(o.moods), o.moods === 1 ? 'check-in' : 'check-ins'],
@@ -64,27 +110,14 @@ const TodayPage: React.FC = () => {
     [habits.length ? `${o.habitsDone}/${o.habitsTotal}` : '0', 'habits done'],
   ];
 
-  return (
-    <div className="grid gap-5 md:gap-6">
-      <section aria-labelledby="greeting" className="pt-4 md:pt-8 pb-2">
-        <h1 id="greeting" className="text-[2.1rem] md:text-[3rem] leading-[1.1] font-light text-ink">
-          {greetingFor()}, <span className="font-semibold">{name}</span>
-        </h1>
-        <p className="text-xl md:text-2xl font-light text-ink-2 mt-1">How are you feeling today?</p>
-      </section>
-
-      {due && (
-        <div className="glass rounded-2xl px-5 py-4 flex items-center gap-3" role="status">
-          <span className="w-9 h-9 rounded-full bg-peach text-ink grid place-items-center shrink-0"><Icon name="bell" /></span>
-          <p className="text-ink">It's past your reminder time. A one-tap check-in below is plenty.</p>
-        </div>
-      )}
-
+  const sections: Record<TodaySection, React.ReactNode> = {
+    checkin: (
       <Card className="md:p-7">
         <h2 className="sr-only">Check in</h2>
         <MoodLogger onSave={addEntry} />
       </Card>
-
+    ),
+    week: (
       <div className="grid md:grid-cols-[1.4fr_1fr] gap-5 md:gap-6">
         <Card title="Your week" description={streak > 1 ? `You've logged something ${streak} days in a row.` : 'One bar per day, from your check-ins and journal.'}>
           <WeekMood entries={entries} />
@@ -101,7 +134,9 @@ const TodayPage: React.FC = () => {
           </dl>
         </Card>
       </div>
-
+    ),
+    suggestions: <HelpedCard action={<button type="button" className="btn-quiet" onClick={() => go('mindful')}>Open Mindful</button>} />,
+    actions: (
       <nav aria-label="Things to do" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {ACTIONS.map(a => (
           <button key={a.tab} type="button" onClick={() => go(a.tab)}
@@ -111,19 +146,51 @@ const TodayPage: React.FC = () => {
           </button>
         ))}
       </nav>
-
-      <div className="grid md:grid-cols-2 gap-5 md:gap-6 items-start">
-        <HabitsCard />
-        <Card title="Sleep and activity" description="Helps Progress spot what goes with your better days.">
-          <LifestyleForm onLog={l => { addEntry(l); toast(`Saved: ${l.sleep} hours of sleep, activity ${l.activity} of 5, stress ${l.stress} of 5.`); }} />
-        </Card>
-      </div>
-
+    ),
+    habits: <HabitsCard />,
+    lifestyle: (
+      <Card title="Sleep and activity" description="Helps Progress spot what goes with your better days.">
+        <LifestyleForm onLog={l => { addEntry(l); toast(`Saved: ${l.sleep} hours of sleep, activity ${l.activity} of 5, stress ${l.stress} of 5.`); }} />
+      </Card>
+    ),
+    recent: (
       <Card title="Recent activity" action={entries.length > 0 && <button type="button" className="btn-quiet" onClick={() => go('journal')}>See all</button>}>
         {entries.length === 0
           ? <p className="hint">Nothing yet. Your check-ins, journal entries and sessions will appear here.</p>
           : <ul className="grid gap-2">{entries.slice(0, 5).map(e => <li key={e.id}><EntryRow entry={e} /></li>)}</ul>}
       </Card>
+    ),
+  };
+
+  return (
+    <div className="grid gap-5 md:gap-6">
+      <section aria-labelledby="greeting" className="pt-4 md:pt-8 pb-2 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 id="greeting" className="text-[2.1rem] md:text-[3rem] leading-[1.1] font-light text-ink">
+            {greetingFor()}, <span className="font-semibold">{name}</span>
+          </h1>
+          <p className="text-xl md:text-2xl font-light text-ink-2 mt-1">How are you feeling today?</p>
+        </div>
+        {!customising && <button type="button" className="btn-quiet" onClick={() => setCustomising(true)}><Icon name="settings" className="w-4 h-4" />Customise</button>}
+      </section>
+
+      {(due || habitsDue.length > 0) && (
+        <div className="glass rounded-2xl px-5 py-4 flex items-center gap-3" role="status">
+          <span className="w-9 h-9 rounded-full bg-peach text-ink grid place-items-center shrink-0"><Icon name="bell" /></span>
+          <p className="text-ink">
+            {due && "It's past your reminder time. A one-tap check-in below is plenty. "}
+            {habitsDue.length > 0 && `Still to do today: ${habitsDue.map(h => h.name).join(', ')}.`}
+          </p>
+        </div>
+      )}
+
+      {customising && <Customise onDone={() => setCustomising(false)} />}
+
+      <div className="flex flex-wrap gap-5 md:gap-6">
+        {sectionOrder(profile.layout).filter(sec => !hidden.includes(sec)).map(sec => (
+          <div key={sec} className={`basis-full min-w-0 ${HALF.includes(sec) ? 'md:basis-[calc(50%-12px)] grow' : ''}`}>{sections[sec]}</div>
+        ))}
+      </div>
     </div>
   );
 };
