@@ -6,7 +6,7 @@
 //   mindbalance:accounts      [{ name, locked }]
 //   mindbalance:user:<name>   UserData, or a sealed UserData when locked
 // Version 1 (before this file) kept only `logEntries_<name>`; signIn() moves it into version 2 and removes it.
-import type { Profile, UserData } from '../types';
+import type { Profile, TodaySection, UserData } from '../types';
 import { isSealed, open, seal, WrongPasscode } from './vault';
 
 export { WrongPasscode };
@@ -18,8 +18,10 @@ const INDEX = 'mindbalance:accounts';
 const userKey = (name: string) => `mindbalance:user:${name}`;
 const legacyKey = (name: string) => `logEntries_${name}`;
 
+export const TODAY_SECTIONS: TodaySection[] = ['checkin', 'week', 'suggestions', 'actions', 'habits', 'lifestyle', 'recent'];
 export const DEFAULT_PROFILE: Profile = {
   goals: [], companion: 'Listener', reminder: null, journalStyle: 'prompt', onboarding: null, favourites: [],
+  topicVotes: {}, layout: { order: TODAY_SECTIONS, hidden: [] },
 };
 export const emptyData = (): UserData => ({ version: 2, entries: [], habits: [], profile: { ...DEFAULT_PROFILE } });
 
@@ -97,6 +99,12 @@ export async function deleteAccount(s: Storage, name: string): Promise<void> {
   s.removeItem(userKey(name));
   s.removeItem(legacyKey(name));
   s.setItem(INDEX, JSON.stringify(listAccounts(s).filter(a => a.name !== name)));
+}
+
+/** The salt of a locked record, so other encrypted items (mood corrections) reuse the key derived at sign-in. */
+export function userSalt(s: Storage, name: string): string | undefined {
+  const stored = parse<unknown>(s.getItem(userKey(name)), null);
+  return isSealed(stored) ? stored.salt : undefined;
 }
 
 /** The person's data as a readable JSON file (never the passcode). */
