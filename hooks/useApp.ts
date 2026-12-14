@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Habit, LogEntry, Profile, UserData } from '../types';
+import type { Correction } from '../services/feedback';
 
 export type Tab = 'today' | 'journal' | 'companion' | 'mindful' | 'progress' | 'settings';
 export const TABS: Tab[] = ['today', 'journal', 'companion', 'mindful', 'progress', 'settings'];
@@ -16,6 +17,10 @@ export interface AppValue {
   setProfile: (p: Partial<Profile>) => void;
   setHabits: (f: (hs: Habit[]) => Habit[]) => void;
   setPasscode: (passcode: string | null) => Promise<void>;
+  /** Saves a mood correction; with the passcode on, its text is stored encrypted. */
+  correctMood: (c: Omit<Correction, 'id' | 'at' | 'sealed'>) => Promise<void>;
+  /** The person's mood corrections as JSON, with encrypted text opened for them. */
+  exportCorrections: () => Promise<string>;
   go: (tab: Tab) => void;
   signOut: () => void;
   deleteAccount: () => Promise<void>;
