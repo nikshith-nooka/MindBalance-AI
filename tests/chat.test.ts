@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import './setup';
-import { createChatSession, intentOf, retrieve, NOTE_THRESHOLD } from '../services/chat';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createChatSession, intentOf, notesKey, retrieve, NOTE_THRESHOLD } from '../services/chat';
 import { NO_DIAGNOSIS, NOTES } from '../data/notes';
 import type { Persona } from '../types';
 
@@ -31,10 +33,23 @@ describe('companion retrieval', () => {
     ['my grandma passed away last week', 'grief'],
     ['I have no one to talk to', 'loneliness'],
     ['I got promoted today!', 'good-news'],
+    ['I am so burnt out from my job', 'burnout'],
+    ['I cannot pay my bills this month', 'money'],
+    ['kids at school keep picking on me', 'bullying'],
+    ['I just moved abroad and feel homesick', 'change'],
+    ['looking after my dad is wearing me out, I am his carer', 'caring'],
   ])('"%s" finds the %s note', async (m, topic) => {
     const [top] = await retrieve(m);
     expect(top.score).toBeGreaterThan(NOTE_THRESHOLD);
     expect(top.note.topic).toBe(topic);
+  });
+});
+
+describe('precomputed example vectors', () => {
+  it('match the current notes (rerun scripts/embed_notes.ts after editing data/notes.ts)', () => {
+    const file = JSON.parse(readFileSync(resolve(__dirname, '../public/models/note-vectors.json'), 'utf8'));
+    expect(file.key).toBe(notesKey());
+    expect(file.count).toBe(NOTES.reduce((s, n) => s + n.examples.length, 0));
   });
 });
 
