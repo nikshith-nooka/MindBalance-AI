@@ -1,8 +1,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ChatMessage, Persona } from '../../types';
-import { createChatSession, getChatYouTubeRecommendations } from '../../services/wellnessService';
+import { createChatSession, mediaFinderReply } from '../../services/wellnessService';
 import ChatMessageBubble from './ChatMessageBubble';
+import { newId } from '../../utils/id';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Modal from '../ui/Modal';
@@ -45,7 +46,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
             return;
         }
 
-        const userMessage: ChatMessage = { id: Date.now().toString(), role: 'user', type: 'text', text: input };
+        const userMessage: ChatMessage = { id: newId(), role: 'user', type: 'text', text: input };
         setMessages(prev => [...prev, userMessage]);
         setInput('');
         setIsLoading(true);
@@ -53,17 +54,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
 
         if (persona === 'Media Finder') {
             try {
-                const playlists = await getChatYouTubeRecommendations(userMessage.text);
-                if (playlists.length > 0) {
-                    const modelMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'playlist', playlists };
-                    setMessages(prev => [...prev, modelMessage]);
-                } else {
-                    const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "I couldn't find any specific playlists for that, but you can try searching for 'calming music'." };
-                    setMessages(prev => [...prev, errorMessage]);
-                }
+                const { playlists, text } = await mediaFinderReply(userMessage.text);
+                const replies: ChatMessage[] = [];
+                if (playlists.length > 0) replies.push({ id: newId(), role: 'model', type: 'playlist', playlists });
+                if (text) replies.push({ id: newId(), role: 'model', type: 'text', text });
+                if (!replies.length) replies.push({ id: newId(), role: 'model', type: 'text', text: "I couldn't find any specific playlists for that, but you can try searching for 'calming music'." });
+                setMessages(prev => [...prev, ...replies]);
             } catch (error) {
                 console.error("Media Finder error:", error);
-                const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "Sorry, I couldn't find anything just now. Please try again." };
+                const errorMessage: ChatMessage = { id: newId(), role: 'model', type: 'text', text: "Sorry, I couldn't find anything just now. Please try again." };
                 setMessages(prev => [...prev, errorMessage]);
             } finally {
                 setIsLoading(false);
@@ -74,7 +73,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
                 const stream = await chatSession.current.sendMessageStream({ message: input });
                 
                 let modelResponse = '';
-                const modelMessageId = Date.now().toString();
+                const modelMessageId = newId();
                 // Add a placeholder message that will be updated
                 setMessages(prev => [...prev, { id: modelMessageId, role: 'model', type: 'text', text: '' }]);
 
@@ -88,7 +87,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, onChatStateChange }) =
                 }
             } catch (error) {
                 console.error("Chat error:", error);
-                const errorMessage: ChatMessage = { id: Date.now().toString(), role: 'model', type: 'text', text: "Sorry, something went wrong on my side. Please try sending that again." };
+                const errorMessage: ChatMessage = { id: newId(), role: 'model', type: 'text', text: "Sorry, something went wrong on my side. Please try sending that again." };
                 setMessages(prev => [...prev, errorMessage]);
             } finally {
                 setIsLoading(false);
