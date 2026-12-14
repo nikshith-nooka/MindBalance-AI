@@ -4,7 +4,7 @@ import Icon from '../ui/Icon';
 import { useSafety } from '../ui/Safety';
 import { createChatSession, mediaFinderReply } from '../../services/wellnessService';
 import { newId } from '../../utils/id';
-import type { ChatSession } from '../../services/chat';
+import { warmUp, type ChatSession } from '../../services/chat';
 import type { ChatMessage, Persona } from '../../types';
 
 interface ChatWindowProps {
@@ -22,6 +22,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, greeting }) => {
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [messages, isLoading]);
+  // Start loading the on-device model as soon as the Companion opens, so it is usually ready by the first message.
+  useEffect(() => { if (persona !== 'Media Finder') warmUp(); }, [persona]);
 
   const add = (...ms: ChatMessage[]) => setMessages(prev => [...prev, ...ms]);
 
