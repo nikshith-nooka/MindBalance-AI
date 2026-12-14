@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import ChatWindow from './ChatWindow';
 import Icon from '../ui/Icon';
 import { useApp } from '../../hooks/useApp';
+import { useToast } from '../ui/Toast';
 import { companionGreeting } from '../../services/profile';
+import { topicLabel } from '../../data/notes';
 import type { Persona } from '../../types';
 
 const PERSONAS: { id: Persona; hint: string }[] = [
@@ -14,8 +16,16 @@ const PERSONAS: { id: Persona; hint: string }[] = [
 
 /** Changing the style starts a fresh conversation in that style. */
 const ChatPage: React.FC = () => {
-  const { name, data } = useApp();
+  const { name, data, setProfile } = useApp();
+  const toast = useToast();
   const [persona, setPersona] = useState<Persona>(data.profile.companion);
+  const votes = data.profile.topicVotes ?? {};
+  // Re-inserting the topic keeps the most recent rating last, so the greeting mentions the latest helpful topics.
+  const vote = (topic: string, v: 1 | -1) => {
+    const { [topic]: _, ...rest } = votes;
+    setProfile({ topicVotes: { ...rest, [topic]: v } });
+    toast(v === 1 ? `Thanks. I'll remember that talking about ${topicLabel(topic)} helped.` : `Thanks. I'll lean away from that next time. You can change this in Settings.`);
+  };
   const [key, setKey] = useState(0);
 
   const greeting = persona === 'Media Finder'
@@ -35,7 +45,11 @@ const ChatPage: React.FC = () => {
       <div role="radiogroup" aria-label="Companion style" className="glass rounded-full p-1 flex gap-1">
         {PERSONAS.map(p => (
           <button key={p.id} type="button" role="radio" aria-checked={persona === p.id}
-            onClick={() => { if (p.id !== persona) { setPersona(p.id); setKey(k => k + 1); } }}
+            onClick={() => {
+              if (p.id === persona) return;
+              setPersona(p.id); setKey(k => k + 1);
+              if (p.id !== 'Media Finder') setProfile({ companion: p.id }); // remembered as the preferred style
+            }}
             className={`flex-auto whitespace-nowrap rounded-full px-2 py-2 text-center transition-colors ${persona === p.id ? 'bg-accent text-on-accent' : 'text-ink hover:bg-sunken'}`}>
             <span className="block text-[13px] sm:text-sm font-semibold">{p.id}</span>
             <span className={`hidden sm:block text-xs ${persona === p.id ? 'text-on-accent/85' : 'text-ink-2'}`}>{p.hint}</span>
@@ -43,7 +57,7 @@ const ChatPage: React.FC = () => {
         ))}
       </div>
 
-      <ChatWindow key={`${persona}-${key}`} persona={persona} greeting={greeting} />
+      <ChatWindow key={`${persona}-${key}`} persona={persona} greeting={greeting} votes={votes} onVote={vote} />
     </div>
   );
 };
