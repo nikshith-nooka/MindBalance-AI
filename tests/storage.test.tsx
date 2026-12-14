@@ -61,7 +61,8 @@ describe('App when signed out', () => {
   it('renders the sign-in screen without an update loop', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { default: App } = await import('../App');
-    const { el, unmount } = mount(<App />);
+    const { Providers } = await import('./helpers');
+    const { el, unmount } = mount(<Providers><App /></Providers>);
     expect(el.querySelector('input')).not.toBeNull();
     expect(errors.mock.calls.flat().join(' ')).not.toMatch(/Maximum update depth/);
     expect(localStorage.getItem('')).toBeNull();
