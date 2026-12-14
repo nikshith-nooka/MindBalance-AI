@@ -35,7 +35,7 @@ export function fakeApp(initial: Partial<UserData> = {}) {
     setEntries: f => update(d => ({ ...d, entries: f(d.entries) })),
     setProfile: p => update(d => ({ ...d, profile: { ...d.profile, ...p } })),
     setHabits: f => update(d => ({ ...d, habits: f(d.habits) })),
-    setPasscode: async () => {}, go: () => {}, signOut: () => {}, deleteAccount: async () => {},
+    setPasscode: async () => {}, correctMood: async () => {}, exportCorrections: async () => '[]', go: () => {}, signOut: () => {}, deleteAccount: async () => {},
   });
   const Wrap: React.FC<{ children: React.ReactNode }> = ({ children }) => <AppContext.Provider value={value()}>{children}</AppContext.Provider>;
   return { state, Wrap };
