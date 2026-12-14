@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
       },
       colors: {
         primary: '#8b5cf6', // violet-500
