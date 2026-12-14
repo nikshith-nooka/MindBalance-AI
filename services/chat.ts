@@ -37,14 +37,25 @@ export function notesKey(): string {
 // The examples' vectors are worked out ahead of time (scripts/embed_notes.ts -> public/models/note-vectors.json),
 // so the first reply only has to embed the message. If the file is missing or out of date, they are embedded here.
 let docVectors: Promise<number[][]> | null = null;
+export interface VectorFile { key: string; dim: number; data: string }
+
+/** Reads note-vectors.json; null if it was made from different notes. */
+export function decodeVectors(file: VectorFile): number[][] | null {
+  if (file.key !== notesKey()) return null;
+  const bytes = Uint8Array.from(atob(file.data), c => c.charCodeAt(0));
+  const flat = new Float32Array(bytes.buffer);
+  return DOCS.map((_, i) => Array.from(flat.subarray(i * file.dim, (i + 1) * file.dim)));
+}
+
+/** For tests and Node scripts: use the shipped vectors read from disk. */
+export function setDocVectors(vectors: number[][]) {
+  docVectors = Promise.resolve(vectors);
+}
+
 async function fetchDocVectors(): Promise<number[][] | null> {
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}models/note-vectors.json`);
-    const file: { key: string; dim: number; data: string } = await res.json();
-    if (file.key !== notesKey()) return null;
-    const bytes = Uint8Array.from(atob(file.data), c => c.charCodeAt(0));
-    const flat = new Float32Array(bytes.buffer);
-    return DOCS.map((_, i) => Array.from(flat.subarray(i * file.dim, (i + 1) * file.dim)));
+    return decodeVectors(await res.json());
   } catch {
     return null;
   }
