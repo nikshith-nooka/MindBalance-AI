@@ -123,6 +123,7 @@ function compose(s: ChatSession, note: Note): string {
 }
 
 export const VOTE_NUDGE = 0.03;
+export const FOLLOW_UP_SWITCH = 0.5;
 
 export async function reply(s: ChatSession, message: string): Promise<string> {
   s.replyTopic = null;
@@ -141,12 +142,14 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
   const ranked = (await retrieve(message)).map(r => ({ ...r, adjusted: r.score + VOTE_NUDGE * (s.votes[r.note.topic] ?? 0) }))
     .sort((a, b) => b.adjusted - a.adjusted);
   const top = ranked[0];
-  if (top.score >= top.threshold) {
+  const words = message.trim().split(/\s+/).length;
+  // A very short reply ("maybe", "not really") answers the last topic; it only changes topic on a strong match.
+  const followUp = s.lastTopic && words <= 3 && top.score < FOLLOW_UP_SWITCH;
+  if (top.score >= top.threshold && !followUp) {
     s.lastTopic = top.note;
     s.replyTopic = top.note.topic;
     return withSupport(compose(s, top.note));
   }
-  const words = message.trim().split(/\s+/).length;
   if (s.lastTopic && words <= 8) { s.replyTopic = s.lastTopic.topic; return withSupport(compose(s, s.lastTopic)); }
   if (risk === 'concern' || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
     return withSupport(`${at(GENERIC.reflect, s.turn)} ${at(GENERIC.question, s.turn)}`);
