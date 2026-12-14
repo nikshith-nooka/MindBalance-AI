@@ -729,6 +729,15 @@ export const NOTES: Note[] = [
   },
 ];
 
+// How topics are named to the person (in Settings and when the Companion mentions what helped).
+const LABELS: Record<string, string> = {
+  'low-mood': 'low mood', study: 'study and exams', relationship: 'relationships', 'self-esteem': 'self-esteem', substances: 'drinking and drugs',
+  eating: 'food and body image', abuse: 'feeling unsafe at home', 'good-news': 'good news', 'health-worry': 'health worries',
+  'social-anxiety': 'social anxiety', change: 'change and moving', money: 'money worries', illness: 'illness and pain',
+  caring: 'caring for someone', purpose: 'feeling lost', work: 'work',
+};
+export const topicLabel = (topic: string) => LABELS[topic] ?? topic.replace(/-/g, ' ');
+
 // Short replies for messages that are not about a topic.
 export const GREETING = [
   'Hi, I am glad you are here. How are you feeling today?',
