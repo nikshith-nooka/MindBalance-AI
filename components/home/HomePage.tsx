@@ -6,11 +6,13 @@ import Card from '../ui/Card';
 import Button from '../ui/Button';
 import { MOOD_OPTIONS } from '../../constants';
 import { calculateGamificationStats } from '../../utils/gamification';
-import { generateDailyPrompt } from '../../services/geminiService';
+import { generateDailyPrompt } from '../../services/wellnessService';
 
 interface HomePageProps {
   logEntries: LogEntry[];
   addEntry: (entry: LogEntry) => void;
+  updateEntry: (entry: LogEntry) => void;
+  username: string;
 }
 
 const GamificationTracker: React.FC<{ stats: GamificationStats }> = ({ stats }) => (
@@ -82,7 +84,7 @@ const LifestyleTracker: React.FC<{ onLog: (log: LifestyleLog) => void }> = ({ on
     );
 }
 
-const HomePage: React.FC<HomePageProps> = ({ logEntries, addEntry }) => {
+const HomePage: React.FC<HomePageProps> = ({ logEntries, addEntry, updateEntry, username }) => {
   const [dailyPrompt, setDailyPrompt] = useState('');
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(true);
 
@@ -113,7 +115,7 @@ const HomePage: React.FC<HomePageProps> = ({ logEntries, addEntry }) => {
       </div>
 
       <JournalEditor addEntry={addEntry} dailyPrompt={dailyPrompt} />
-      <LogList entries={logEntries} />
+      <LogList entries={logEntries} updateEntry={updateEntry} username={username} />
     </div>
   );
 };
