@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { companionGreeting, goalsFromNote, greetingFor, msUntil, reminderDue, suggestedHabits, toolOrder } from '../services/profile';
+import { companionGreeting, goalsFromNote, greetingFor, habitReminderDue, msUntil, reminderDue, reminders, suggestedHabits, toolOrder } from '../services/profile';
+import { dayKey } from '../services/insights';
 import { DEFAULT_PROFILE } from '../services/accounts';
 import { cueAt, SESSIONS } from '../data/meditations';
 import type { LogEntry, Profile } from '../types';
@@ -15,6 +16,9 @@ describe('welcome answers', () => {
   it('shape the companion greeting in the chosen style', () => {
     expect(companionGreeting(profile({ goals: ['sleep'] }), 'Listener', 'Sam')).toBe('Hi Sam. I am here to listen. You mentioned sleep. If a restless night is on your mind, tell me about it.');
     expect(companionGreeting(profile({}), 'Mentor', 'Sam')).toBe('Hello Sam. Take your time. How are you feeling right now?');
+    // Topics rated helpful are remembered, most recent first; unhelpful ones are not mentioned.
+    expect(companionGreeting(profile({ topicVotes: { sleep: 1, anger: -1, 'social-anxiety': 1 } }), 'Mentor', 'Sam'))
+      .toBe('Hello Sam. Take your time. How are you feeling right now? Last time, you found our talks about social anxiety and sleep helpful.');
   });
 
   it('put the most useful tool first and suggest habits', () => {
@@ -40,6 +44,17 @@ describe('reminders', () => {
   it('are scheduled for the next time that comes', () => {
     expect(msUntil('20:00', now)).toBe(30 * 60000);
     expect(msUntil('19:00', now)).toBe(23.5 * 3600000);
+  });
+
+  it('cover the check-in and each habit with a time, and a habit is only due until it is ticked', () => {
+    const habits = [{ id: 'w', name: 'Walk', days: [], reminder: '19:00' }, { id: 'r', name: 'Read', days: [], reminder: null }];
+    const list = reminders(profile({ reminder: '20:00' }), habits, []);
+    expect(list.map(r => [r.key, r.time])).toEqual([['check-in', '20:00'], ['habit:w', '19:00']]);
+    expect(list[1].body).toBe('A reminder for your habit: Walk.');
+    expect(list[1].due(now)).toBe(true);
+    expect(list[0].due(now)).toBe(false);
+    expect(habitReminderDue({ ...habits[0], days: [dayKey(now)] }, now)).toBe(false);
+    expect(habitReminderDue({ ...habits[0], reminder: '20:00' }, now)).toBe(false);
   });
 
   it('greet by time of day', () => {
