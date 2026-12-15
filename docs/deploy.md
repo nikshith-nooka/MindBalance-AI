@@ -13,7 +13,7 @@ The first visit downloads and caches the whole app for offline use: 31 files, **
 the model runtime (`ort-wasm-*.wasm`, 26.9 MB) and the Companion model (`model_quantized.onnx`, 23 MB). After that
 the app works offline and only checks for a new version.
 
-The build fails if any file is over 30 MB or the offline cache is over 60 MB (`vite.config.ts`), and CI runs
+The build fails if any file is over 30 MiB or the offline cache is over 60 MiB (`vite.config.ts`), and CI runs
 `npm run check:size` on `dist/` against the same limits. GitHub Pages allows 100 MB per file and 1 GB per site, so
 the app is well inside them. Pages also has a soft limit of 100 GB of traffic a month, which is roughly 1,850
 first visits; returning visitors use their offline copy.
