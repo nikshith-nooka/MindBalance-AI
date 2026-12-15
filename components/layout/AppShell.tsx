@@ -8,6 +8,7 @@ const NAV: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'journal', label: 'Journal', icon: 'journal' },
   { id: 'companion', label: 'Companion', icon: 'chat' },
   { id: 'mindful', label: 'Mindful', icon: 'mindful' },
+  { id: 'library', label: 'Library', icon: 'library' },
   { id: 'progress', label: 'Progress', icon: 'progress' },
 ];
 
