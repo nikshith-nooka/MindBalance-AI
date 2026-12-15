@@ -11,7 +11,7 @@ import { useApp } from '../../hooks/useApp';
 import { exportData, TODAY_SECTIONS } from '../../services/accounts';
 import { GOALS } from '../../services/profile';
 import { topicLabel } from '../../data/notes';
-import { SESSIONS } from '../../data/meditations';
+import { itemById } from '../../data/library';
 import type { Profile } from '../../types';
 
 const download = (name: string, text: string) => {
@@ -56,6 +56,8 @@ const PasscodeForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   );
 };
 
+const clip = (t: string) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
+
 /** Everything the app has learned about the person, each item forgettable, plus "forget all". */
 const Memory: React.FC<{ onForgetAll: () => void }> = ({ onForgetAll }) => {
   const { data, locked, setProfile } = useApp();
@@ -75,7 +77,8 @@ const Memory: React.FC<{ onForgetAll: () => void }> = ({ onForgetAll }) => {
     { title: 'Preferred companion style', empty: 'Listener (the default).', items: p.companion !== 'Listener' ? [<Item key="style" label={p.companion} onForget={() => forget({ companion: 'Listener' }, 'your preferred style')} />] : [] },
     { title: 'Companion topics you rated helpful', empty: 'None yet. Use the thumbs under a Companion reply.', items: votes.filter(([, v]) => v === 1).map(([t]) => <Item key={t} label={topicLabel(t)} onForget={() => { const { [t]: _, ...rest } = p.topicVotes; forget({ topicVotes: rest }, topicLabel(t)); }} />) },
     { title: 'Companion topics you rated not helpful', empty: 'None.', items: votes.filter(([, v]) => v === -1).map(([t]) => <Item key={t} label={topicLabel(t)} onForget={() => { const { [t]: _, ...rest } = p.topicVotes; forget({ topicVotes: rest }, topicLabel(t)); }} />) },
-    { title: 'Favourite meditations', empty: 'None.', items: p.favourites.map(id => { const label = SESSIONS.find(x => x.id === id)?.title ?? id; return <Item key={id} label={label} onForget={() => forget({ favourites: p.favourites.filter(f => f !== id) }, label)} />; }) },
+    { title: 'Favourites', empty: 'None. Tap the star on anything in the Library or Mindful.', items: p.favourites.map(id => { const label = clip(itemById(id)?.title ?? id); return <Item key={id} label={label} onForget={() => forget({ favourites: p.favourites.filter(f => f !== id) }, label)} />; }) },
+    { title: 'Recently used in the Library', empty: 'Nothing yet.', items: (p.recent ?? []).map(id => { const label = clip(itemById(id)?.title ?? id); return <Item key={id} label={label} onForget={() => forget({ recent: p.recent.filter(f => f !== id) }, label)} />; }) },
     { title: 'Your Today layout', empty: 'The usual layout.', items: layoutChanged ? [<Item key="layout" label="Custom order" onForget={() => forget({ layout: { order: TODAY_SECTIONS, hidden: [] } }, 'your Today layout')} />] : [] },
   ];
   return (
@@ -190,10 +193,10 @@ const SettingsPage: React.FC = () => {
       <Modal isOpen={confirm === 'memory'} onClose={() => setConfirm(null)} title="Forget everything MindBalance remembers?"
         footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep it</Button>
           <Button variant="danger" onClick={() => {
-            setProfile({ goals: [], note: undefined, companion: 'Listener', topicVotes: {}, favourites: [], layout: { order: TODAY_SECTIONS, hidden: [] } });
+            setProfile({ goals: [], note: undefined, companion: 'Listener', topicVotes: {}, favourites: [], recent: [], layout: { order: TODAY_SECTIONS, hidden: [] } });
             setConfirm(null); toast('Forgotten. MindBalance starts fresh with your choices.');
           }}>Forget all</Button></>}>
-        <p>Your goals, note, preferred companion style, topic ratings, favourite meditations and Today layout are cleared. Your entries, habits, reminders and passcode stay.</p>
+        <p>Your goals, note, preferred companion style, topic ratings, favourites, recently used items and Today layout are cleared. Your entries, habits, reminders and passcode stay.</p>
       </Modal>
       <Modal isOpen={confirm === 'unlock'} onClose={() => setConfirm(null)} title="Turn off the passcode?"
         footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep it on</Button>
