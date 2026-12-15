@@ -98,11 +98,16 @@ const Meditation: React.FC<{ onFinish: (minutes: number, title: string) => void 
   const favourites = data.profile.favourites;
   const { reduceMotion } = usePrefs();
   const box = useRef<HTMLDivElement>(null);
+  const reveal = useRef(false); // scroll the player into view once it has rendered
   useIntent('mindful', 'play:', id => {
     const s = SESSIONS.find(x => x.id === id);
-    if (s) setPlaying(s);
-    box.current?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (s) { reveal.current = true; setPlaying(s); }
   });
+  useEffect(() => {
+    if (!playing || !reveal.current) return;
+    reveal.current = false;
+    box.current?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [playing, reduceMotion]);
 
   if (playing) {
     return <div ref={box}><Player session={playing} sound={sound} onEnd={m => onFinish(m, playing.title)} onClose={() => setPlaying(null)} /></div>;
