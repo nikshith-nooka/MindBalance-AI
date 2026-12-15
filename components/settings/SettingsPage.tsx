@@ -9,7 +9,7 @@ import { useToast } from '../ui/Toast';
 import SampleDataButton from '../insights/SampleDataButton';
 import { CompanionQuestion, GoalsQuestion, LookQuestion, RhythmQuestion } from '../onboarding/Questions';
 import { useApp } from '../../hooks/useApp';
-import { exportData, TODAY_SECTIONS } from '../../services/accounts';
+import { exportData, listAccounts, makeBackup, TODAY_SECTIONS } from '../../services/accounts';
 import { GOALS } from '../../services/profile';
 import { topicLabel } from '../../data/notes';
 import { itemById } from '../../data/library';
@@ -57,6 +57,45 @@ const PasscodeForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   );
 };
 
+/** An encrypted backup: the person picks a backup passcode, and the file can only be restored with it. */
+const BackupForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { name, data } = useApp();
+  const toast = useToast();
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (a.length < 6) { setError('Use at least 6 characters.'); return; }
+    if (a !== b) { setError('The two passcodes are different. Type them again.'); return; }
+    setBusy(true);
+    download(`mindbalance-${name}-backup.json`, await makeBackup(name, data, a));
+    toast('Downloaded an encrypted backup.');
+    onDone();
+  };
+  return (
+    <form onSubmit={submit} className="grid gap-4" noValidate>
+      <p>The file is encrypted with the passcode you choose here. Without it, nobody can open the file, and neither can you: keep the passcode somewhere safe.</p>
+      <div>
+        <label htmlFor="backup-pass" className="label">Backup passcode</label>
+        <input id="backup-pass" type="password" className="field" value={a} onChange={e => setA(e.target.value)} autoComplete="new-password" />
+      </div>
+      <div>
+        <label htmlFor="backup-pass-2" className="label">Type it again</label>
+        <input id="backup-pass-2" type="password" className="field" value={b} onChange={e => setB(e.target.value)} autoComplete="new-password" />
+      </div>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <div className="flex gap-2 justify-end">
+        <Button variant="secondary" onClick={onDone}>Cancel</Button>
+        <Button type="submit" isLoading={busy}>Download backup</Button>
+      </div>
+    </form>
+  );
+};
+
+const LOCK_AFTER = [1, 5, 15, 30, 60, 0];
+
 const clip = (t: string) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
 
 /** Everything the app has learned about the person, each item forgettable, plus "forget all". */
@@ -84,7 +123,7 @@ const Memory: React.FC<{ onForgetAll: () => void }> = ({ onForgetAll }) => {
   ];
   return (
     <Card title="What MindBalance remembers"
-      description={`What the app has learned from your answers and choices, used to personalise the Companion, suggestions and Today. Stored only in this browser${locked ? ', encrypted with your passcode' : ''}, and included in "Download my data".`}>
+      description={`What the app has learned from your answers and choices, used to personalise the Companion, suggestions and Today. Stored only in this browser${locked ? ', encrypted with your passcode' : ''}, and included in your backup.`}>
       <dl className="grid gap-4">
         {rows.map(r => (
           <div key={r.title}>
@@ -100,10 +139,12 @@ const Memory: React.FC<{ onForgetAll: () => void }> = ({ onForgetAll }) => {
 
 const SettingsPage: React.FC = () => {
   const app = useApp();
-  const { name, data, locked, setProfile, setPasscode, setEntries, signOut, deleteAccount } = app;
+  const { name, data, locked, setProfile, setPasscode, setEntries, signOut, deleteAccount, lock } = app;
   const toast = useToast();
   const [editingPass, setEditingPass] = useState(false);
-  const [confirm, setConfirm] = useState<'entries' | 'account' | 'unlock' | 'memory' | null>(null);
+  const [confirm, setConfirm] = useState<'entries' | 'account' | 'unlock' | 'memory' | 'backup' | 'plain-data' | 'plain-corrections' | null>(null);
+  const [offlineFiles, setOfflineFiles] = useState(false);
+  const lastAccount = listAccounts(localStorage).length <= 1;
   const p = data.profile;
 
   return (
@@ -152,17 +193,33 @@ const SettingsPage: React.FC = () => {
               )}
             </div>
             {editingPass && <PasscodeForm onDone={() => setEditingPass(false)} />}
+            {locked && !editingPass && (
+              <div className="grid gap-3 mt-4 border-t border-line/60 pt-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label htmlFor="auto-lock" className="font-medium text-ink">Lock after</label>
+                  <select id="auto-lock" className="field w-auto py-2" value={p.autoLock ?? 15} onChange={e => setProfile({ autoLock: Number(e.target.value) })}>
+                    {LOCK_AFTER.map(m => <option key={m} value={m}>{m === 0 ? 'Never' : m === 1 ? '1 minute without use' : m === 60 ? '1 hour without use' : `${m} minutes without use`}</option>)}
+                  </select>
+                  <Button variant="secondary" onClick={lock}><Icon name="lock" className="w-4 h-4" />Lock now</Button>
+                </div>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" className="mt-1 w-5 h-5" checked={!!p.lockOnHide} onChange={e => setProfile({ lockOnHide: e.target.checked })} />
+                  <span><span className="text-ink">Also lock when I switch away</span><span className="hint block">Locks as soon as you leave this tab or app. Anything you have not saved yet is lost when it locks.</span></span>
+                </label>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => { download(`mindbalance-${name}.json`, exportData(name, data)); toast('Downloaded your data.'); }}>
-              <Icon name="download" className="w-4 h-4" />Download my data
-            </Button>
-            <Button variant="secondary" onClick={async () => { download('mindbalance-mood-feedback.json', await app.exportCorrections()); toast('Downloaded your mood corrections.'); }}>
-              <Icon name="download" className="w-4 h-4" />Download mood corrections
+            <Button variant="secondary" onClick={() => setConfirm('backup')}>
+              <Icon name="download" className="w-4 h-4" />Download an encrypted backup
             </Button>
             <SampleDataButton />
           </div>
+          <p className="hint">Restore a backup from the sign-in screen, into a new space. Readable copies, not encrypted:{' '}
+            <button type="button" className="underline underline-offset-2 text-accent" onClick={() => setConfirm('plain-data')}>my data</button>,{' '}
+            <button type="button" className="underline underline-offset-2 text-accent" onClick={() => setConfirm('plain-corrections')}>my mood corrections</button>.
+          </p>
           <div className="flex flex-wrap gap-2 pt-2">
             <Button variant="danger" onClick={() => setConfirm('entries')}>Delete all entries</Button>
             <Button variant="danger" onClick={() => setConfirm('account')}>Delete my account</Button>
@@ -190,8 +247,29 @@ const SettingsPage: React.FC = () => {
       </Modal>
       <Modal isOpen={confirm === 'account'} onClose={() => setConfirm(null)} title="Delete your account?"
         footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep my account</Button>
-          <Button variant="danger" onClick={async () => { await deleteAccount(); toast('Your account and everything in it were deleted.'); }}>Delete everything</Button></>}>
+          <Button variant="danger" onClick={async () => { await deleteAccount(offlineFiles); toast('Your account and everything in it were deleted.'); }}>Delete everything</Button></>}>
         <p>Your space "{name}", with all entries, habits, answers and mood corrections, is removed from this browser and you are signed out. This can't be undone.</p>
+        {lastAccount && (
+          <>
+            <p className="mt-3">It is the only space on this browser, so the app's settings and stored lists are cleared too.</p>
+            <label className="flex items-start gap-3 mt-3 cursor-pointer">
+              <input type="checkbox" className="mt-1 w-5 h-5" checked={offlineFiles} onChange={e => setOfflineFiles(e.target.checked)} />
+              <span>Also remove the offline copy of the app (about 52 MB of app files and models, never your data). It downloads again on your next visit.</span>
+            </label>
+          </>
+        )}
+      </Modal>
+      <Modal isOpen={confirm === 'backup'} onClose={() => setConfirm(null)} title="Download an encrypted backup">
+        {confirm === 'backup' && <BackupForm onDone={() => setConfirm(null)} />}
+      </Modal>
+      <Modal isOpen={confirm === 'plain-data' || confirm === 'plain-corrections'} onClose={() => setConfirm(null)} title="Download a readable copy?"
+        footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button>
+          <Button variant="danger" onClick={async () => {
+            if (confirm === 'plain-data') { download(`mindbalance-${name}.json`, exportData(name, data)); toast('Downloaded your data, not encrypted.'); }
+            else { download('mindbalance-mood-feedback.json', await app.exportCorrections()); toast('Downloaded your mood corrections, not encrypted.'); }
+            setConfirm(null);
+          }}>Download, not encrypted</Button></>}>
+        <p>This file is <strong>not encrypted</strong>{locked ? ', even though your space is locked' : ''}. Anyone who gets it, from your downloads folder, a synced drive or an email, can read {confirm === 'plain-data' ? 'every entry' : 'the entry text of each correction'}. For keeping a copy, the encrypted backup is safer.</p>
       </Modal>
       <Modal isOpen={confirm === 'memory'} onClose={() => setConfirm(null)} title="Forget everything MindBalance remembers?"
         footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Keep it</Button>
