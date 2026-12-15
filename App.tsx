@@ -15,6 +15,7 @@ import JournalPage from './components/home/JournalPage';
 import ChatPage from './components/chat/ChatPage';
 import MindfulPage from './components/wellness/MindfulPage';
 import SettingsPage from './components/settings/SettingsPage';
+import LibraryPage from './components/library/LibraryPage';
 
 // Progress carries the chart library; it loads the first time someone opens it.
 const InsightsPage = lazy(() => import('./components/insights/InsightsPage'));
@@ -31,6 +32,7 @@ const App: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([tabFromHash()]));
+  const [intent, setIntent] = useState<AppValue['intent']>(null);
   const toast = useToast();
 
   // Remembered and not locked: open straight away (this also moves version 1 entries into the new format).
@@ -100,13 +102,17 @@ const App: React.FC = () => {
     correctMood: c => recordMoodCorrection(c, session.passcode ? { passcode: session.passcode, salt: userSalt(localStorage, session.name) } : null),
     exportCorrections: () => exportCorrections(session.name, session.passcode ? { passcode: session.passcode } : null),
     go,
+    tab,
+    intent,
+    start: (t: Tab, i: string) => { setIntent({ tab: t, value: i }); go(t); },
+    clearIntent: () => setIntent(null),
     signOut: () => { forgetKeys(); setSession(null); setCurrentUser(null); go('today'); },
     deleteAccount: async () => {
       await removeAccount(localStorage, session.name);
       await deleteCorrections(session.name);
       forgetKeys(); setSession(null); setCurrentUser(null); go('today');
     },
-  }, [session, update, go, setCurrentUser]);
+  }, [session, update, go, setCurrentUser, tab, intent]);
 
   if (!value || !session) {
     const remembered = currentUser && accountStatus(localStorage, currentUser) === 'locked' ? currentUser : null;
@@ -138,6 +144,7 @@ const App: React.FC = () => {
         {page('journal', <JournalPage />)}
         {page('companion', <ChatPage />)}
         {page('mindful', <MindfulPage />)}
+        {page('library', <LibraryPage />)}
         {/* Progress is only mounted while open: its chart cannot measure a hidden container. */}
         {tab === 'progress' && <Suspense fallback={<div className="card"><div className="skeleton h-64" /></div>}><InsightsPage /></Suspense>}
         {page('settings', <SettingsPage />)}
