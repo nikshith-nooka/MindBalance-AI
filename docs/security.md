@@ -104,7 +104,7 @@ right one, from the sign-in screen too.
 **Delete my account** removes the person's record, their mood corrections and their wrong-passcode count. When it
 was the only account on the browser, it also removes every other key the app keeps in localStorage and
 sessionStorage (`currentUser`, `mindbalance:*`) and deletes the IndexedDB database. A checkbox also removes the
-offline copy of the app: every Cache Storage entry (the app files and models, about 52 MB) and the service worker
+offline copy of the app: every Cache Storage entry (the app files and models, 51.3 MiB or 53.8 MB) and the service worker
 registration. That is off by default, because those caches hold only the app's own files, never anyone's data, and
 the app would have to download them again. When other accounts remain, their data and the shared settings stay.
 `tests/security.test.tsx` walks localStorage, sessionStorage, the IndexedDB database list, Cache Storage and the
