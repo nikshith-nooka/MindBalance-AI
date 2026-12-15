@@ -44,7 +44,7 @@ Reminders: a check-in reminder at your chosen time (if you haven't logged anythi
 | **Media Finder** | The same safety checks as the companion, then the words in your message and the mood it reads as are matched to 19 playlist ideas. Each opens a YouTube search in a new tab. |
 | **Wellness snapshot** | Rules over your last 30 logs: mood balance, whether your mood is lifting or dipping, patterns with sleep, activity and stress, your most common feelings, and one gentle suggestion. |
 | **Thought reframing** | Looks for 7 common thinking traps and gives 3 gentler perspectives. |
-| **Meditations** | Six meditations and three exercises written for the app (3 to 8 minutes) with timed cues on screen. Screen readers hear the time left once a minute, and the cues as they change; with reduced motion the timer ring and breathing circle stay still. The optional start and end chime is synthesised in the browser; there are no audio files. |
+| **Meditations** | Six meditations and three exercises written for the app (3 to 8 minutes) with timed cues on screen. Screen readers hear the time left once a minute, and the cues as they change; with reduced motion the breathing circle stays still and the timer ring steps instead of gliding. The optional start and end chime is synthesised in the browser; there are no audio files. |
 | **Voice typing** (journal microphone) | Only with on-device speech recognition (Chrome's `processLocally`). Browsers without it don't show the microphone. |
 
 ## Privacy and storage
