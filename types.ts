@@ -88,6 +88,8 @@ export interface Profile {
   recent: string[]; // Library items opened most recently, newest first
   topicVotes: Record<string, 1 | -1>; // Companion topics rated helpful (1) or not (-1), latest rating per topic
   layout: { order: TodaySection[]; hidden: TodaySection[] }; // the Today screen's sections
+  autoLock?: number; // with a passcode: minutes without use before the space locks itself, 0 for never (default 15)
+  lockOnHide?: boolean; // with a passcode: also lock when the tab or app is hidden
 }
 
 /** A daily habit; `days` holds the local dates (YYYY-MM-DD) it was done. */
