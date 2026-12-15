@@ -20,7 +20,7 @@ const legacyKey = (name: string) => `logEntries_${name}`;
 
 export const TODAY_SECTIONS: TodaySection[] = ['checkin', 'week', 'suggestions', 'actions', 'habits', 'lifestyle', 'recent'];
 export const DEFAULT_PROFILE: Profile = {
-  goals: [], companion: 'Listener', reminder: null, journalStyle: 'prompt', onboarding: null, favourites: [],
+  goals: [], companion: 'Listener', reminder: null, journalStyle: 'prompt', onboarding: null, favourites: [], recent: [],
   topicVotes: {}, layout: { order: TODAY_SECTIONS, hidden: [] },
 };
 export const emptyData = (): UserData => ({ version: 2, entries: [], habits: [], profile: { ...DEFAULT_PROFILE } });
