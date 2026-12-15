@@ -4,7 +4,7 @@ import Icon from '../ui/Icon';
 import { useApp } from '../../hooks/useApp';
 import { suggestions } from '../../services/suggest';
 
-const SOURCE = { yours: 'From your results', sample: 'From sample data', goals: 'From your goals', start: 'A starting point' } as const;
+export const SOURCE = { yours: 'From your results', sample: 'From sample data', goals: 'From your goals', start: 'A starting point' } as const;
 
 /** "Things that seemed to help you", with where the ranking comes from and why each item is there. */
 const HelpedCard: React.FC<{ action?: React.ReactNode }> = ({ action }) => {
