@@ -1,5 +1,6 @@
 // Optional passcode lock. With a passcode, a person's data is stored as AES-GCM ciphertext; the key is derived from
-// the passcode with PBKDF2-SHA-256 (a fresh random salt and IV on every save). The passcode and key are never stored:
+// the passcode with PBKDF2-SHA-256. Every save of the account record gets a fresh random salt (nextSalt) and a fresh
+// random IV. The passcode and key are never stored (keys are derived as non-extractable and live in memory only):
 // forgetting the passcode means the data cannot be read, by anyone. Web Crypto only, no extra library.
 
 export interface Sealed { v: 1; salt: string; iv: string; data: string }
@@ -15,7 +16,9 @@ const toB64 = (b: Uint8Array) => {
 };
 const fromB64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
-const keys = new Map<string, Promise<CryptoKey>>(); // derived keys for this session only, never stored
+// Derived keys for this session only, never stored. ponytail: grows by one small key per save until lock or
+// sign-out clears it; evict old salts if sessions ever get long enough for that to matter.
+const keys = new Map<string, Promise<CryptoKey>>();
 
 function key(passcode: string, salt: Uint8Array): Promise<CryptoKey> {
   const id = `${toB64(salt)}:${passcode}`;
@@ -31,7 +34,23 @@ async function derive(passcode: string, salt: Uint8Array): Promise<CryptoKey> {
   );
 }
 
-/** Encrypts `value`. Pass the salt of the record being replaced to reuse its key (the IV is always fresh). */
+// The next fresh salt, its key already being derived in the background, so a new salt on every save does not mean
+// waiting for 310,000 PBKDF2 rounds each time.
+let spare: { passcode: string; salt: string } | null = null;
+
+/** A fresh random salt for the next save (its key is derived ahead of time, and so is the one after it). */
+export function nextSalt(passcode: string): string {
+  const fresh = () => {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    void key(passcode, salt);
+    return toB64(salt);
+  };
+  const salt = spare?.passcode === passcode ? spare.salt : fresh();
+  spare = { passcode, salt: fresh() };
+  return salt;
+}
+
+/** Encrypts `value` with a fresh IV. Without `saltB64` the salt is fresh too; with it, that salt's key is reused. */
 export async function seal(value: unknown, passcode: string, saltB64?: string): Promise<Sealed> {
   const salt = saltB64 ? fromB64(saltB64) : crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -57,4 +76,4 @@ export const isSealed = (x: unknown): x is Sealed =>
   !!x && typeof x === 'object' && (x as Sealed).v === 1 && typeof (x as Sealed).data === 'string';
 
 /** Forget derived keys (on sign-out or lock). */
-export const forgetKeys = () => keys.clear();
+export const forgetKeys = () => { keys.clear(); spare = null; };
