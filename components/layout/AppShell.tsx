@@ -44,7 +44,7 @@ const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, chil
               {NAV.map(n => (
                 <li key={n.id}>
                   <a href={`#/${n.id}`} aria-current={tab === n.id ? 'page' : undefined}
-                    className={`flex items-center gap-2 rounded-full px-4 h-10 text-sm font-medium transition-colors
+                    className={`flex items-center gap-2 rounded-full px-3.5 h-10 text-sm font-medium whitespace-nowrap transition-colors
                       ${tab === n.id ? 'bg-accent text-on-accent' : 'text-ink-2 hover:text-ink hover:bg-sunken'}`}>
                     <Icon name={n.icon} className="w-[18px] h-[18px]" />{n.label}
                   </a>
