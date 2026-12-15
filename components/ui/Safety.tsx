@@ -77,7 +77,7 @@ export function useSafety(): SafetyValue {
 export const HelpButton: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const { openCrisis } = useSafety();
   return (
-    <button type="button" onClick={openCrisis} className={compact ? 'icon-btn text-danger' : 'btn-quiet text-danger hover:bg-danger/10'}
+    <button type="button" onClick={openCrisis} className={compact ? 'icon-btn text-danger' : 'btn-quiet text-danger hover:bg-danger/10 whitespace-nowrap'}
       aria-label={compact ? 'Get help now' : undefined}>
       <Icon name="help" />
       {!compact && <span>Get help now</span>}
