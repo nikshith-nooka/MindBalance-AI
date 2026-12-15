@@ -114,7 +114,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget })
               <h2 id="auth-title" className="text-2xl font-semibold">Welcome</h2>
               <p className="hint mt-1 mb-6">Enter your name to open your space, or to make a new one.</p>
               <label htmlFor="name" className="label">Your name</label>
-              <input id="name" className="field" value={name} onChange={e => setName(e.target.value)} autoComplete="nickname"
+              <input id="name" className="field" value={name} onChange={e => setName(e.target.value)} autoComplete="username"
                 placeholder="e.g. Alex" aria-invalid={!!error} aria-describedby={error ? 'auth-error' : 'name-hint'} maxLength={40} />
               <p id="name-hint" className="hint mt-2">This is not a password. Anyone using this browser can open a space that has no passcode by typing its name.</p>
               {error && <p id="auth-error" role="alert" className="text-sm text-danger mt-3">{error}</p>}
@@ -134,7 +134,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget })
                 </div>
                 <div>
                   <label htmlFor="restore-name" className="label">Name for the restored space</label>
-                  <input id="restore-name" className="field" value={name} onChange={e => setName(e.target.value)} autoComplete="nickname" maxLength={40} />
+                  <input id="restore-name" className="field" value={name} onChange={e => setName(e.target.value)} autoComplete="username" maxLength={40} />
                 </div>
                 <div>
                   <label htmlFor="restore-pass" className="label">Backup passcode</label>
