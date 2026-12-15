@@ -19,8 +19,9 @@ export function practiceChanges(entries: LogEntry[]): { key: string; kind: 'brea
   const groups = new Map<string, { kind: 'breathing' | 'meditation'; title: string; diffs: number[] }>();
   for (const e of entries) {
     if (e.type !== 'practice' || e.before == null || e.after == null) continue;
-    const key = e.kind === 'breathing' ? 'breathing' : `meditation:${e.session ?? ''}`;
-    const title = e.kind === 'breathing' ? 'Guided breathing' : e.session ?? 'Meditation';
+    // Calm breathing is logged without a session name (as before box breathing existed); other patterns carry one.
+    const key = e.kind === 'breathing' && !e.session ? 'breathing' : `${e.kind}:${e.session ?? ''}`;
+    const title = e.session ?? (e.kind === 'breathing' ? 'Guided breathing' : 'Meditation');
     const g = groups.get(key) ?? { kind: e.kind, title, diffs: [] };
     g.diffs.push(e.after - e.before);
     groups.set(key, g);
@@ -42,7 +43,7 @@ export function suggestions(entries: LogEntry[], habits: Habit[], profile: Profi
   const items: (Suggestion & { score: number })[] = [];
   for (const p of practiceChanges(entries)) {
     if (p.n < MIN_RATED || p.change <= 0) continue;
-    const id = p.kind === 'breathing' ? 'breathing' : `meditation:${SESSIONS.find(s => s.title === p.title)?.id ?? p.title}`;
+    const id = p.kind === 'breathing' ? p.key : `meditation:${SESSIONS.find(s => s.title === p.title)?.id ?? p.title}`;
     items.push({ id, kind: p.kind, title: p.title, score: p.change,
       why: `Your mood went ${signed(p.change)} on average from before to after, over ${plural(p.n, 'session')} you rated.` });
   }
