@@ -33,11 +33,17 @@ const csp: Plugin = {
 
 // Everything the app needs offline is precached on the first visit, including the companion model (23 MB) and the
 // ONNX runtime (27 MB). No single file may pass 30 MB and the whole cache 60 MB, so a much larger model added later
-// fails the build instead of silently making every first visit heavier.
-const MAX_FILE = 30 * 1024 * 1024;
-const MAX_TOTAL = 60 * 1024 * 1024;
+// fails the build instead of silently making every first visit heavier. scripts/check-size.ts checks dist against
+// the same limits in CI.
+export const MAX_FILE = 30 * 1024 * 1024;
+export const MAX_TOTAL = 60 * 1024 * 1024;
+
+// Where the site is served from: `/` by default, `/MindBalance-AI/` on GitHub Pages (docs/deploy.md). Every URL the
+// app uses (assets, models, service worker, manifest) is relative to it.
+const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({
+  base,
   server: { port: 3000, host: '0.0.0.0' },
   // `vite preview` serves the built app with the same policy as a header, plus the parts a meta tag cannot carry.
   preview: { headers: { 'Content-Security-Policy': `${CSP}; frame-ancestors 'none'`, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } },
@@ -49,7 +55,7 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        id: '/',
+        id: '.',
         name: 'MindBalance AI',
         short_name: 'MindBalance',
         description: 'A private mental wellness companion: journaling, mood tracking, a supportive chat and calming tools, all on your own device.',
