@@ -254,7 +254,7 @@ const SettingsPage: React.FC = () => {
             <p className="mt-3">It is the only space on this browser, so everything else the app keeps here (such as the theme setting) is cleared too.</p>
             <label className="flex items-start gap-3 mt-3 cursor-pointer">
               <input type="checkbox" className="mt-1 w-5 h-5" checked={offlineFiles} onChange={e => setOfflineFiles(e.target.checked)} />
-              <span>Also remove the offline copy of the app (about 52 MB of app files and models, never your data). It downloads again on your next visit.</span>
+              <span>Also remove the offline copy of the app (about 54 MB of app files and models, never your data). It downloads again on your next visit.</span>
             </label>
           </>
         )}
