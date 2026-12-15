@@ -9,6 +9,9 @@ interface Base {
   sample?: boolean; // made by "Try with sample data"; removed with "Remove sample data"
 }
 
+/** What someone is looking for in the Library. */
+export type Need = 'sleep' | 'anxiety' | 'stress' | 'low-mood' | 'focus' | 'self-kindness';
+
 export interface FullJournalEntry extends Base {
   type: 'journal';
   text: string;
@@ -16,6 +19,7 @@ export interface FullJournalEntry extends Base {
   mood: Mood;
   emotions: string[];
   predictedMood?: Mood; // the app's own mood, kept when the person changes it
+  prompt?: string; // the prompt the entry was written to, when one was chosen from the Library
 }
 
 export interface MoodCheckIn extends Base {
@@ -80,7 +84,8 @@ export interface Profile {
   reminder: string | null; // 'HH:MM' local time, or no reminder
   journalStyle: JournalStyle;
   onboarding: 'done' | 'skipped' | null;
-  favourites: string[]; // meditation session ids
+  favourites: string[]; // Library item ids (meditations keep their session id)
+  recent: string[]; // Library items opened most recently, newest first
   topicVotes: Record<string, 1 | -1>; // Companion topics rated helpful (1) or not (-1), latest rating per topic
   layout: { order: TodaySection[]; hidden: TodaySection[] }; // the Today screen's sections
 }
