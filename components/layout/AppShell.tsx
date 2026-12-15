@@ -34,7 +34,8 @@ const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, chil
     <div className="min-h-[100dvh] flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-secondary">Skip to content</a>
 
-      <header className="sticky top-0 z-30 px-4 md:px-6 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
+      {/* Sticky header on a near-solid backdrop (plus blur where supported), so scrolled content never shows through it. */}
+      <header className="sticky top-0 z-30 px-4 md:px-6 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 bg-canvas/95 backdrop-blur-md border-b border-line/40">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
           <button type="button" onClick={() => go('today')} className="rounded-full" aria-label="MindBalance, go to Today"><Wordmark /></button>
 
