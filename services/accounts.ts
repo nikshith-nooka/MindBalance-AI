@@ -7,9 +7,22 @@
 //   mindbalance:user:<name>   UserData, or a sealed UserData when locked
 // Version 1 (before this file) kept only `logEntries_<name>`; signIn() moves it into version 2 and removes it.
 import type { Profile, TodaySection, UserData } from '../types';
-import { isSealed, open, seal, WrongPasscode } from './vault';
+import { isSealed, nextSalt, open, seal, WrongPasscode, type Sealed } from './vault';
+import { db } from './feedback';
 
 export { WrongPasscode };
+
+/** Too many wrong passcodes in a row: the next try has to wait `waitMs`. */
+export class TooManyAttempts extends Error {
+  constructor(public waitMs: number) { super(`Too many tries. Wait ${Math.ceil(waitMs / 1000)} seconds.`); }
+}
+
+/**
+ * The wait before the next try after `failures` wrong passcodes in a row: none for the first 3, then 30 seconds,
+ * doubling up to 15 minutes. This slows guessing through the app only. Someone who copies the stored record can
+ * try passcodes offline, where only PBKDF2's cost slows them (see docs/security.md).
+ */
+export const backoffMs = (failures: number) => (failures < 3 ? 0 : Math.min(30_000 * 2 ** (failures - 3), 15 * 60_000));
 
 export interface Account { name: string; locked: boolean }
 export type AccountStatus = 'new' | 'open' | 'locked' | 'legacy';
@@ -17,11 +30,12 @@ export type AccountStatus = 'new' | 'open' | 'locked' | 'legacy';
 const INDEX = 'mindbalance:accounts';
 const userKey = (name: string) => `mindbalance:user:${name}`;
 const legacyKey = (name: string) => `logEntries_${name}`;
+const attemptsKey = (name: string) => `mindbalance:attempts:${name}`;
 
 export const TODAY_SECTIONS: TodaySection[] = ['checkin', 'week', 'suggestions', 'actions', 'habits', 'lifestyle', 'recent'];
 export const DEFAULT_PROFILE: Profile = {
   goals: [], companion: 'Listener', reminder: null, journalStyle: 'prompt', onboarding: null, favourites: [], recent: [],
-  topicVotes: {}, layout: { order: TODAY_SECTIONS, hidden: [] },
+  topicVotes: {}, layout: { order: TODAY_SECTIONS, hidden: [] }, autoLock: 15, lockOnHide: false,
 };
 export const emptyData = (): UserData => ({ version: 2, entries: [], habits: [], profile: { ...DEFAULT_PROFILE } });
 
@@ -52,14 +66,26 @@ const upgrade = (d: Partial<UserData>): UserData => ({
 /**
  * Opens (or creates) an account. A locked account needs its passcode (WrongPasscode otherwise). A version 1 name
  * is migrated: its entries move into the new record and the old key is removed. A new account with a passcode
- * starts locked. `created` is true for a brand-new account (it then gets the welcome questions).
+ * starts locked. `created` is true for a brand-new account (it then gets the welcome questions). Wrong passcodes
+ * are counted per account; after three in a row each try waits longer (backoffMs, TooManyAttempts).
  */
 export async function signIn(s: Storage, name: string, passcode?: string): Promise<{ data: UserData; created: boolean }> {
   const status = accountStatus(s, name);
   if (status === 'locked') {
     const stored = parse<unknown>(s.getItem(userKey(name)), null);
     if (!passcode || !isSealed(stored)) throw new WrongPasscode();
-    return { data: upgrade(await open<UserData>(stored, passcode)), created: false };
+    const tries = parse<{ n: number; at: number }>(s.getItem(attemptsKey(name)), { n: 0, at: 0 });
+    const wait = tries.at + backoffMs(tries.n) - Date.now();
+    if (wait > 0) throw new TooManyAttempts(wait);
+    let data: UserData;
+    try {
+      data = upgrade(await open<UserData>(stored, passcode));
+    } catch (e) {
+      s.setItem(attemptsKey(name), JSON.stringify({ n: tries.n + 1, at: Date.now() }));
+      throw e;
+    }
+    s.removeItem(attemptsKey(name));
+    return { data, created: false };
   }
   if (status === 'open') return { data: upgrade(parse<Partial<UserData>>(s.getItem(userKey(name)), {})), created: false };
 
@@ -75,8 +101,7 @@ export async function signIn(s: Storage, name: string, passcode?: string): Promi
 
 async function writeUser(s: Storage, name: string, data: UserData, passcode: string | null) {
   if (passcode) {
-    const old = parse<unknown>(s.getItem(userKey(name)), null);
-    s.setItem(userKey(name), JSON.stringify(await seal(data, passcode, isSealed(old) ? old.salt : undefined)));
+    s.setItem(userKey(name), JSON.stringify(await seal(data, passcode, nextSalt(passcode)))); // fresh salt and IV
   } else {
     s.setItem(userKey(name), JSON.stringify(data));
   }
@@ -98,7 +123,24 @@ export async function deleteAccount(s: Storage, name: string): Promise<void> {
   await (queue.get(name) ?? Promise.resolve()).catch(() => {});
   s.removeItem(userKey(name));
   s.removeItem(legacyKey(name));
+  s.removeItem(attemptsKey(name));
   s.setItem(INDEX, JSON.stringify(listAccounts(s).filter(a => a.name !== name)));
+}
+
+/**
+ * After the last account on this device is deleted: removes every key the app keeps in localStorage and
+ * sessionStorage, and the IndexedDB database. With `offlineFiles`, also the offline copy of the app and models
+ * (Cache Storage) and the service worker. Those caches hold only the app's own files, never anyone's data.
+ */
+export async function eraseDevice(s: Storage, offlineFiles: boolean): Promise<void> {
+  const owned = Array.from({ length: s.length }, (_, i) => s.key(i)!).filter(k => k === 'currentUser' || k.startsWith('mindbalance:') || k.startsWith('logEntries_'));
+  owned.forEach(k => s.removeItem(k));
+  if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+  await db.delete({ disableAutoOpen: false }); // the next account made on this device opens it afresh
+  if (offlineFiles) {
+    if (typeof caches !== 'undefined') await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+    if (navigator.serviceWorker) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
+  }
 }
 
 /** The salt of a locked record, so other encrypted items (mood corrections) reuse the key derived at sign-in. */
@@ -107,6 +149,31 @@ export function userSalt(s: Storage, name: string): string | undefined {
   return isSealed(stored) ? stored.salt : undefined;
 }
 
-/** The person's data as a readable JSON file (never the passcode). */
+interface BackupFile { app: 'MindBalance'; kind: 'backup'; v: 1; exported: string; sealed: Sealed }
+
+/** An encrypted backup file: the person's data (and name) sealed with the backup passcode. */
+export async function makeBackup(name: string, data: UserData, passcode: string): Promise<string> {
+  const file: BackupFile = { app: 'MindBalance', kind: 'backup', v: 1, exported: new Date().toISOString(), sealed: await seal({ name, ...data }, passcode) };
+  return JSON.stringify(file);
+}
+
+export class NotABackup extends Error { constructor() { super('This is not a MindBalance backup file.'); } }
+export class NameTaken extends Error { constructor() { super('A space with that name already exists on this browser.'); } }
+
+/**
+ * Restores a backup into a new account called `name`, locked with the backup passcode (the data stays encrypted
+ * at rest). Throws NotABackup, NameTaken or WrongPasscode; nothing is written unless the backup opens.
+ */
+export async function restoreBackup(s: Storage, file: string, passcode: string, name: string): Promise<UserData> {
+  const b = parse<Partial<BackupFile>>(file, {});
+  if (b.app !== 'MindBalance' || b.kind !== 'backup' || !isSealed(b.sealed)) throw new NotABackup();
+  if (accountStatus(s, name) !== 'new') throw new NameTaken();
+  const { name: _old, ...rest } = await open<UserData & { name?: string }>(b.sealed, passcode);
+  const data = upgrade(rest);
+  await saveUser(s, name, data, passcode);
+  return data;
+}
+
+/** The person's data as a readable JSON file (never the passcode). Not encrypted: the app warns before this. */
 export const exportData = (name: string, data: UserData) =>
   JSON.stringify({ app: 'MindBalance', exported: new Date().toISOString(), name, ...data }, null, 1);
