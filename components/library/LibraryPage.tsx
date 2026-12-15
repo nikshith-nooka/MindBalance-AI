@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Card from '../ui/Card';
 import Icon from '../ui/Icon';
 import { useSafety } from '../ui/Safety';
@@ -12,13 +12,34 @@ import { filterLibrary, pushRecent, rankLibrary, type Filters, type Ranked } fro
 const ACTION: Record<ItemType, string> = { breathing: 'Start', meditation: 'Begin', exercise: 'Begin', prompt: 'Write about this', guide: 'Read' };
 
 function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { id: T; label: string }[]; value: T | null; onChange: (v: T | null) => void }) {
+  // One row per group at every width. When it does not fit, it scrolls sideways (swipe, trackpad, or Tab through
+  // the chips; the browser scrolls each focused chip into view) and the cut edge fades, so there is always a visible sign of more.
+  const row = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ start: false, end: false });
+  const measure = () => {
+    const el = row.current;
+    if (el) setMore({ start: el.scrollLeft > 1, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 });
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  const fade = more.start && more.end ? 'both' : more.end ? 'end' : more.start ? 'start' : undefined;
+  const id = `chips-${label.toLowerCase()}`;
   return (
-    // Phones: one row per group that scrolls sideways, so the results stay near the top. Wider screens wrap.
-    <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-0.5 sm:flex-wrap sm:overflow-visible" role="group" aria-label={label}>
-      <span className="text-sm font-medium text-ink-2 shrink-0 min-w-[4.5rem]" aria-hidden="true">{label}</span>
-      {options.map(o => (
-        <button key={o.id} type="button" className="chip min-h-[36px] px-3 shrink-0" aria-pressed={value === o.id} onClick={() => onChange(value === o.id ? null : o.id)}>{o.label}</button>
-      ))}
+    <div role="group" aria-labelledby={id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2">
+      <span id={id} className="text-sm font-medium text-ink-2">{label}</span>
+      <div ref={row} onScroll={measure} data-fade={fade}
+        className="flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain py-0.5 scroll-px-6
+          data-[fade=end]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]
+          data-[fade=start]:[mask-image:linear-gradient(to_left,#000_calc(100%-2.5rem),transparent)]
+          data-[fade=both]:[mask-image:linear-gradient(to_right,transparent,#000_2.5rem,#000_calc(100%-2.5rem),transparent)]">
+        {options.map(o => (
+          <button key={o.id} type="button" className="chip min-h-[36px] px-3 shrink-0" aria-pressed={value === o.id}
+            onClick={() => onChange(value === o.id ? null : o.id)}>{o.label}</button>
+        ))}
+      </div>
     </div>
   );
 }
