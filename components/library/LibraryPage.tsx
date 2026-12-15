@@ -13,10 +13,11 @@ const ACTION: Record<ItemType, string> = { breathing: 'Start', meditation: 'Begi
 
 function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { id: T; label: string }[]; value: T | null; onChange: (v: T | null) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
-      <span className="text-sm font-medium text-ink-2 w-full sm:w-auto sm:min-w-[4.5rem]" aria-hidden="true">{label}</span>
+    // Phones: one row per group that scrolls sideways, so the results stay near the top. Wider screens wrap.
+    <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-0.5 sm:flex-wrap sm:overflow-visible" role="group" aria-label={label}>
+      <span className="text-sm font-medium text-ink-2 shrink-0 min-w-[4.5rem]" aria-hidden="true">{label}</span>
       {options.map(o => (
-        <button key={o.id} type="button" className="chip min-h-[36px] px-3" aria-pressed={value === o.id} onClick={() => onChange(value === o.id ? null : o.id)}>{o.label}</button>
+        <button key={o.id} type="button" className="chip min-h-[36px] px-3 shrink-0" aria-pressed={value === o.id} onClick={() => onChange(value === o.id ? null : o.id)}>{o.label}</button>
       ))}
     </div>
   );
@@ -116,7 +117,7 @@ const LibraryPage: React.FC = () => {
           <div className="relative">
             <label htmlFor="library-search" className="sr-only">Search the Library</label>
             <Icon name="search" className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-ink-2" />
-            <input id="library-search" type="search" className="field pl-12" placeholder="Search, for example sleep or worry" value={f.query}
+            <input id="library-search" type="search" className="field pl-12" placeholder="Search: sleep, worry, kindness…" value={f.query}
               onChange={e => set({ query: e.target.value })} autoComplete="off" />
           </div>
           <Chips label="Need" options={NEEDS} value={f.need} onChange={need => set({ need })} />
