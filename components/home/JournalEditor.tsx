@@ -12,9 +12,12 @@ interface JournalEditorProps {
   addEntry: (entry: FullJournalEntry) => void;
   dailyPrompt: string;
   style: JournalStyle;
+  chosen?: string | null; // a prompt picked in the Library: shown instead of the daily one and saved with the entry
+  onBrowse?: () => void; // opens the Library's journal prompts
+  onClearChosen?: () => void;
 }
 
-const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt, style }) => {
+const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt, style, chosen, onBrowse, onClearChosen }) => {
   const [text, setText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPrompt, setShowPrompt] = useState(style === 'prompt');
@@ -24,6 +27,8 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt, st
   const { isListening, transcript, setTranscript, toggleListening, hasRecognitionSupport } = useSpeechRecognition();
 
   useEffect(() => setShowPrompt(style === 'prompt'), [style]);
+  useEffect(() => { if (chosen) { setShowPrompt(true); area.current?.focus(); } }, [chosen]);
+  const prompt = chosen || dailyPrompt;
 
   useEffect(() => {
     if (transcript) {
@@ -40,8 +45,9 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt, st
     setIsLoading(true);
     try {
       const analysis = await analyzeJournalEntry(text);
-      addEntry({ id: newId(), date: new Date().toISOString(), type: 'journal', text, ...analysis });
+      addEntry({ id: newId(), date: new Date().toISOString(), type: 'journal', text, ...analysis, ...(chosen ? { prompt: chosen } : {}) });
       setText('');
+      onClearChosen?.();
       toast('Entry saved. Its reflection is below.');
     } catch {
       // The words stay in the box; nothing about them is logged.
@@ -57,10 +63,13 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ addEntry, dailyPrompt, st
     <form onSubmit={handleSubmit} className="card md:p-7" aria-labelledby="write-title">
       <div className="flex items-center justify-between gap-3 mb-3">
         <h2 id="write-title" className="text-lg font-semibold text-ink">Write</h2>
-        {!showPrompt && dailyPrompt && <button type="button" className="btn-quiet text-sm" onClick={() => setShowPrompt(true)}>Need a prompt?</button>}
+        <div className="flex flex-wrap justify-end gap-1">
+          {!showPrompt && prompt && <button type="button" className="btn-quiet text-sm" onClick={() => setShowPrompt(true)}>Need a prompt?</button>}
+          {onBrowse && <button type="button" className="btn-quiet text-sm" onClick={onBrowse}>More prompts</button>}
+        </div>
       </div>
-      {showPrompt && dailyPrompt && (
-        <p className="font-serif italic text-xl md:text-2xl leading-snug text-ink mb-4 max-w-[38rem]">{dailyPrompt}</p>
+      {showPrompt && prompt && (
+        <p className="font-serif italic text-xl md:text-2xl leading-snug text-ink mb-4 max-w-[38rem]">{prompt}</p>
       )}
       <label htmlFor="journal-text" className="sr-only">Journal entry</label>
       <textarea id="journal-text" ref={area} value={text} onChange={e => setText(e.target.value)} disabled={isLoading}
