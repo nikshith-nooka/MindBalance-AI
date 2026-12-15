@@ -33,7 +33,8 @@ function useLocalStorage<T,>(key: string, initialValue: T): [T, React.Dispatch<R
       const value = update instanceof Function ? update(base) : update;
       if (key) {
         try {
-          window.localStorage.setItem(key, JSON.stringify(value));
+          if (value === null) window.localStorage.removeItem(key); // null leaves nothing behind (signed out, erased)
+          else window.localStorage.setItem(key, JSON.stringify(value));
         } catch (error) {
           console.error(error);
         }
