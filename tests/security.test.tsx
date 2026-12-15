@@ -14,7 +14,7 @@ import {
   backoffMs, DEFAULT_PROFILE, emptyData, listAccounts, makeBackup, NameTaken, NotABackup, restoreBackup,
   saveUser, signIn, TooManyAttempts, WrongPasscode,
 } from '../services/accounts';
-import { db, recordMoodCorrection } from '../services/feedback';
+import { db, getCorrections, recordMoodCorrection } from '../services/feedback';
 import { forgetKeys, open } from '../services/vault';
 import type { UserData } from '../types';
 
@@ -192,6 +192,23 @@ describe('encrypted backup and restore', () => {
 
     await expect(restoreBackup(localStorage, file, 'backup-pass-1', 'Bea')).rejects.toBeInstanceOf(NameTaken);
     await expect(restoreBackup(localStorage, '{"entries":[]}', 'backup-pass-1', 'Cal')).rejects.toBeInstanceOf(NotABackup);
+  });
+
+  it('carries mood corrections inside the encrypted file and restores them encrypted', async () => {
+    await recordMoodCorrection({ entryId: 'j1', user: 'Ava', text: SECRET, predictedMood: 'Neutral', predictedEmotions: [], correctedMood: 'Negative' }, { passcode: PASS });
+    const file = await makeBackup('Ava', withSecret(), 'backup-pass-1', await getCorrections('Ava', { passcode: PASS }));
+    expect(file).not.toContain('Quillfeather');
+    expect(file).not.toContain('Negative');
+
+    forgetKeys();
+    await restoreBackup(localStorage, file, 'backup-pass-1', 'Bea');
+    const stored = await db.corrections.where('user').equals('Bea').toArray();
+    expect(stored).toHaveLength(1);
+    expect(stored[0].text).toBe('');
+    expect(JSON.stringify(stored)).not.toContain('Quillfeather');
+    forgetKeys();
+    const [c] = await getCorrections('Bea', { passcode: 'backup-pass-1' });
+    expect(c).toMatchObject({ entryId: 'j1', text: SECRET, predictedMood: 'Neutral', correctedMood: 'Negative' });
   });
 
   it('restores from the sign-in screen', async () => {
