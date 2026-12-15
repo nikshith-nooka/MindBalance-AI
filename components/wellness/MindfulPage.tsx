@@ -5,7 +5,7 @@ import BreathingExercise from './BreathingExercise';
 import Meditation from './Meditation';
 import CognitiveReframingTool from './CognitiveReframingTool';
 import YouTubeRecommender from './YouTubeRecommender';
-import { useApp } from '../../hooks/useApp';
+import { useApp, useIntent } from '../../hooks/useApp';
 import { practiceMinutesThisWeek } from '../../services/insights';
 import { toolOrder, type Tool } from '../../services/profile';
 import { generateWellnessTip } from '../../services/wellnessService';
@@ -47,6 +47,9 @@ const MindfulPage: React.FC = () => {
   const [before, setBefore] = useState<MoodLevel | null>(null);
   const [pending, setPending] = useState<PracticeLog | null>(null); // a session just finished, waiting for "how do you feel now?"
 
+  // From the Library: bring a tool into view (breathing and meditations handle their own requests).
+  useIntent('mindful', 'tool:', t => document.getElementById(`tool-${t}`)?.scrollIntoView({ block: 'start' }));
+
   const log = useCallback((kind: 'breathing' | 'meditation', minutes: number, session?: string) => {
     const entry: PracticeLog = { id: newId(), date: new Date().toISOString(), type: 'practice', kind, minutes, session, before: before ?? undefined };
     addEntry(entry);
@@ -63,9 +66,9 @@ const MindfulPage: React.FC = () => {
   };
 
   const tools: Record<Tool, React.ReactNode> = {
-    breathing: <Card key="breathing" title="Guided breathing"><BreathingExercise onFinish={m => log('breathing', m)} /></Card>,
+    breathing: <Card key="breathing" title="Guided breathing"><BreathingExercise onFinish={(m, s) => log('breathing', m, s)} /></Card>,
     meditation: <Card key="meditation" title="Meditations" description="Short sessions with written guidance and a timer."><Meditation onFinish={(m, t) => log('meditation', m, t)} /></Card>,
-    reframing: <Card key="reframing" title="Thought reframing" description="Look at a hard thought from a few gentler angles."><CognitiveReframingTool /></Card>,
+    reframing: <Card key="reframing" id="tool-reframing" title="Thought reframing" description="Look at a hard thought from a few gentler angles."><CognitiveReframingTool /></Card>,
     media: <Card key="media" title="Something to listen to"><YouTubeRecommender /></Card>,
     tip: <Card key="tip" title="A quick idea" description="Something small you can try right now."><Tip /></Card>,
   };
