@@ -27,8 +27,11 @@ export interface AppValue {
   start: (tab: Tab, intent: string) => void;
   intent: { tab: Tab; value: string } | null;
   clearIntent: () => void;
+  /** Locks a passcode space now (the passcode screen shows next). */
+  lock: () => void;
   signOut: () => void;
-  deleteAccount: () => Promise<void>;
+  /** Deletes this account. If it was the last on the device, erases all app storage; `offlineFiles` also removes the offline app copy. */
+  deleteAccount: (offlineFiles?: boolean) => Promise<void>;
 }
 
 export const AppContext = createContext<AppValue | null>(null);
