@@ -1,6 +1,6 @@
 // Written content for the Wellness and Home screens: tips, journal prompts, playlist ideas and thinking traps.
 // Tips are common, low-risk wellbeing practices (breathing, grounding, movement, gratitude, self-compassion).
-import type { Mood, YouTubePlaylist } from '../types';
+import type { Mood, Need, YouTubePlaylist } from '../types';
 
 export const TIPS: Record<Mood, string[]> = {
   Positive: [
@@ -53,6 +53,58 @@ export const PROMPTS: Record<Mood | 'Start', string[]> = {
     'What do you need more of right now: rest, support, or space?',
   ],
 };
+
+/** Journal prompts by theme, for the Library. Choosing one starts a journal entry with it. */
+export const PROMPT_THEMES: { id: string; title: string; needs: Need[]; prompts: string[] }[] = [
+  { id: 'gratitude', title: 'Gratitude', needs: ['low-mood'], prompts: [
+    'What are three small things that went right today?',
+    'Who is someone you are glad to have in your life, and why?',
+    'What is something ordinary you would miss if it were gone?',
+    'What made today a little easier than it could have been?',
+  ] },
+  { id: 'kindness', title: 'Being kind to yourself', needs: ['self-kindness', 'low-mood'], prompts: [
+    'What would you say to a close friend going through what you are going through?',
+    'What is something you handled well recently, even if nobody noticed?',
+    'Where are you being hard on yourself right now, and what would a gentler view be?',
+    'What do you need to hear today? Write it to yourself.',
+  ] },
+  { id: 'worry', title: 'Worries', needs: ['anxiety', 'stress'], prompts: [
+    'What is worrying you most right now? Write it down as plainly as you can.',
+    'Which parts of this worry can you do something about, and which can you let be for now?',
+    'What is the most likely way this will turn out, not the worst?',
+    'What has helped you get through a worrying time before?',
+  ] },
+  { id: 'stress', title: 'Stress and pressure', needs: ['stress', 'focus'], prompts: [
+    'What is taking up most of your energy this week?',
+    'If you could take one thing off your plate, what would it be?',
+    'What does your body feel like when you are stressed, and what does it need?',
+    'What is one small thing you can finish today that would help?',
+  ] },
+  { id: 'sleep', title: 'Winding down', needs: ['sleep'], prompts: [
+    'What is on your mind tonight? Write it down so it can wait until morning.',
+    'What is one good moment from today you want to remember?',
+    'What would help you feel a little more settled before bed?',
+    'What can you leave for tomorrow?',
+  ] },
+  { id: 'focus', title: 'Values and focus', needs: ['focus'], prompts: [
+    'What matters most to you this week, and how can you make a little room for it?',
+    'When did you last feel absorbed in something? What were you doing?',
+    'What is one thing you keep putting off, and what is the very first step?',
+    'What would a good, realistic day look like tomorrow?',
+  ] },
+  { id: 'hard-days', title: 'Hard days', needs: ['low-mood', 'self-kindness'], prompts: [
+    'What is weighing on you today? You do not have to fix it, just name it.',
+    'What is one thing, however small, that you managed today?',
+    'Who or what could you lean on a little right now?',
+    'What is one gentle thing you could do for yourself in the next hour?',
+  ] },
+  { id: 'good-days', title: 'Good days', needs: [], prompts: [
+    'What made today good, and how can you make room for more of it?',
+    'What are you proud of right now?',
+    'Who would you like to share today\'s good news with?',
+    'What do you want to remember about this feeling on a harder day?',
+  ] },
+];
 
 export interface Playlist extends YouTubePlaylist {
   moods: Mood[]; // the Wellness mood buttons; empty = only found by words in a chat message
