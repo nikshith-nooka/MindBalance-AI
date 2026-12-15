@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import type { Habit, LogEntry, Profile, UserData } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
 import { AppContext, TABS, type AppValue, type Tab } from './hooks/useApp';
-import { accountStatus, deleteAccount as removeAccount, saveUser, signIn, userSalt } from './services/accounts';
+import { accountStatus, deleteAccount as removeAccount, eraseDevice, listAccounts, saveUser, signIn, userSalt } from './services/accounts';
 import { deleteCorrections, exportCorrections, recordMoodCorrection, rekeyCorrections, type Lock } from './services/feedback';
 import { forgetKeys } from './services/vault';
 import { msUntil, reminders } from './services/profile';
@@ -63,6 +63,31 @@ const App: React.FC = () => {
       .catch(() => toast('Could not save. Check that this browser allows site storage.', 'error'));
   }, [session, toast]);
 
+  // Locking keeps the name remembered, so the passcode screen shows next. The derived keys are dropped.
+  const lock = useCallback(() => { forgetKeys(); setSession(null); }, []);
+
+  // With a passcode: lock after a stretch without use (Settings, default 15 minutes) and, if chosen, as soon as the
+  // tab or app is hidden. Background tabs throttle timers, so the time is also checked when the tab comes back.
+  const passcodeOn = !!session?.passcode;
+  const autoLock = session?.data.profile.autoLock ?? 15;
+  const lockOnHide = !!session?.data.profile.lockOnHide;
+  useEffect(() => {
+    if (!passcodeOn) return;
+    let last = Date.now();
+    const active = () => { last = Date.now(); };
+    const check = () => { if (autoLock > 0 && Date.now() - last >= autoLock * 60_000) lock(); };
+    const onVisibility = () => { if (document.hidden && lockOnHide) lock(); else check(); };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+    events.forEach(e => window.addEventListener(e, active, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', onVisibility);
+    const timer = setInterval(check, 15_000);
+    return () => {
+      events.forEach(e => window.removeEventListener(e, active, { capture: true }));
+      document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(timer);
+    };
+  }, [passcodeOn, autoLock, lockOnHide, lock]);
+
   const update = useCallback((f: (d: UserData) => UserData) => setSession(s => s && { ...s, data: f(s.data) }), []);
 
   // Reminders (the check-in and one per habit): a note on Today, and a notification (if allowed) when the time
@@ -106,13 +131,16 @@ const App: React.FC = () => {
     intent,
     start: (t: Tab, i: string) => { setIntent({ tab: t, value: i }); go(t); },
     clearIntent: () => setIntent(null),
+    lock,
     signOut: () => { forgetKeys(); setSession(null); setCurrentUser(null); go('today'); },
-    deleteAccount: async () => {
+    deleteAccount: async (offlineFiles = false) => {
       await removeAccount(localStorage, session.name);
       await deleteCorrections(session.name);
+      // The last account on this device: nothing of the app's is left behind in storage.
+      if (listAccounts(localStorage).length === 0) await eraseDevice(localStorage, offlineFiles);
       forgetKeys(); setSession(null); setCurrentUser(null); go('today');
     },
-  }, [session, update, go, setCurrentUser, tab, intent]);
+  }, [session, update, go, setCurrentUser, tab, intent, lock]);
 
   if (!value || !session) {
     const remembered = currentUser && accountStatus(localStorage, currentUser) === 'locked' ? currentUser : null;
