@@ -18,7 +18,7 @@ There is no API key, no cloud AI and no account server. Your entries stay in thi
 | **Mindful** | An optional "how do you feel?" before and after each session, "Things that seemed to help you", guided breathing with a pacer circle (calm breathing: in 4, hold 2, out 6; or box breathing: 4, 4, 4, 4), six written meditations and three written exercises (5-4-3-2-1 grounding, a self-compassion break, worry postponement) with a timer, category chips and favourites, thought reframing, music ideas and quick tips. Breathing and meditation sessions are logged. |
 | **Library** | Everything above in one searchable list, plus 32 journal prompts in 8 themes and the Companion's 33 topic guides. Filter by need (sleep, anxiety, stress, low mood, focus, self-kindness), length and type; star favourites; see what you opened recently. Results are ranked for you, and each lifted item says why. Each exercise names the public guidance it follows, and a Sources list links to it. |
 | **Progress** | Mood over 14 or 30 days, streaks and totals, your patterns (sessions, habits, sleep, activity, stress, feelings, journal themes, time of day and day of week), common feelings and a short wellness snapshot. |
-| **Settings** | Theme, reduced motion, your onboarding answers, "What MindBalance remembers" (forget one item or all of it), passcode on, change or off, download your data, download mood corrections, sample data, delete all entries, delete your account, crisis resources, sign out. |
+| **Settings** | Theme, reduced motion, your onboarding answers, "What MindBalance remembers" (forget one item or all of it), passcode on, change or off, auto-lock time, lock on hide, lock now, encrypted backup, readable copies of your data and mood corrections (after a warning), sample data, delete all entries, delete your account, crisis resources, sign out. |
 
 Charts, streaks and patterns only use what you have logged. With too little data, Progress says how many more check-ins it needs. A pattern needs at least 8 mood logs, at least 3 days or logs on each side and a difference of at least half a point on the 1 to 5 scale. Each one says how much data it rests on ("Early pattern. Based on 9 mood logs.") and is worded as something that went together, never as a cause.
 
@@ -28,7 +28,7 @@ Charts, streaks and patterns only use what you have logged. With too little data
 
 **Written content and sources.** The meditations, exercises and prompts are written for MindBalance and are general wellbeing practices, not treatment. Each one names what it follows: NHS (breathing for stress, mindfulness, worry time, self-help CBT, sleep, 5 steps to wellbeing), NIMH (caring for your mental health), Cleveland Clinic (box breathing), University of Rochester Medical Center (5-4-3-2-1 grounding, journaling) and Greater Good in Action, UC Berkeley (self-compassion break). No text is copied. The list is in `data/sources.ts` and on the Library screen.
 
-**What MindBalance remembers**: your goals, your note, your preferred Companion style, the topics you rated, your favourites, what you recently opened in the Library and your Today layout. All of it lives in your account record (encrypted with the passcode), is in "Download my data", and can be forgotten item by item or all at once. Sample data only appears when you press "Try with sample data", is labelled "Sample" everywhere, and can be removed in one step.
+**What MindBalance remembers**: your goals, your note, your preferred Companion style, the topics you rated, your favourites, what you recently opened in the Library and your Today layout. All of it lives in your account record (encrypted with the passcode), is in your backup, and can be forgotten item by item or all at once. Sample data only appears when you press "Try with sample data", is labelled "Sample" everywhere, and can be removed in one step.
 
 Light and dark themes follow your device unless you choose one. Reduced motion follows your device setting, or you can turn it on in the app; the breathing circle then stays still and the words guide you. On phones and tablets the navigation is a bar at the bottom; on wider screens it sits at the top. "Get help now" is on every screen.
 
@@ -50,16 +50,16 @@ Reminders: a check-in reminder at your chosen time (if you haven't logged anythi
 ## Privacy and storage
 
 - **Accounts are local.** Each name has its own space in this browser. A name is not a password: anyone using the same browser can open a space that has no passcode by typing its name.
-- **Passcode lock.** With a passcode, your entries, habits and answers are encrypted with AES-GCM (256-bit) using a key derived from the passcode with PBKDF2-SHA-256 (310,000 iterations), with a fresh IV on every save. `tests/vault.test.ts` and `tests/accounts.test.ts` check that the stored record contains no plaintext and that the wrong passcode cannot open it. The derived key is kept in memory only for the session. A forgotten passcode cannot be recovered. While the lock is on, mood corrections are stored with their entry text encrypted the same way (`tests/feedback.test.ts`), and they are re-encrypted when you change or remove the passcode.
-- **Export and deletion.** Download all your data as JSON (entries with session ratings, habits with reminders, answers, topic ratings and layout), delete all entries, forget what MindBalance remembers, or delete your account (everything, including corrections).
+- **Passcode lock.** With a passcode, your entries, habits and answers are encrypted with AES-GCM (256-bit) using a key derived from the passcode with PBKDF2-SHA-256 (310,000 iterations), with a fresh random salt and IV on every save. `tests/vault.test.ts` and `tests/accounts.test.ts` check that the stored record contains no plaintext and that the wrong passcode cannot open it. The derived key is non-extractable and kept in memory only while the space is open. A forgotten passcode cannot be recovered. A locked space locks itself after 15 minutes without use (1, 5, 30 or 60 minutes, or never, in Settings), optionally as soon as the tab is hidden, and after three wrong passcodes each try waits longer (30 seconds, doubling up to 15 minutes). What this does and does not protect against is in [docs/security.md](docs/security.md). While the lock is on, mood corrections are stored with their entry text encrypted the same way (`tests/feedback.test.ts`), and they are re-encrypted when you change or remove the passcode.
+- **Backup and deletion.** Download an encrypted backup (sealed with a backup passcode you choose) and restore it into a new space from the sign-in screen. A readable JSON copy of your data or mood corrections is still available after a warning that it is not encrypted. You can delete all entries, forget what MindBalance remembers, or delete your account (everything, including corrections). Deleting the last account on the browser also clears the app's other storage keys and its IndexedDB database, and can remove the offline copy of the app and the service worker. `tests/security.test.tsx` walks every kind of storage afterwards.
 - **No journal text in logs or URLs.** Navigation uses `#/today`-style addresses only. A prompt chosen in the Library is handed to the Journal in memory, not in the address.
 - **Journal search stays on the device.** It searches the copy of your entries that is already in memory once your space is open (decrypted at sign-in when there is a passcode). The search words and results are never stored, logged or sent. `tests/storage-keys.test.tsx` checks that a search writes nothing to storage.
-- **What is in storage with the passcode on.** `tests/storage-keys.test.tsx` lists every localStorage, sessionStorage and IndexedDB key after a full round of use (journal entry, Library prompt, favourites, recently used, a mood correction, a search). Only four localStorage keys exist: `mindbalance:accounts` (names and whether each is locked), `mindbalance:user:<name>` (the AES-GCM record: `v`, `salt`, `iv`, `data`), `mindbalance:prefs` (theme and reduced motion) and `currentUser` (the name last signed in). None of them contain entry text, feelings, goals, favourites or Library history. IndexedDB holds only mood corrections, with their text encrypted. The offline cache (Cache Storage) holds only the app's own files and models, never your data.
+- **What is in storage with the passcode on.** `tests/storage-keys.test.tsx` lists every localStorage, sessionStorage and IndexedDB key after a full round of use (journal entry, Library prompt, favourites, recently used, a mood correction, a search). Only four localStorage keys exist (plus `mindbalance:attempts:<name>`, a count of wrong passcodes, only after a wrong one): `mindbalance:accounts` (names and whether each is locked), `mindbalance:user:<name>` (the AES-GCM record: `v`, `salt`, `iv`, `data`), `mindbalance:prefs` (theme and reduced motion) and `currentUser` (the name last signed in). None of them contain entry text, feelings, goals, favourites or Library history. IndexedDB holds only mood corrections, with their text encrypted. The offline cache (Cache Storage) holds only the app's own files and models, never your data.
 - **Migration.** Data saved by earlier versions (`logEntries_<name>`) is moved into the new format the first time you sign in, and the old key is removed. `tests/accounts.test.ts` covers this.
 
 ## Safety
 
-Every place you can type is checked first by `services/safety.ts`: journal entries, the check-in note, companion and Media Finder messages, thoughts in the reframing tool, the onboarding note, habit names, and (new in 2.3) the Library search and the journal search. The two search boxes are checked once typing pauses: crisis language opens the help window and clears the box (`tests/library.test.tsx`).
+Every place you can type is checked first by `services/safety.ts`: journal entries, the check-in note, companion and Media Finder messages, thoughts in the reframing tool, the onboarding note, habit names, (new in 2.3) the Library search and the journal search, and (new in 2.5) the sign-in name and the name of a restored space. Passcode fields are not checked: they are secrets that are never shown or stored. The two search boxes are checked once typing pauses: crisis language opens the help window and clears the box (`tests/library.test.tsx`).
 
 - **Suicide, self-harm or overdose language** opens a dialog with your local emergency number (911, 999, 112), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland), as tap-to-call and tap-to-text links. Nothing is saved or sent.
 - **Hopelessness** ("I feel hopeless", "I can't take it anymore") gets a normal reply plus a line pointing to the same services.
@@ -70,6 +70,8 @@ Every place you can type is checked first by `services/safety.ts`: journal entri
 On a labelled set of 155 crisis phrasings and 122 everyday look-alikes (`ml/eval/safety_eval.json`), the patterns now catch **155 of 155 (100 %, up from 59.4 %)** and flag 9 of 122 look-alikes (7.4 %, unchanged; all from older patterns, kept because a dialog costs less than a miss). `tests/safety-eval.test.ts` fails CI on any miss, and `tests/screens.test.tsx` checks that crisis language opens the dialog from each input. The patterns are written rules and can still miss phrasings outside the set. [ml/reports/v2_2.md](ml/reports/v2_2.md)
 
 ## Security
+
+The threat model (what is protected, against whom, and where it stops) is in [docs/security.md](docs/security.md).
 
 **Content-Security-Policy.** The production build carries this policy in a `<meta>` tag (added at build time by `vite.config.ts`; the dev server goes without, because hot reload injects inline code):
 
@@ -105,7 +107,7 @@ font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; obj
 | `components/ui/Offline.tsx`, `components/ui/UpdatePrompt.tsx` | Offline notice, install card, "new version" prompt |
 | `public/models/` | `emotion-heads.json` (590 kB), all-MiniLM-L6-v2 int8 ONNX (23 MB) and the Companion examples' vectors (`note-vectors.json`, 735 kB, from `scripts/embed_notes.ts`) |
 | `ml/`, `scripts/` | Offline pipeline: download with checksums, prepare, extract, train, evaluate; `ml/eval/` holds the Companion and safety message sets |
-| `tests/` | Vitest: safety, encryption, accounts and migration, insight maths, onboarding, every input's crisis path, an end-to-end walk, classifier parity with scikit-learn, Companion |
+| `tests/` | Vitest: safety, encryption, auto-lock, passcode backoff, backup and restore, deletion across all storage, accounts and migration, insight maths, onboarding, every input's crisis path, an end-to-end walk, classifier parity with scikit-learn, Companion |
 
 ## Run it
 
@@ -117,7 +119,7 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest (343 tests)
+npm test               # Vitest (361 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
 ```
