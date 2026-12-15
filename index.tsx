@@ -4,6 +4,8 @@ import App from './App';
 import { PrefsProvider } from './hooks/usePrefs';
 import { SafetyProvider } from './components/ui/Safety';
 import { ToastProvider } from './components/ui/Toast';
+import { OfflineBanner } from './components/ui/Offline';
+import UpdatePrompt from './components/ui/UpdatePrompt';
 import './index.css';
 
 const rootElement = document.getElementById('root');
@@ -16,7 +18,9 @@ ReactDOM.createRoot(rootElement).render(
     <PrefsProvider>
       <ToastProvider>
         <SafetyProvider>
+          <OfflineBanner />
           <App />
+          <UpdatePrompt />
         </SafetyProvider>
       </ToastProvider>
     </PrefsProvider>
