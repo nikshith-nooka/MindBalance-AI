@@ -48,7 +48,7 @@ const MindfulPage: React.FC = () => {
   const [pending, setPending] = useState<PracticeLog | null>(null); // a session just finished, waiting for "how do you feel now?"
 
   // From the Library: bring a tool into view (breathing and meditations handle their own requests).
-  useIntent('mindful', 'tool:', t => document.getElementById(`tool-${t}`)?.scrollIntoView({ block: 'start' }));
+  useIntent('mindful', 'tool:', t => document.getElementById(`tool-${t}`)?.scrollIntoView({ block: 'center' }));
 
   const log = useCallback((kind: 'breathing' | 'meditation', minutes: number, session?: string) => {
     const entry: PracticeLog = { id: newId(), date: new Date().toISOString(), type: 'practice', kind, minutes, session, before: before ?? undefined };
