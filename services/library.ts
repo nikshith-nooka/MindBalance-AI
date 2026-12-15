@@ -5,6 +5,7 @@ import type { Goal, LogEntry, Need, Profile } from '../types';
 import { LENGTHS, NEEDS, TYPES, type ItemType, type LibraryItem } from '../data/library';
 import { MIN_RATED, practiceChanges } from './suggest';
 import { matches } from './search';
+import { GOALS } from './profile';
 
 export type Basis = 'yours' | 'sample' | 'goals';
 export interface Ranked { item: LibraryItem; reason?: string; basis?: Basis }
@@ -19,7 +20,7 @@ const needLabel = (n: Need) => NEEDS.find(x => x.id === n)!.label.toLowerCase();
 export function rankLibrary(items: LibraryItem[], entries: LogEntry[], profile: Profile): Ranked[] {
   const changes = new Map(practiceChanges(entries).map(c => [c.title, c]));
   const sample = entries.some(e => e.sample); // any sample entry means the ratings are not only the person's own
-  const wanted = new Set(profile.goals.flatMap(g => GOAL_NEEDS[g]));
+  const goalFor = (item: LibraryItem) => profile.goals.find(g => GOAL_NEEDS[g].some(n => item.needs.includes(n)));
   const scored = items.map((item, i) => {
     const c = item.practice ? changes.get(item.practice) : undefined;
     const fav = profile.favourites.includes(item.id) ? 1 : 0;
@@ -27,8 +28,8 @@ export function rankLibrary(items: LibraryItem[], entries: LogEntry[], profile: 
       const why = `Your mood went ${signed(c.change)} on average from before to after, over ${c.n} sessions you rated.`;
       return { item, i, score: (c.change > 0 ? 100 + c.change * 10 : -10) + fav, reason: c.change > 0 ? why : `${why} Something else may suit you better.`, basis: (sample ? 'sample' : 'yours') as Basis };
     }
-    const fit = item.needs.find(n => wanted.has(n));
-    if (fit) return { item, i, score: 10 + fav, reason: `Suits your goal: ${needLabel(fit)}.`, basis: 'goals' as Basis };
+    const goal = goalFor(item);
+    if (goal) return { item, i, score: 10 + fav, reason: `Suits your goal: ${GOALS.find(g => g.id === goal)!.label.toLowerCase()}.`, basis: 'goals' as Basis };
     return { item, i, score: fav };
   });
   return scored.sort((a, b) => b.score - a.score || a.i - b.i).map(({ item, reason, basis }) => ({ item, reason, basis }));
