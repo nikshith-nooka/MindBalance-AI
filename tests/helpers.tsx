@@ -24,8 +24,8 @@ export async function mount(node: React.ReactNode) {
 }
 
 /** An AppContext backed by plain state, so screens can be tested without storage. */
-export function fakeApp(initial: Partial<UserData> = {}) {
-  const state = { data: { ...emptyData(), ...initial } as UserData };
+export function fakeApp(initial: Partial<UserData> = {}, extra: Partial<AppValue> = {}) {
+  const state = { data: { ...emptyData(), ...initial } as UserData, started: [] as [string, string][] };
   const update = (f: (d: UserData) => UserData) => { state.data = f(state.data); };
   const value = (): AppValue => ({
     name: 'Sam', data: state.data, locked: false,
@@ -35,7 +35,8 @@ export function fakeApp(initial: Partial<UserData> = {}) {
     setEntries: f => update(d => ({ ...d, entries: f(d.entries) })),
     setProfile: p => update(d => ({ ...d, profile: { ...d.profile, ...p } })),
     setHabits: f => update(d => ({ ...d, habits: f(d.habits) })),
-    setPasscode: async () => {}, correctMood: async () => {}, exportCorrections: async () => '[]', go: () => {}, signOut: () => {}, deleteAccount: async () => {},
+    setPasscode: async () => {}, correctMood: async () => {}, exportCorrections: async () => '[]', go: () => {}, tab: 'today', intent: null, start: (t, i) => { state.started.push([t, i]); }, clearIntent: () => {}, signOut: () => {}, deleteAccount: async () => {},
+    ...extra,
   });
   const Wrap: React.FC<{ children: React.ReactNode }> = ({ children }) => <AppContext.Provider value={value()}>{children}</AppContext.Provider>;
   return { state, Wrap };
