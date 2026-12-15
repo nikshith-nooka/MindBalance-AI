@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
-import { HelpButton } from '../ui/Safety';
+import { HelpButton, useSafety } from '../ui/Safety';
 import { Wordmark } from '../layout/AppShell';
-import { accountStatus, signIn, WrongPasscode } from '../../services/accounts';
+import { accountStatus, NameTaken, NotABackup, restoreBackup, signIn, TooManyAttempts, WrongPasscode } from '../../services/accounts';
 import type { UserData } from '../../types';
 
 interface AuthPageProps {
@@ -15,7 +15,9 @@ interface AuthPageProps {
 const MIN_PASSCODE = 6;
 
 const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget }) => {
-  const [step, setStep] = useState<'name' | 'create' | 'unlock'>(lockedName ? 'unlock' : 'name');
+  const [step, setStep] = useState<'name' | 'create' | 'unlock' | 'restore'>(lockedName ? 'unlock' : 'name');
+  const [file, setFile] = useState<File | null>(null);
+  const { guard } = useSafety();
   const [name, setName] = useState(lockedName ?? '');
   const [passcode, setPasscode] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -29,7 +31,8 @@ const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget })
     try {
       onSignedIn(name.trim(), await signIn(localStorage, name.trim(), pass ?? undefined), pass);
     } catch (e) {
-      setError(e instanceof WrongPasscode ? 'That passcode does not match. Check it and try again.' : 'Could not open your space. Check that this browser allows site storage.');
+      setError(e instanceof TooManyAttempts ? `Too many wrong passcodes. Wait ${Math.ceil(e.waitMs / 1000)} seconds, then try again.`
+        : e instanceof WrongPasscode ? 'That passcode does not match. Check it and try again.' : 'Could not open your space. Check that this browser allows site storage.');
       setBusy(false);
     }
   };
@@ -38,6 +41,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget })
     e.preventDefault();
     const n = name.trim();
     if (!n) { setError('Enter a name to continue.'); return; }
+    if (guard(n) === 'crisis') return; // a name is free text too; the help window is open
     const status = accountStatus(localStorage, n);
     if (status === 'locked') { setError(''); setStep('unlock'); }
     else if (status === 'new') { setError(''); setStep('create'); }
@@ -51,6 +55,26 @@ const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget })
       if (passcode !== confirm) { setError('The two passcodes are different. Type them again.'); return; }
     }
     finish(usePasscode ? passcode : null);
+  };
+
+  const submitRestore = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = name.trim();
+    if (!file) { setError('Choose your backup file.'); return; }
+    if (!n) { setError('Enter a name for the restored space.'); return; }
+    if (guard(n) === 'crisis') return;
+    if (!passcode) { setError('Enter the backup passcode.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      const data = await restoreBackup(localStorage, await file.text(), passcode, n);
+      onSignedIn(n, { data, created: false }, passcode);
+    } catch (err) {
+      setError(err instanceof NotABackup ? 'This file is not a MindBalance backup.'
+        : err instanceof NameTaken ? 'A space with that name already exists on this browser. Choose another name.'
+        : err instanceof WrongPasscode ? 'That backup passcode does not match.' : 'Could not restore the backup. Check that this browser allows site storage.');
+      setBusy(false);
+    }
   };
 
   const back = () => { setStep('name'); setPasscode(''); setConfirm(''); setError(''); if (lockedName) onForget(); };
@@ -95,6 +119,33 @@ const AuthPage: React.FC<AuthPageProps> = ({ lockedName, onSignedIn, onForget })
               <p id="name-hint" className="hint mt-2">This is not a password. Anyone using this browser can open a space that has no passcode by typing its name.</p>
               {error && <p id="auth-error" role="alert" className="text-sm text-danger mt-3">{error}</p>}
               <Button type="submit" className="w-full mt-6" isLoading={busy}>Continue</Button>
+              <button type="button" className="btn-quiet w-full mt-2" onClick={() => { setStep('restore'); setError(''); setPasscode(''); }}>Restore from a backup file</button>
+            </form>
+          )}
+
+          {step === 'restore' && (
+            <form onSubmit={submitRestore} noValidate>
+              <h2 id="auth-title" className="text-2xl font-semibold">Restore a backup</h2>
+              <p className="hint mt-1 mb-6">Your backup becomes a new space on this browser, locked with the backup passcode.</p>
+              <div className="grid gap-4">
+                <div>
+                  <label htmlFor="backup-file" className="label">Backup file</label>
+                  <input id="backup-file" type="file" accept=".json,application/json" className="field" onChange={e => setFile(e.target.files?.[0] ?? null)} />
+                </div>
+                <div>
+                  <label htmlFor="restore-name" className="label">Name for the restored space</label>
+                  <input id="restore-name" className="field" value={name} onChange={e => setName(e.target.value)} autoComplete="nickname" maxLength={40} />
+                </div>
+                <div>
+                  <label htmlFor="restore-pass" className="label">Backup passcode</label>
+                  <input id="restore-pass" type="password" className="field" value={passcode} onChange={e => setPasscode(e.target.value)} autoComplete="current-password" />
+                </div>
+              </div>
+              {error && <p role="alert" className="text-sm text-danger mt-3">{error}</p>}
+              <div className="flex gap-2 mt-6">
+                <Button variant="secondary" onClick={back}>Back</Button>
+                <Button type="submit" className="flex-1" isLoading={busy}>Restore</Button>
+              </div>
             </form>
           )}
 
