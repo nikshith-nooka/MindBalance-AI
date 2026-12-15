@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 977 1042" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 5.920s; width: 977px; height: 1042px; min-width: 0px;" width="977" height="1042" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 1343 996" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 5.920s; width: 1343px; height: 996px; min-width: 0px;" width="1343" height="996" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -458,69 +458,69 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.419% { opacity: var(--flow-peak, 0.9); }
-  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.027% { opacity: var(--flow-peak, 0.9); }
+  15.203% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  17.905%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 { 
-  0%, 2.128% { opacity: 0; }
-  7.095% { opacity: var(--flow-peak, 0.3); }
-  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  15.203% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  30.405%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.027% { opacity: var(--flow-peak, 0.9); }
-  12.819% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.522%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  15.262% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  17.965%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  12.819% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  28.022%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  15.262% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  30.465%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.419% { opacity: var(--flow-peak, 0.9); }
-  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.027% { opacity: var(--flow-peak, 0.9); }
+  15.986% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  18.689%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.095% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 4.796% { opacity: 0; }
+  15.986% { opacity: var(--flow-peak, 0.3); }
+  31.189%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.027% { opacity: var(--flow-peak, 0.9); }
-  13.597% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.3%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  10.677% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  13.38%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-4 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  13.597% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  28.8%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  10.677% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  25.88%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.419% { opacity: var(--flow-peak, 0.9); }
-  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.027% { opacity: var(--flow-peak, 0.9); }
+  17.013% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  19.715%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-5 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.095% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  17.013% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  32.215%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-6 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.027% { opacity: var(--flow-peak, 0.9); }
-  13.79% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.493%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  13.332% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.034%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-6 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  13.79% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  28.993%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  13.332% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  28.534%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-7 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -536,24 +536,24 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-8 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.027% { opacity: var(--flow-peak, 0.9); }
-  25.338% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  28.041%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  10.677% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  13.38%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-8 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.338% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  40.541%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  10.677% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  25.88%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-9 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.419% { opacity: var(--flow-peak, 0.9); }
-  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.894% { opacity: var(--flow-peak, 0.9); }
+  9.471% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  12.173%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-9 { 
-  0%, 2.128% { opacity: 0; }
-  7.095% { opacity: var(--flow-peak, 0.3); }
-  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  9.471% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.673%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-10 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -568,14 +568,58 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.027% { opacity: var(--flow-peak, 0.9); }
-  15.08% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  17.783%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.419% { opacity: var(--flow-peak, 0.9); }
+  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-11 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  15.08% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  30.283%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  7.095% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-12 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.419% { opacity: var(--flow-peak, 0.9); }
+  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-12 { 
+  0%, 2.128% { opacity: 0; }
+  7.095% { opacity: var(--flow-peak, 0.3); }
+  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-13 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.027% { opacity: var(--flow-peak, 0.9); }
+  25.338% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  28.041%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-13 { 
+  0%, 7.601% { opacity: 0; }
+  25.338% { opacity: var(--flow-peak, 0.3); }
+  40.541%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-14 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.419% { opacity: var(--flow-peak, 0.9); }
+  7.095% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.797%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-14 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.095% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.297%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-15 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.027% { opacity: var(--flow-peak, 0.9); }
+  25.338% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  28.041%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-15 { 
+  0%, 7.601% { opacity: 0; }
+  25.338% { opacity: var(--flow-peak, 0.3); }
+  40.541%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -591,63 +635,81 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  0% { filter: var(--ambient-node-base-filter, none); }
+  2.027%, 7.095% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  20.27% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-3 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   25.338% { filter: var(--ambient-node-base-filter, none); }
   27.365%, 32.432% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   45.608% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-3 { 
+@keyframes archify-relay-node-4 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  15.203% { filter: var(--ambient-node-base-filter, none); }
+  17.23%, 22.297% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  35.473% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   7.095% { filter: var(--ambient-node-base-filter, none); }
   9.122%, 14.189% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   27.365% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-4 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  23.864% { filter: var(--ambient-node-base-filter, none); }
-  25.891%, 30.959% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  44.134% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-5 { 
+@keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   34.122% { filter: var(--ambient-node-base-filter, none); }
   36.149%, 41.216% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   54.392% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-6 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  39.846% { filter: var(--ambient-node-base-filter, none); }
-  41.873%, 46.941% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  60.116% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  43.013% { filter: var(--ambient-node-base-filter, none); }
+  45.04%, 50.108% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  63.283% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-8 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  37.704% { filter: var(--ambient-node-base-filter, none); }
+  39.731%, 44.799% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  57.975% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-9 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  44.04% { filter: var(--ambient-node-base-filter, none); }
+  46.067%, 51.134% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  64.31% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-10 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  40.359% { filter: var(--ambient-node-base-filter, none); }
+  42.386%, 47.453% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  60.629% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-11 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   34.122% { filter: var(--ambient-node-base-filter, none); }
   36.149%, 41.216% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   54.392% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-8 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  40.624% { filter: var(--ambient-node-base-filter, none); }
-  42.651%, 47.719% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  60.894% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-9 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  52.365% { filter: var(--ambient-node-base-filter, none); }
-  54.392%, 59.459% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  72.635% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-10 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  49.601% { filter: var(--ambient-node-base-filter, none); }
-  51.628%, 56.696% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  69.871% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-11 { 
+@keyframes archify-relay-node-12 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   42.905% { filter: var(--ambient-node-base-filter, none); }
   44.932%, 50% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   63.176% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-13 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  61.149% { filter: var(--ambient-node-base-filter, none); }
+  63.176%, 68.243% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  81.419% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-14 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  49.142% { filter: var(--ambient-node-base-filter, none); }
+  51.17%, 56.237% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  69.413% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -668,12 +730,8 @@ svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: 0.75px
 svg[data-node-ui] g[data-edge-from] &gt; rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: 0.75px; }
 svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 2px; }
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 3px; }
-:root, svg { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-@media (prefers-color-scheme: light) { :root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; } }
-svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="977" height="1042" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+:root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+</style><rect x="0" y="0" width="1343" height="996" fill="#f4f5f7"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1085,291 +1143,357 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Your browser (no server, no API key)" x="48" y="296" width="888.5" height="678" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Your browser (no server, no API key)" x="34" y="248" width="796" height="680" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Developer machine, offline" x="364.5" y="176" width="260" height="110" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Developer machine, offline" x="792" y="40" width="510.9000000000001" height="110" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 186 92 L 102 92 Q 94 92 94 100 L 94 738" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="user" data-edge-to="ui" data-edge-label="write, chat, tap" data-edge-key="0" data-edge-id="use" data-composition-points="186,92;94,92;94,738" data-composition-crossover="halo" data-composition-independent="true" d="M 186 92 L 102 92 Q 94 92 94 100 L 94 738" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 502 124 L 519 124 Q 527 124 527 132 L 527 514 Q 527 522 519 522 L 502 522" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="user" data-edge-to="ui" data-edge-label="write, chat, tap" data-edge-key="0" data-edge-id="use" data-composition-points="502,124;527,124;527,522;502,522" data-composition-crossover="halo" data-composition-independent="true" d="M 502 124 L 519 124 Q 527 124 527 132 L 527 514 Q 527 522 519 522 L 502 522" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 192.5 798 L 192.5 826" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ui" data-edge-to="safety" data-edge-label="every text" data-edge-key="1" data-edge-id="check" data-composition-points="192.5,798;192.5,826" data-composition-crossover="halo" data-composition-independent="true" d="M 192.5 798 L 192.5 826" class="a-security" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 198 140 L 198 392" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="host" data-edge-to="sw" data-edge-label="first visit only" data-edge-key="1" data-edge-id="serve" data-composition-points="198,140;198,392" data-composition-crossover="halo" data-composition-independent="true" d="M 198 140 L 198 392" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 291 738 L 291 634 Q 291 626 299 626 L 394.5 626" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ui" data-edge-to="journal" data-edge-label="entry" data-edge-key="2" data-edge-id="ask-journal" data-composition-points="291,738;291,626;394.5,626" data-composition-crossover="halo" data-composition-independent="true" d="M 291 738 L 291 634 Q 291 626 299 626 L 394.5 626" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 156 452 L 156 514 Q 156 522 164 522 L 342 522" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="sw" data-edge-to="ui" data-edge-label="app, models, offline" data-edge-key="2" data-edge-id="cache" data-composition-points="156,452;156,522;342,522" data-composition-crossover="halo" data-composition-independent="true" d="M 156 452 L 156 514 Q 156 522 164 522 L 342 522" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 307 768 L 410.9 768" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ui" data-edge-to="companion" data-edge-label="message" data-edge-key="3" data-edge-id="ask-chat" data-composition-points="307,768;410.9,768" data-composition-crossover="halo" data-composition-independent="true" d="M 307 768 L 410.9 768" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 502 540 L 680 540 Q 688 540 688 532 L 688 458" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="safety" data-edge-label="every text" data-edge-key="3" data-edge-id="check" data-composition-points="502,540;688,540;688,458" data-composition-crossover="halo" data-composition-independent="true" d="M 502 540 L 680 540 Q 688 540 688 532 L 688 458" class="a-security" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 291 798 L 291 902 Q 291 910 299 910 L 407.4 910" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ui" data-edge-to="rules" data-edge-label="logs, thought" data-edge-key="4" data-edge-id="ask-rules" data-composition-points="291,798;291,910;407.4,910" data-composition-crossover="halo" data-composition-independent="true" d="M 291 798 L 291 902 Q 291 910 299 910 L 407.4 910" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 342 550 L 240 550 Q 232 550 232 558 L 232 620" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="journal" data-edge-label="entry" data-edge-key="4" data-edge-id="ask-journal" data-composition-points="342,550;232,550;232,620" data-composition-crossover="halo" data-composition-independent="true" d="M 342 550 L 240 550 Q 232 550 232 558 L 232 620" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 494.5 582 L 494.5 486" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="journal" data-edge-to="heads" data-edge-label="score" data-edge-key="5" data-edge-id="journal-heads" data-composition-points="494.5,582;494.5,486" data-composition-crossover="halo" data-composition-independent="true" d="M 494.5 582 L 494.5 486" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 418 566 L 418 848" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="companion" data-edge-label="message" data-edge-key="5" data-edge-id="ask-chat" data-composition-points="418,566;418,848" data-composition-crossover="halo" data-composition-independent="true" d="M 418 566 L 418 848" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 610.9 738 L 610.9 634 Q 610.9 626 618.9 626 L 730.5 626" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="companion" data-edge-to="minilm" data-edge-label="embed" data-edge-key="6" data-edge-id="chat-embed" data-composition-points="610.9,738;610.9,626;730.5,626" data-composition-crossover="halo" data-composition-independent="true" d="M 610.9 738 L 610.9 634 Q 610.9 626 618.9 626 L 730.5 626" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 436 566 L 436 642 Q 436 650 444 650 L 576 650" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="personal" data-edge-label="logs, filters" data-edge-key="6" data-edge-id="ask-personal" data-composition-points="436,566;436,650;576,650" data-composition-crossover="halo" data-composition-independent="true" d="M 436 566 L 436 642 Q 436 650 444 650 L 576 650" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 626.9 775 L 730.5 775" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="companion" data-edge-to="notes" data-edge-label="closest note" data-edge-key="7" data-edge-id="chat-notes" data-composition-points="626.9,775;730.5,775" data-composition-crossover="halo" data-composition-independent="true" d="M 626.9 775 L 730.5 775" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 156 680 L 156 734" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="journal" data-edge-to="models" data-edge-label="score" data-edge-key="7" data-edge-id="journal-models" data-composition-points="156,680;156,734" data-composition-crossover="halo" data-composition-independent="true" d="M 156 680 L 156 734" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 200.55 738 L 200.55 364 Q 200.55 356 208.55 356 L 394.5 356" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ui" data-edge-to="storage" data-edge-label="save, load" data-edge-key="8" data-edge-id="ui-storage" data-composition-points="200.55,738;200.55,356;394.5,356" data-composition-crossover="halo" data-composition-independent="true" d="M 200.55 738 L 200.55 364 Q 200.55 356 208.55 356 L 394.5 356" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 358 848 L 358 786 Q 358 778 350 778 L 248 778" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="companion" data-edge-to="models" data-edge-label="embed" data-edge-key="8" data-edge-id="chat-models" data-composition-points="358,848;358,778;248,778" data-composition-crossover="halo" data-composition-independent="true" d="M 358 848 L 358 786 Q 358 778 350 778 L 248 778" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 487.5 326 L 487.5 266" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="storage" data-edge-to="pipeline" data-edge-label="exported fixes" data-edge-key="9" data-edge-id="feedback" data-composition-points="487.5,326;487.5,266" data-composition-crossover="halo" data-composition-independent="true" d="M 487.5 326 L 487.5 266" class="a-dashed" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 486 848 L 486 786 Q 486 778 494 778 L 576 778" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="companion" data-edge-to="content" data-edge-label="closest topic" data-edge-key="9" data-edge-id="chat-content" data-composition-points="486,848;486,778;576,778" data-composition-crossover="halo" data-composition-independent="true" d="M 486 848 L 486 786 Q 486 778 494 778 L 576 778" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 494.5 136 L 494.5 206" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="datasets" data-edge-to="pipeline" data-edge-label="download, checksum" data-edge-key="10" data-edge-id="collect" data-composition-points="494.5,136;494.5,206" data-composition-crossover="halo" data-composition-independent="true" d="M 494.5 136 L 494.5 206" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 688 680 L 688 734" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="personal" data-edge-to="content" data-edge-label="catalogue" data-edge-key="10" data-edge-id="personal-content" data-composition-points="688,680;688,734" data-composition-crossover="halo" data-composition-independent="true" d="M 688 680 L 688 734" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 594.5 236 L 604.5 236 Q 612.5 236 612.5 244 L 612.5 448 Q 612.5 456 604.5 456 L 594.5 456" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="pipeline" data-edge-to="heads" data-edge-label="trained weights" data-edge-key="11" data-edge-id="ship" data-composition-points="594.5,236;612.5,236;612.5,456;594.5,456" data-composition-crossover="halo" data-composition-independent="true" d="M 594.5 236 L 604.5 236 Q 612.5 236 612.5 244 L 612.5 448 Q 612.5 456 604.5 456 L 594.5 456" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 419 506 L 419 452" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="vault" data-edge-label="save, unlock" data-edge-key="11" data-edge-id="seal" data-composition-points="419,506;419,452" data-composition-crossover="halo" data-composition-independent="true" d="M 419 506 L 419 452" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 422 392 L 422 338" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="vault" data-edge-to="storage" data-edge-label="ciphertext" data-edge-key="12" data-edge-id="vault-storage" data-composition-points="422,392;422,338" data-composition-crossover="halo" data-composition-independent="true" d="M 422 392 L 422 338" class="a-security" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 508 392 L 508 384 Q 508 376 516 376 L 933 376 Q 941 376 941 384 L 941 392" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="vault" data-edge-to="backup" data-edge-label="backup, restore" data-edge-key="13" data-edge-id="export" data-composition-points="508,392;508,376;941,376;941,392" data-composition-crossover="halo" data-composition-independent="true" d="M 508 392 L 508 384 Q 508 376 516 376 L 933 376 Q 941 376 941 384 L 941 392" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:14">
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 93 L 1106.9 93" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="datasets" data-edge-to="pipeline" data-edge-label="download, checksum" data-edge-key="14" data-edge-id="collect" data-composition-points="990,93;1106.9,93" data-composition-crossover="halo" data-composition-independent="true" d="M 990 93 L 1106.9 93" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:15">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1122.9 130 L 1122.9 906.25 Q 1122.9 914.25 1114.9 914.25 L 240 914.25 Q 232 914.25 232 906.25 L 232 794" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pipeline" data-edge-to="models" data-edge-label="trained weights" data-edge-key="15" data-edge-id="ship" data-composition-points="1122.9,130;1122.9,914.25;232,914.25;232,794" data-composition-crossover="halo" data-composition-independent="true" d="M 1122.9 130 L 1122.9 906.25 Q 1122.9 914.25 1114.9 914.25 L 240 914.25 Q 232 914.25 232 906.25 L 232 794" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
         <g id="node-user" data-node-id="user" data-node-label="You" tabindex="0" role="button" aria-label="Focus You, desktop or phone browser, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="desktop or phone browser" data-node-context="Architecture component">
           <title>You · desktop or phone browser · Architecture component</title>
-          <rect x="186" y="48" width="176" height="60" rx="8" class="c-mask"/>
-          <rect x="186" y="48" width="176" height="60" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(192 54) scale(0.6875)">
+          <rect x="342" y="80" width="160" height="60" rx="8" class="c-mask"/>
+          <rect x="342" y="80" width="160" height="60" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(348 86) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="274" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">You</text>
-        <text x="274" y="92" class="t-muted" font-size="10.5" text-anchor="middle">desktop or phone browser</text>
+          <text data-node-label="" x="422" y="108" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">You</text>
+        <text x="422" y="124" class="t-muted" font-size="10.5" text-anchor="middle">desktop or phone browser</text>
         </g>
 
-        <g id="node-ui" data-node-id="ui" data-node-label="React app" tabindex="0" role="button" aria-label="Focus React app, Home, Companion, Insights, Wellness, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Home, Companion, Insights, Wellness" data-node-context="Your browser (no server, no API key)">
-          <title>React app · Home, Companion, Insights, Wellness · Your browser (no server, no API key)</title>
-          <rect x="78" y="738" width="229" height="60" rx="8" class="c-mask"/>
-          <rect x="78" y="738" width="229" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(84 744) scale(0.6875)">
+        <g id="node-host" data-node-id="host" data-node-label="Static host" tabindex="0" role="button" aria-label="Focus Static host, Pages or nginx container, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Pages or nginx container" data-node-context="Architecture component">
+          <title>Static host · Pages or nginx container · Architecture component</title>
+          <rect x="110" y="80" width="176" height="60" rx="8" class="c-mask"/>
+          <rect x="110" y="80" width="176" height="60" rx="8" class="c-cloud" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(116 86) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" x="198" y="108" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Static host</text>
+        <text x="198" y="124" class="t-muted" font-size="10.5" text-anchor="middle">Pages or nginx container</text>
+        </g>
+
+        <g id="node-sw" data-node-id="sw" data-node-label="Service worker" tabindex="0" role="button" aria-label="Focus Service worker, offline copy, 51.3 MiB, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="offline copy, 51.3 MiB" data-node-context="Your browser (no server, no API key)">
+          <title>Service worker · offline copy, 51.3 MiB · Your browser (no server, no API key)</title>
+          <rect x="64" y="392" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="64" y="392" width="184" height="60" rx="8" class="c-cloud" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(70 398) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" x="156" y="420" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Service worker</text>
+        <text x="156" y="436" class="t-muted" font-size="10.5" text-anchor="middle">offline copy, 51.3 MiB</text>
+        </g>
+
+        <g id="node-ui" data-node-id="ui" data-node-label="React app" tabindex="0" role="button" aria-label="Focus React app, six screens, Settings, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="six screens, Settings" data-node-context="Your browser (no server, no API key)">
+          <title>React app · six screens, Settings · Your browser (no server, no API key)</title>
+          <rect x="342" y="506" width="160" height="60" rx="8" class="c-mask"/>
+          <rect x="342" y="506" width="160" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(348 512) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="192.5" y="766" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">React app</text>
-        <text x="192.5" y="782" class="t-muted" font-size="10.5" text-anchor="middle">Home, Companion, Insights, Wellness</text>
+          <text data-node-label="" x="422" y="534" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">React app</text>
+        <text x="422" y="550" class="t-muted" font-size="10.5" text-anchor="middle">six screens, Settings</text>
         </g>
 
-        <g id="node-safety" data-node-id="safety" data-node-label="Safety check" tabindex="0" role="button" aria-label="Focus Safety check, crisis and concern patterns, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="security" data-node-sublabel="crisis and concern patterns" data-node-tag="runs first" data-node-context="Your browser (no server, no API key)">
-          <title>Safety check · crisis and concern patterns · Your browser (no server, no API key) · runs first</title>
-          <rect x="96.5" y="826" width="192" height="72" rx="8" class="c-mask"/>
-          <rect x="96.5" y="826" width="192" height="72" rx="8" class="c-security" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(102.5 832) scale(0.6875)">
+        <g id="node-safety" data-node-id="safety" data-node-label="Safety check" tabindex="0" role="button" aria-label="Focus Safety check, every text box, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="security" data-node-sublabel="every text box" data-node-tag="runs first" data-node-context="Your browser (no server, no API key)">
+          <title>Safety check · every text box · Your browser (no server, no API key) · runs first</title>
+          <rect x="588" y="386" width="200" height="72" rx="8" class="c-mask"/>
+          <rect x="588" y="386" width="200" height="72" rx="8" class="c-security" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(594 392) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="192.5" y="860" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Safety check</text>
-        <text x="192.5" y="876" class="t-muted" font-size="10.5" text-anchor="middle">crisis and concern patterns</text>
-        <text x="192.5" y="890" class="t-security" font-size="7" text-anchor="middle">runs first</text>
+          <text data-node-label="" x="688" y="420" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Safety check</text>
+        <text x="688" y="436" class="t-muted" font-size="10.5" text-anchor="middle">every text box</text>
+        <text x="688" y="450" class="t-security" font-size="7" text-anchor="middle">runs first</text>
         </g>
 
         <g id="node-journal" data-node-id="journal" data-node-label="Journal reader" tabindex="0" role="button" aria-label="Focus Journal reader, mood, feelings, reflection, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="mood, feelings, reflection" data-node-context="Your browser (no server, no API key)">
           <title>Journal reader · mood, feelings, reflection · Your browser (no server, no API key)</title>
-          <rect x="394.5" y="582" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="394.5" y="582" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(400.5 588) scale(0.6875)">
+          <rect x="64" y="620" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="64" y="620" width="184" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(70 626) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="494.5" y="610" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Journal reader</text>
-        <text x="494.5" y="626" class="t-muted" font-size="10.5" text-anchor="middle">mood, feelings, reflection</text>
+          <text data-node-label="" x="156" y="648" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Journal reader</text>
+        <text x="156" y="664" class="t-muted" font-size="10.5" text-anchor="middle">mood, feelings, reflection</text>
         </g>
 
-        <g id="node-companion" data-node-id="companion" data-node-label="Companion" tabindex="0" role="button" aria-label="Focus Companion, intents, note retrieval, styles, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="intents, note retrieval, styles" data-node-context="Your browser (no server, no API key)">
-          <title>Companion · intents, note retrieval, styles · Your browser (no server, no API key)</title>
-          <rect x="410.9" y="738" width="216" height="60" rx="8" class="c-mask"/>
-          <rect x="410.9" y="738" width="216" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(416.9 744) scale(0.6875)">
+        <g id="node-companion" data-node-id="companion" data-node-label="Companion" tabindex="0" role="button" aria-label="Focus Companion, 34 topics, three styles, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="34 topics, three styles" data-node-context="Your browser (no server, no API key)">
+          <title>Companion · 34 topics, three styles · Your browser (no server, no API key)</title>
+          <rect x="342" y="848" width="160" height="60" rx="8" class="c-mask"/>
+          <rect x="342" y="848" width="160" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(348 854) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="518.9" y="766" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Companion</text>
-        <text x="518.9" y="782" class="t-muted" font-size="10.5" text-anchor="middle">intents, note retrieval, styles</text>
+          <text data-node-label="" x="422" y="876" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Companion</text>
+        <text x="422" y="892" class="t-muted" font-size="10.5" text-anchor="middle">34 topics, three styles</text>
         </g>
 
-        <g id="node-rules" data-node-id="rules" data-node-label="Wellness rules" tabindex="0" role="button" aria-label="Focus Wellness rules, report, reframing, tips, playlists, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="report, reframing, tips, playlists" data-node-context="Your browser (no server, no API key)">
-          <title>Wellness rules · report, reframing, tips, playlists · Your browser (no server, no API key)</title>
-          <rect x="407.4" y="894" width="223" height="60" rx="8" class="c-mask"/>
-          <rect x="407.4" y="894" width="223" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(413.4 900) scale(0.6875)">
+        <g id="node-personal" data-node-id="personal" data-node-label="Library and insights" tabindex="0" role="button" aria-label="Focus Library and insights, filters, search, what helped, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="filters, search, what helped" data-node-context="Your browser (no server, no API key)">
+          <title>Library and insights · filters, search, what helped · Your browser (no server, no API key)</title>
+          <rect x="576" y="620" width="224" height="60" rx="8" class="c-mask"/>
+          <rect x="576" y="620" width="224" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(582 626) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="518.9" y="922" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Wellness rules</text>
-        <text x="518.9" y="938" class="t-muted" font-size="10.5" text-anchor="middle">report, reframing, tips, playlists</text>
+          <text data-node-label="" x="688" y="648" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Library and insights</text>
+        <text x="688" y="664" class="t-muted" font-size="10.5" text-anchor="middle">filters, search, what helped</text>
         </g>
 
-        <g id="node-heads" data-node-id="heads" data-node-label="emotion-heads.json" tabindex="0" role="button" aria-label="Focus emotion-heads.json, TF-IDF + logistic regression, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="TF-IDF + logistic regression" data-node-context="Your browser (no server, no API key)">
-          <title>emotion-heads.json · TF-IDF + logistic regression · Your browser (no server, no API key)</title>
-          <rect x="394.5" y="426" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="394.5" y="426" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(400.5 432) scale(0.6875)">
+        <g id="node-vault" data-node-id="vault" data-node-label="Passcode vault" tabindex="0" role="button" aria-label="Focus Passcode vault, AES-GCM, PBKDF2 310k, auto-lock, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="security" data-node-sublabel="AES-GCM, PBKDF2 310k, auto-lock" data-node-context="Your browser (no server, no API key)">
+          <title>Passcode vault · AES-GCM, PBKDF2 310k, auto-lock · Your browser (no server, no API key)</title>
+          <rect x="320" y="392" width="204" height="60" rx="8" class="c-mask"/>
+          <rect x="320" y="392" width="204" height="60" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(326 398) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" x="422" y="420" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Passcode vault</text>
+        <text x="422" y="436" class="t-muted" font-size="10.5" text-anchor="middle">AES-GCM, PBKDF2 310k, auto-lock</text>
+        </g>
+
+        <g id="node-models" data-node-id="models" data-node-label="On-device models" tabindex="0" role="button" aria-label="Focus On-device models, emotion heads, MiniLM int8, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="emotion heads, MiniLM int8" data-node-context="Your browser (no server, no API key)">
+          <title>On-device models · emotion heads, MiniLM int8 · Your browser (no server, no API key)</title>
+          <rect x="64" y="734" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="64" y="734" width="184" height="60" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(70 740) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="494.5" y="454" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">emotion-heads.json</text>
-        <text x="494.5" y="470" class="t-muted" font-size="10.5" text-anchor="middle">TF-IDF + logistic regression</text>
+          <text data-node-label="" x="156" y="762" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">On-device models</text>
+        <text x="156" y="778" class="t-muted" font-size="10.5" text-anchor="middle">emotion heads, MiniLM int8</text>
         </g>
 
-        <g id="node-minilm" data-node-id="minilm" data-node-label="MiniLM int8" tabindex="0" role="button" aria-label="Focus MiniLM int8, sentence embeddings, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="sentence embeddings" data-node-context="Your browser (no server, no API key)">
-          <title>MiniLM int8 · sentence embeddings · Your browser (no server, no API key)</title>
-          <rect x="730.5" y="582" width="176" height="60" rx="8" class="c-mask"/>
-          <rect x="730.5" y="582" width="176" height="60" rx="8" class="c-database" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(736.5 588) scale(0.6875)">
+        <g id="node-content" data-node-id="content" data-node-label="Written content" tabindex="0" role="button" aria-label="Focus Written content, notes, 77 Library items, sources, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="notes, 77 Library items, sources" data-node-context="Your browser (no server, no API key)">
+          <title>Written content · notes, 77 Library items, sources · Your browser (no server, no API key)</title>
+          <rect x="576" y="734" width="224" height="60" rx="8" class="c-mask"/>
+          <rect x="576" y="734" width="224" height="60" rx="8" class="c-database" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(582 740) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="818.5" y="610" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MiniLM int8</text>
-        <text x="818.5" y="626" class="t-muted" font-size="10.5" text-anchor="middle">sentence embeddings</text>
+          <text data-node-label="" x="688" y="762" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Written content</text>
+        <text x="688" y="778" class="t-muted" font-size="10.5" text-anchor="middle">notes, 77 Library items, sources</text>
         </g>
 
-        <g id="node-notes" data-node-id="notes" data-node-label="Written content" tabindex="0" role="button" aria-label="Focus Written content, 23 topics, tips, prompts, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="23 topics, tips, prompts" data-node-context="Your browser (no server, no API key)">
-          <title>Written content · 23 topics, tips, prompts · Your browser (no server, no API key)</title>
-          <rect x="730.5" y="738" width="176" height="60" rx="8" class="c-mask"/>
-          <rect x="730.5" y="738" width="176" height="60" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(736.5 744) scale(0.6875)">
+        <g id="node-storage" data-node-id="storage" data-node-label="Browser storage" tabindex="0" role="button" aria-label="Focus Browser storage, sealed record, corrections, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="sealed record, corrections" data-node-context="Your browser (no server, no API key)">
+          <title>Browser storage · sealed record, corrections · Your browser (no server, no API key)</title>
+          <rect x="336" y="278" width="172" height="60" rx="8" class="c-mask"/>
+          <rect x="336" y="278" width="172" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(342 284) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="818.5" y="766" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Written content</text>
-        <text x="818.5" y="782" class="t-muted" font-size="10.5" text-anchor="middle">23 topics, tips, prompts</text>
+          <text data-node-label="" x="422" y="306" class="t-primary" font-size="13.7" font-weight="600" text-anchor="middle">Browser storage</text>
+        <text x="422" y="322" class="t-muted" font-size="10.5" text-anchor="middle">sealed record, corrections</text>
         </g>
 
-        <g id="node-storage" data-node-id="storage" data-node-label="Browser storage" tabindex="0" role="button" aria-label="Focus Browser storage, entries, mood corrections, Your browser (no server, no API key)" aria-pressed="false" data-node-kind="database" data-node-sublabel="entries, mood corrections" data-node-context="Your browser (no server, no API key)">
-          <title>Browser storage · entries, mood corrections · Your browser (no server, no API key)</title>
-          <rect x="394.5" y="326" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="394.5" y="326" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(400.5 332) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+        <g id="node-backup" data-node-id="backup" data-node-label="Backup file" tabindex="0" role="button" aria-label="Focus Backup file, encrypted, your passcode, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="encrypted, your passcode" data-node-context="Architecture component">
+          <title>Backup file · encrypted, your passcode · Architecture component</title>
+          <rect x="925" y="392" width="176" height="60" rx="8" class="c-mask"/>
+          <rect x="925" y="392" width="176" height="60" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(931 398) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="494.5" y="354" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Browser storage</text>
-        <text x="494.5" y="370" class="t-muted" font-size="10.5" text-anchor="middle">entries, mood corrections</text>
+          <text data-node-label="" x="1013" y="420" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Backup file</text>
+        <text x="1013" y="436" class="t-muted" font-size="10.5" text-anchor="middle">encrypted, your passcode</text>
         </g>
 
         <g id="node-pipeline" data-node-id="pipeline" data-node-label="ml/ pipeline" tabindex="0" role="button" aria-label="Focus ml/ pipeline, prepare, train, test once, Developer machine, offline" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="prepare, train, test once" data-node-context="Developer machine, offline">
           <title>ml/ pipeline · prepare, train, test once · Developer machine, offline</title>
-          <rect x="394.5" y="206" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="394.5" y="206" width="200" height="60" rx="8" class="c-cloud" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(400.5 212) scale(0.6875)">
+          <rect x="1106.9" y="70" width="166" height="60" rx="8" class="c-mask"/>
+          <rect x="1106.9" y="70" width="166" height="60" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1112.9 76) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" x="494.5" y="234" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ml/ pipeline</text>
-        <text x="494.5" y="250" class="t-muted" font-size="10.5" text-anchor="middle">prepare, train, test once</text>
+          <text data-node-label="" x="1189.9" y="98" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ml/ pipeline</text>
+        <text x="1189.9" y="114" class="t-muted" font-size="10.5" text-anchor="middle">prepare, train, test once</text>
         </g>
 
-        <g id="node-datasets" data-node-id="datasets" data-node-label="Open datasets" tabindex="0" role="button" aria-label="Focus Open datasets, GoEmotions, CounselChat, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="GoEmotions, CounselChat" data-node-context="Architecture component">
-          <title>Open datasets · GoEmotions, CounselChat · Architecture component</title>
-          <rect x="394.5" y="76" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="394.5" y="76" width="200" height="60" rx="8" class="c-external" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(400.5 82) scale(0.6875)">
+        <g id="node-datasets" data-node-id="datasets" data-node-label="Open datasets" tabindex="0" role="button" aria-label="Focus Open datasets, GoEmotions, CounselChat, Developer machine, offline" aria-pressed="false" data-node-kind="external" data-node-sublabel="GoEmotions, CounselChat" data-node-context="Developer machine, offline">
+          <title>Open datasets · GoEmotions, CounselChat · Developer machine, offline</title>
+          <rect x="822" y="70" width="168" height="60" rx="8" class="c-mask"/>
+          <rect x="822" y="70" width="168" height="60" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(828 76) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="494.5" y="104" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Open datasets</text>
-        <text x="494.5" y="120" class="t-muted" font-size="10.5" text-anchor="middle">GoEmotions, CounselChat</text>
+          <text data-node-label="" x="906" y="98" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Open datasets</text>
+        <text x="906" y="114" class="t-muted" font-size="10.5" text-anchor="middle">GoEmotions, CounselChat</text>
         </g>
 
         <!-- Connection labels -->
         <g data-edge-from="user" data-edge-to="ui" data-edge-label="write, chat, tap" data-edge-key="0" data-edge-id="use">
-          <rect x="94.94339622641496" y="362" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="138.34339622641497" y="372" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="82.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">write, chat, tap</text>
+          <rect x="533" y="316" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="576.4" y="326" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="82.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">write, chat, tap</text>
         </g>
-        <g data-edge-from="ui" data-edge-to="safety" data-edge-label="every text" data-edge-key="1" data-edge-id="check">
-          <rect x="128.5" y="805" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="157.5" y="815" class="t-edge-security" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">every text</text>
+        <g data-edge-from="host" data-edge-to="sw" data-edge-label="first visit only" data-edge-key="1" data-edge-id="serve">
+          <rect x="105.19999999999999" y="259" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="148.6" y="269" class="t-edge-default" font-size="10" font-weight="500" textLength="82.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">first visit only</text>
         </g>
-        <g data-edge-from="ui" data-edge-to="journal" data-edge-label="entry" data-edge-key="2" data-edge-id="ask-journal">
-          <rect x="325.75" y="606" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="342.75" y="616" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">entry</text>
+        <g data-edge-from="sw" data-edge-to="ui" data-edge-label="app, models, offline" data-edge-key="2" data-edge-id="cache">
+          <rect x="196" y="502" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="249" y="512" class="t-edge-default" font-size="10" font-weight="500" textLength="102" lengthAdjust="spacingAndGlyphs" text-anchor="middle">app, models, offline</text>
         </g>
-        <g data-edge-from="ui" data-edge-to="companion" data-edge-label="message" data-edge-key="3" data-edge-id="ask-chat">
-          <rect x="337.15" y="748" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="358.95" y="758" class="t-edge-default" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">message</text>
+        <g data-edge-from="ui" data-edge-to="safety" data-edge-label="every text" data-edge-key="3" data-edge-id="check">
+          <rect x="566" y="520" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="595" y="530" class="t-edge-security" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">every text</text>
         </g>
-        <g data-edge-from="ui" data-edge-to="rules" data-edge-label="logs, thought" data-edge-key="4" data-edge-id="ask-rules">
-          <rect x="313" y="890" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="349.2" y="900" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">logs, thought</text>
+        <g data-edge-from="ui" data-edge-to="journal" data-edge-label="entry" data-edge-key="4" data-edge-id="ask-journal">
+          <rect x="235" y="535.2222222222231" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="252" y="545.2222222222231" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">entry</text>
         </g>
-        <g data-edge-from="journal" data-edge-to="heads" data-edge-label="score" data-edge-key="5" data-edge-id="journal-heads">
-          <rect x="454.5" y="527" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="471.5" y="537" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">score</text>
+        <g data-edge-from="ui" data-edge-to="companion" data-edge-label="message" data-edge-key="5" data-edge-id="ask-chat">
+          <rect x="368.4" y="700" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="390.2" y="710" class="t-edge-default" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">message</text>
         </g>
-        <g data-edge-from="companion" data-edge-to="minilm" data-edge-label="embed" data-edge-key="6" data-edge-id="chat-embed">
-          <rect x="653.7" y="606" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="670.7" y="616" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">embed</text>
+        <g data-edge-from="ui" data-edge-to="personal" data-edge-label="logs, filters" data-edge-key="6" data-edge-id="ask-personal">
+          <rect x="469.8" y="630" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="506" y="640" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">logs, filters</text>
         </g>
-        <g data-edge-from="companion" data-edge-to="notes" data-edge-label="closest note" data-edge-key="7" data-edge-id="chat-notes">
-          <rect x="644.9000000000001" y="755" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="678.7" y="765" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">closest note</text>
+        <g data-edge-from="journal" data-edge-to="models" data-edge-label="score" data-edge-key="7" data-edge-id="journal-models">
+          <rect x="116" y="700" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="133" y="710" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">score</text>
         </g>
-        <g data-edge-from="ui" data-edge-to="storage" data-edge-label="save, load" data-edge-key="8" data-edge-id="ui-storage">
-          <rect x="268.525" y="336" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="297.525" y="346" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">save, load</text>
+        <g data-edge-from="companion" data-edge-to="models" data-edge-label="embed" data-edge-key="8" data-edge-id="chat-models">
+          <rect x="286" y="758" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="303" y="768" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">embed</text>
         </g>
-        <g data-edge-from="storage" data-edge-to="pipeline" data-edge-label="exported fixes" data-edge-key="9" data-edge-id="feedback">
-          <rect x="488.9331125827806" y="298" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="527.5331125827806" y="308" class="t-edge-dashed" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">exported fixes</text>
+        <g data-edge-from="companion" data-edge-to="content" data-edge-label="closest topic" data-edge-key="9" data-edge-id="chat-content">
+          <rect x="494.8" y="758" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="531" y="768" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">closest topic</text>
         </g>
-        <g data-edge-from="datasets" data-edge-to="pipeline" data-edge-label="download, checksum" data-edge-key="10" data-edge-id="collect">
-          <rect x="396.7198675496693" y="159.47058823529437" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="444.9198675496693" y="169.47058823529437" class="t-edge-default" font-size="10" font-weight="500" textLength="92.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">download, checksum</text>
+        <g data-edge-from="personal" data-edge-to="content" data-edge-label="catalogue" data-edge-key="10" data-edge-id="personal-content">
+          <rect x="628.8" y="700" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="655.4" y="710" class="t-edge-default" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">catalogue</text>
         </g>
-        <g data-edge-from="pipeline" data-edge-to="heads" data-edge-label="trained weights" data-edge-key="11" data-edge-id="ship">
-          <rect x="618.5" y="339" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="659.5" y="349" class="t-edge-default" font-size="10" font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs" text-anchor="middle">trained weights</text>
+        <g data-edge-from="ui" data-edge-to="vault" data-edge-label="save, unlock" data-edge-key="11" data-edge-id="seal">
+          <rect x="425" y="472" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="458.8" y="482" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">save, unlock</text>
+        </g>
+        <g data-edge-from="vault" data-edge-to="storage" data-edge-label="ciphertext" data-edge-key="12" data-edge-id="vault-storage">
+          <rect x="358" y="358" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="387" y="368" class="t-edge-security" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">ciphertext</text>
+        </g>
+        <g data-edge-from="vault" data-edge-to="backup" data-edge-label="backup, restore" data-edge-key="13" data-edge-id="export">
+          <rect x="683.5" y="356" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="724.5" y="366" class="t-edge-dashed" font-size="10" font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs" text-anchor="middle">backup, restore</text>
+        </g>
+        <g data-edge-from="datasets" data-edge-to="pipeline" data-edge-label="download, checksum" data-edge-key="14" data-edge-id="collect">
+          <rect x="1000.25" y="73" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="1048.45" y="83" class="t-edge-default" font-size="10" font-weight="500" textLength="92.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">download, checksum</text>
+        </g>
+        <g data-edge-from="pipeline" data-edge-to="models" data-edge-label="trained weights" data-edge-key="15" data-edge-id="ship">
+          <rect x="636.45" y="894.25" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="677.45" y="904.25" class="t-edge-dashed" font-size="10" font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs" text-anchor="middle">trained weights</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
         <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Your browser (no server, no API key)">
-          <rect data-graph-role="structural-frame-label-mask" x="102" y="306" width="204.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="106" y="319" class="t-cloud" font-size="9" font-weight="600">Your browser (no server, no API key)</text>
+          <rect data-graph-role="structural-frame-label-mask" x="206" y="258" width="204.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="210" y="271" class="t-cloud" font-size="9" font-weight="600">Your browser (no server, no API key)</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Developer machine, offline">
-          <rect data-graph-role="structural-frame-label-mask" x="368.5" y="186" width="150.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="372.5" y="199" class="t-cloud" font-size="9" font-weight="600">Developer machine, offline</text>
+          <rect data-graph-role="structural-frame-label-mask" x="796" y="50" width="150.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="800" y="63" class="t-cloud" font-size="9" font-weight="600">Developer machine, offline</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="1006" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="1026" data-legend-width="93">
-            <rect x="40" y="1017" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="1026" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="40" y="960" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="980" data-legend-width="93">
+            <rect x="40" y="971" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="980" class="t-muted" font-size="10" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-x="155" data-legend-baseline="1026" data-legend-width="87">
-            <rect x="155" y="1017" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="1026" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="155" data-legend-baseline="980" data-legend-width="87">
+            <rect x="155" y="971" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="980" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="264" data-legend-baseline="1026" data-legend-width="93">
-            <rect x="264" y="1017" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="1026" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-x="264" data-legend-baseline="980" data-legend-width="93">
+            <rect x="264" y="971" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="286" y="980" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-x="379" data-legend-baseline="1026" data-legend-width="74">
-            <rect x="379" y="1017" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="401" y="1026" class="t-muted" font-size="10" font-weight="500">Cloud</text>
+          <g data-legend-semantic-kind="cloud" data-legend-x="379" data-legend-baseline="980" data-legend-width="74">
+            <rect x="379" y="971" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="401" y="980" class="t-muted" font-size="10" font-weight="500">Cloud</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="475" data-legend-baseline="1026" data-legend-width="93">
-            <rect x="475" y="1017" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="497" y="1026" class="t-muted" font-size="10" font-weight="500">Security</text>
+          <g data-legend-semantic-kind="security" data-legend-x="475" data-legend-baseline="980" data-legend-width="93">
+            <rect x="475" y="971" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="497" y="980" class="t-muted" font-size="10" font-weight="500">Security</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-x="590" data-legend-baseline="1026" data-legend-width="93">
-            <rect x="590" y="1017" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="612" y="1026" class="t-muted" font-size="10" font-weight="500">External</text>
+          <g data-legend-semantic-kind="external" data-legend-x="590" data-legend-baseline="980" data-legend-width="93">
+            <rect x="590" y="971" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="612" y="980" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
       </svg>
