@@ -8,7 +8,7 @@
 // Version 1 (before this file) kept only `logEntries_<name>`; signIn() moves it into version 2 and removes it.
 import type { Profile, TodaySection, UserData } from '../types';
 import { isSealed, nextSalt, open, seal, WrongPasscode, type Sealed } from './vault';
-import { db } from './feedback';
+import { db, type Correction } from './feedback';
 
 export { WrongPasscode };
 
@@ -151,9 +151,16 @@ export function userSalt(s: Storage, name: string): string | undefined {
 
 interface BackupFile { app: 'MindBalance'; kind: 'backup'; v: 1; exported: string; sealed: Sealed }
 
-/** An encrypted backup file: the person's data (and name) sealed with the backup passcode. */
-export async function makeBackup(name: string, data: UserData, passcode: string): Promise<string> {
-  const file: BackupFile = { app: 'MindBalance', kind: 'backup', v: 1, exported: new Date().toISOString(), sealed: await seal({ name, ...data }, passcode) };
+/** A mood correction as it travels in a backup: its text readable, but only inside the sealed file. */
+type BackupCorrection = Omit<Correction, 'id' | 'user' | 'sealed'>;
+
+/**
+ * An encrypted backup file: the person's data (and name) and their mood corrections (opened, from getCorrections)
+ * sealed together with the backup passcode.
+ */
+export async function makeBackup(name: string, data: UserData, passcode: string, corrections: Correction[] = []): Promise<string> {
+  const moodCorrections: BackupCorrection[] = corrections.map(({ id: _i, user: _u, sealed: _s, ...c }) => c);
+  const file: BackupFile = { app: 'MindBalance', kind: 'backup', v: 1, exported: new Date().toISOString(), sealed: await seal({ name, ...data, moodCorrections }, passcode) };
   return JSON.stringify(file);
 }
 
@@ -168,9 +175,14 @@ export async function restoreBackup(s: Storage, file: string, passcode: string, 
   const b = parse<Partial<BackupFile>>(file, {});
   if (b.app !== 'MindBalance' || b.kind !== 'backup' || !isSealed(b.sealed)) throw new NotABackup();
   if (accountStatus(s, name) !== 'new') throw new NameTaken();
-  const { name: _old, ...rest } = await open<UserData & { name?: string }>(b.sealed, passcode);
+  const { name: _old, moodCorrections = [], ...rest } = await open<UserData & { name?: string; moodCorrections?: BackupCorrection[] }>(b.sealed, passcode);
   const data = upgrade(rest);
   await saveUser(s, name, data, passcode);
+  // The corrections go back encrypted with the same passcode and the new record's salt, like ones made in the app.
+  const salt = userSalt(s, name);
+  const list = Array.isArray(moodCorrections) ? moodCorrections.filter(c => typeof c?.entryId === 'string' && typeof c.text === 'string') : [];
+  const rows = await Promise.all(list.map(async c => ({ ...c, user: name, text: '', sealed: await seal({ text: c.text }, passcode, salt) })));
+  if (rows.length) await db.corrections.bulkAdd(rows);
   return data;
 }
 
