@@ -1,6 +1,6 @@
 // Mood corrections, stored on this device (IndexedDB via Dexie). When someone changes the mood the app gave a
-// journal entry, the entry text, what the app said and what the person chose are kept here. "Download my
-// feedback" on the Insights page exports them as JSON for retraining: ml/train.py --feedback <file>.
+// journal entry, the entry text, what the app said and what the person chose are kept here. Settings can export
+// them as readable JSON (after a warning that the file is not encrypted) for retraining: ml/train.py --feedback <file>.
 // With a passcode, the entry text is stored encrypted (`sealed`, same AES-GCM lock as the rest of the data) and
 // `text` is left empty; it is only decrypted for the person's own export.
 import Dexie, { type Table } from 'dexie';
