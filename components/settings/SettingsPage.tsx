@@ -251,7 +251,7 @@ const SettingsPage: React.FC = () => {
         <p>Your space "{name}", with all entries, habits, answers and mood corrections, is removed from this browser and you are signed out. This can't be undone.</p>
         {lastAccount && (
           <>
-            <p className="mt-3">It is the only space on this browser, so the app's settings and stored lists are cleared too.</p>
+            <p className="mt-3">It is the only space on this browser, so everything else the app keeps here (such as the theme setting) is cleared too.</p>
             <label className="flex items-start gap-3 mt-3 cursor-pointer">
               <input type="checkbox" className="mt-1 w-5 h-5" checked={offlineFiles} onChange={e => setOfflineFiles(e.target.checked)} />
               <span>Also remove the offline copy of the app (about 52 MB of app files and models, never your data). It downloads again on your next visit.</span>
