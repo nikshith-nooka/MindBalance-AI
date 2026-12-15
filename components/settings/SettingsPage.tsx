@@ -59,7 +59,7 @@ const PasscodeForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 
 /** An encrypted backup: the person picks a backup passcode, and the file can only be restored with it. */
 const BackupForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
-  const { name, data } = useApp();
+  const { name, data, exportCorrections } = useApp();
   const toast = useToast();
   const [a, setA] = useState('');
   const [b, setB] = useState('');
@@ -70,7 +70,7 @@ const BackupForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     if (a.length < 6) { setError('Use at least 6 characters.'); return; }
     if (a !== b) { setError('The two passcodes are different. Type them again.'); return; }
     setBusy(true);
-    download(`mindbalance-${name}-backup.json`, await makeBackup(name, data, a));
+    download(`mindbalance-${name}-backup.json`, await makeBackup(name, data, a, JSON.parse(await exportCorrections())));
     toast('Downloaded an encrypted backup.');
     onDone();
   };
