@@ -54,6 +54,7 @@ const JournalEntryCard: React.FC<{ entry: FullJournalEntry }> = ({ entry }) => {
       )}
 
       <div id={bodyId} hidden={!open} className="mt-5 pt-5 border-t border-line/70">
+        {entry.prompt && <p className="font-serif italic text-ink-2 mb-3">{entry.prompt}</p>}
         <h4 className="text-sm font-semibold text-ink mb-1">What you wrote</h4>
         <p className="writing text-ink whitespace-pre-wrap">{entry.text}</p>
         <div className="flex flex-wrap items-center gap-2 mt-5">
