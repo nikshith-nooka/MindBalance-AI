@@ -85,7 +85,7 @@ font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; obj
 - The hash allows only the one small inline script that applies the saved theme before the first paint. It is worked out from `index.html` at build time.
 - transformers.js is set not to re-wrap the model runtime as a `blob:` script (`env.useWasmCache = false` in `services/runtime.ts`), so `blob:` is not needed for scripts.
 
-`vite preview` sends the same policy as a header, plus `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. A meta tag cannot set those, so a host should send them as headers too. The browser walk across every screen, the Companion (model and runtime loading) and offline use reported zero CSP violations.
+`vite preview` sends the same policy as a header, plus `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. A meta tag cannot set those, so a host should send them as headers too: the self-hosting container does, GitHub Pages cannot (see [docs/deploy.md](docs/deploy.md)). The browser walk across every screen, the Companion (model and runtime loading) and offline use reported zero CSP violations.
 
 ## Architecture
 
@@ -111,7 +111,7 @@ font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; obj
 
 ## Run it
 
-Requirements: Node 20+.
+Requirements: Node 22 (as in CI).
 
 ```bash
 npm install
@@ -119,12 +119,16 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest (361 tests)
+npm test               # Vitest (362 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
+npm run check:size     # dist/ against the size budget (no file over 30 MB, 60 MB in all)
+npm run smoke          # headless Chrome on the build: no console errors or CSP violations, works offline
 ```
 
-CI runs install, type check, tests, build and `npm audit --omit=dev --audit-level=high` on every push.
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and `dev` and on pull requests, in four jobs on Node 22: type check; tests and `npm audit --omit=dev --audit-level=high`; build for the GitHub Pages path (`BASE_PATH=/MindBalance-AI/`), size budget and the `dist` artifact; and the smoke test on that artifact. Dependabot proposes npm and GitHub Actions updates weekly, grouped.
+
+Hosting: set `BASE_PATH` when the site is not at the root of its domain. The GitHub Pages steps (not deployed yet), the first-visit size and a self-hosting container (nginx, non-root, with the security headers) are in [docs/deploy.md](docs/deploy.md).
 
 Everything the app needs is in the repository (about 24 MB of models). Retraining needs Python 3.12 and about 8 MB of downloads; see [DATASET.md](DATASET.md).
 
