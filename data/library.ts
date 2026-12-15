@@ -56,6 +56,8 @@ const GUIDE_NEEDS: Record<string, Need[]> = {
   sleep: ['sleep'], 'self-esteem': ['self-kindness'], perfectionism: ['self-kindness', 'stress'], guilt: ['self-kindness'], bullying: ['self-kindness'],
 };
 
+const PROMPT_SOURCE: Record<string, SourceId> = { gratitude: 'nimh-care', sleep: 'nhs-sleep', 'good-days': 'nhs-wellbeing', worry: 'nhs-worry' };
+
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const LIBRARY: LibraryItem[] = [
@@ -70,7 +72,7 @@ export const LIBRARY: LibraryItem[] = [
   { id: 'tool:reframing', type: 'exercise', title: 'Thought reframing', minutes: 3, needs: ['low-mood', 'anxiety', 'self-kindness'], source: 'nhs-cbt',
     about: 'Write down a hard thought and look at it from a few gentler, more balanced angles.' },
   ...PROMPT_THEMES.flatMap(t => t.prompts.map((p, i) => ({
-    id: `prompt:${t.id}-${i}`, type: 'prompt' as const, title: p, about: t.title, minutes: 5, needs: t.needs, source: 'urmc-journal' as const, prompt: p,
+    id: `prompt:${t.id}-${i}`, type: 'prompt' as const, title: p, about: t.title, minutes: 5, needs: t.needs, source: PROMPT_SOURCE[t.id] ?? 'urmc-journal', prompt: p,
   }))),
   ...NOTES.filter(n => n.topic !== 'good-news').map(n => ({
     id: `guide:${n.topic}`, type: 'guide' as const, title: capital(topicLabel(n.topic)), about: n.reflect[0], minutes: 2, needs: GUIDE_NEEDS[n.topic] ?? [],
