@@ -4,6 +4,7 @@ import Button from '../ui/Button';
 import Modal from '../ui/Modal';
 import Icon from '../ui/Icon';
 import { CrisisContent } from '../ui/Safety';
+import { InstallCard } from '../ui/Offline';
 import { useToast } from '../ui/Toast';
 import SampleDataButton from '../insights/SampleDataButton';
 import { CompanionQuestion, GoalsQuestion, LookQuestion, RhythmQuestion } from '../onboarding/Questions';
@@ -168,6 +169,8 @@ const SettingsPage: React.FC = () => {
           </div>
         </div>
       </Card>
+
+      <InstallCard />
 
       <Card title="About and support">
         <div className="grid gap-4 text-ink-2">
