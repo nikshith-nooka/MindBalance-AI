@@ -30,7 +30,7 @@ describe('library content', () => {
     }
     const ids = new Set(SOURCES.map(s => s.id));
     for (const i of LIBRARY.filter(x => x.type !== 'guide')) expect(ids.has(i.source!), i.id).toBe(true);
-    for (const s of SOURCES) expect(s.url).toMatch(/^https:\/\//);
+    for (const s of SOURCES) { expect(s.url).toMatch(/^https:\/\//); expect(LIBRARY.some(i => i.source === s.id), s.id).toBe(true); }
     expect(new Set(LIBRARY.map(i => i.id)).size).toBe(LIBRARY.length);
   });
 
