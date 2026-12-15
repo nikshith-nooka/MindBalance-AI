@@ -70,12 +70,10 @@ const Item: React.FC<{ r: Ranked }> = ({ r: { item, reason, basis } }) => {
         </p>
       )}
       {open && item.type === 'guide' && <Guide topic={item.id.slice('guide:'.length)} />}
-      <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
-        <button type="button" className="btn-secondary" onClick={act} aria-expanded={item.type === 'guide' ? open : undefined}>
-          {item.type === 'guide' && open ? 'Close' : ACTION[item.type]}
-        </button>
-        <span className="hint">{source ? `Based on ${source.org}: ${source.title}` : 'Written for MindBalance'}</span>
-      </div>
+      <p className="hint mt-auto">{source ? `Based on ${source.org}: ${source.title}` : 'Written for MindBalance'}</p>
+      <button type="button" className="btn-secondary self-start" onClick={act} aria-expanded={item.type === 'guide' ? open : undefined}>
+        {item.type === 'guide' && open ? 'Close' : ACTION[item.type]}
+      </button>
     </li>
   );
 };
