@@ -46,7 +46,7 @@ describe('accounts and storage', () => {
     const { data } = await signIn(s, 'Lee', 'pass-123456');
     await saveUser(s, 'Lee', { ...data, entries: v1 }, 'pass-123456');
     const raw = s.getItem('mindbalance:user:Lee')!;
-    expect(raw).not.toMatch(/sea|walk|journal/);
+    expect(raw).not.toMatch(/"entries"|"journal"/); // quoted JSON never appears in base64 ciphertext by chance
     expect(listAccounts(s)).toEqual([{ name: 'Lee', locked: true }]);
     await expect(signIn(s, 'Lee')).rejects.toBeInstanceOf(WrongPasscode);
     await expect(signIn(s, 'Lee', 'nope-nope')).rejects.toBeInstanceOf(WrongPasscode);
