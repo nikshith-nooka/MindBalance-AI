@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import 'fake-indexeddb/auto';
-import './setup';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { button, click, crisisOpen, fakeApp, mount, settle, type } from './helpers';
 import LibraryPage from '../components/library/LibraryPage';
@@ -14,6 +13,12 @@ import { practiceChanges } from '../services/suggest';
 import { breathPhase } from '../components/wellness/BreathingExercise';
 import { DEFAULT_PROFILE } from '../services/accounts';
 import type { LogEntry, MoodLevel, Profile } from '../types';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { setHeads } from '../services/emotion';
+
+// The journal reflection needs the emotion model's weights (the sentence model is not used here).
+setHeads(JSON.parse(readFileSync(resolve(__dirname, '../public/models/emotion-heads.json'), 'utf8')));
 
 afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); });
 
