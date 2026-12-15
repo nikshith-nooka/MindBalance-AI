@@ -69,7 +69,7 @@ const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, chil
 
       {/* Phones and tablets: a floating pill navigation at the bottom, clear of the home indicator. */}
       <nav aria-label="Main" className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        <ul className="glass rounded-full p-1.5 flex justify-between max-w-md mx-auto" style={{ background: 'rgb(var(--surface) / 0.88)' }}>
+        <ul className="glass rounded-full p-1.5 flex justify-between max-w-md mx-auto" style={{ background: 'rgb(var(--surface) / 0.97)' }}>
           {NAV.map(n => (
             <li key={n.id} className="flex-1">
               <a href={`#/${n.id}`} aria-current={tab === n.id ? 'page' : undefined}
