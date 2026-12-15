@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Icon from '../ui/Icon';
-import { useApp } from '../../hooks/useApp';
+import { useApp, useIntent } from '../../hooks/useApp';
+import { usePrefs } from '../../hooks/usePrefs';
 import { CATEGORIES, cueAt, SESSIONS, type Category, type Session } from '../../data/meditations';
 
 // A soft bell made in the browser (two sine partials fading out), so there is no audio file to license.
@@ -59,7 +60,7 @@ const Player: React.FC<{ session: Session; sound: boolean; onEnd: (minutes: numb
           <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(var(--accent))" strokeWidth="5" strokeLinecap="round"
             strokeDasharray={c} strokeDashoffset={c * (1 - elapsed / total)} style={{ transition: 'stroke-dashoffset 1s linear' }} />
         </svg>
-        <div className="absolute inset-0 grid place-items-center text-center" role="timer" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>
+        <div className="absolute inset-0 grid place-items-center text-center" role="timer" aria-live="off" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>
           <div>
             <p className="text-3xl font-light text-ink tabular">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</p>
             <p className="hint">{finished ? 'Done' : paused ? 'Paused' : 'left'}</p>
@@ -68,6 +69,8 @@ const Player: React.FC<{ session: Session; sound: boolean; onEnd: (minutes: numb
       </div>
       <div>
         <h3 className="text-lg font-semibold text-ink">{session.title}</h3>
+        {/* Screen readers hear the time once a minute rather than every second; the guidance below is read as it changes. */}
+        <span className="sr-only" aria-live="polite">{!finished && elapsed > 0 && left % 60 === 0 ? `${left / 60} ${left === 60 ? 'minute' : 'minutes'} left` : ''}</span>
         <p className="writing text-ink text-lg mt-3 min-h-[5.5rem]" aria-live="polite">
           {finished ? 'Well done. Notice how you feel now, before you move on.' : cueAt(session, elapsed)}
         </p>
@@ -93,16 +96,23 @@ const Meditation: React.FC<{ onFinish: (minutes: number, title: string) => void 
   const [playing, setPlaying] = useState<Session | null>(null);
   const [sound, setSound] = useState(true);
   const favourites = data.profile.favourites;
+  const { reduceMotion } = usePrefs();
+  const box = useRef<HTMLDivElement>(null);
+  useIntent('mindful', 'play:', id => {
+    const s = SESSIONS.find(x => x.id === id);
+    if (s) setPlaying(s);
+    box.current?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
 
   if (playing) {
-    return <Player session={playing} sound={sound} onEnd={m => onFinish(m, playing.title)} onClose={() => setPlaying(null)} />;
+    return <div ref={box}><Player session={playing} sound={sound} onEnd={m => onFinish(m, playing.title)} onClose={() => setPlaying(null)} /></div>;
   }
 
   const shown = SESSIONS.filter(s => category === 'all' || (category === 'favourites' ? favourites.includes(s.id) : s.category === category));
   const toggleFav = (id: string) => setProfile({ favourites: favourites.includes(id) ? favourites.filter(f => f !== id) : [...favourites, id] });
 
   return (
-    <div className="grid gap-4">
+    <div ref={box} className="grid gap-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Show sessions for">
         {[{ id: 'all', label: 'All' }, ...CATEGORIES, { id: 'favourites', label: 'Favourites' }].map(c => (
           <button key={c.id} type="button" className="chip min-h-[36px] px-3" aria-pressed={category === c.id} onClick={() => setCategory(c.id as typeof category)}>{c.label}</button>
@@ -117,7 +127,7 @@ const Meditation: React.FC<{ onFinish: (minutes: number, title: string) => void 
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-semibold text-ink">{s.title}</h3>
-                  <p className="text-sm text-ink-2">{s.minutes} min, {CATEGORIES.find(c => c.id === s.category)!.label.toLowerCase()}</p>
+                  <p className="text-sm text-ink-2">{s.minutes} min, {s.exercise ? 'exercise, ' : ''}{CATEGORIES.find(c => c.id === s.category)!.label.toLowerCase()}</p>
                 </div>
                 <button type="button" className={`icon-btn w-9 h-9 ${favourites.includes(s.id) ? 'text-accent' : ''}`} aria-pressed={favourites.includes(s.id)}
                   aria-label={`Favourite ${s.title}`} onClick={() => toggleFav(s.id)}>
