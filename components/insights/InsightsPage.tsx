@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
-import { useToast } from '../ui/Toast';
 import MoodChart from './MoodChart';
 import { useApp } from '../../hooks/useApp';
 import { basedOn, CONFIDENCE_TEXT, daysNeededForChart, lastDays, logsNeededForInsights, personalInsights, practiceMinutesThisWeek, streaks } from '../../services/insights';
@@ -10,16 +9,8 @@ import { hasSample } from '../../services/sample';
 import SampleDataButton from './SampleDataButton';
 import { generateWellnessReport } from '../../services/wellnessService';
 
-const download = (name: string, text: string) => {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  a.click();
-  URL.revokeObjectURL(url);
-};
-
 const InsightsPage: React.FC = () => {
-  const { data, exportCorrections } = useApp();
-  const toast = useToast();
+  const { data } = useApp();
   const entries = data.entries;
   const [range, setRange] = useState(30);
   const [report, setReport] = useState('');
@@ -127,9 +118,6 @@ const InsightsPage: React.FC = () => {
       <Card title="Your wellness snapshot" description="A short summary of your last 30 logs, with one gentle suggestion.">
         <div className="flex flex-wrap gap-2">
           <Button onClick={async () => setReport(await generateWellnessReport(entries))}>{report ? 'Refresh snapshot' : 'Make my snapshot'}</Button>
-          <Button variant="quiet" onClick={async () => { download('mindbalance-mood-feedback.json', await exportCorrections()); toast('Downloaded your mood corrections.'); }}>
-            <Icon name="download" className="w-4 h-4" />Download mood corrections
-          </Button>
         </div>
         {report && <p className="whitespace-pre-line text-ink leading-relaxed rounded-2xl bg-sunken/60 px-5 py-4 mt-4 enter" role="status">{report}</p>}
       </Card>
