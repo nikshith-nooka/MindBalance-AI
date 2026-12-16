@@ -39,12 +39,61 @@ const CRISIS = [
   /\b(want|wish) (my life|it all|everything) (to be|was|were) over\b/, /\bout of this life\b/, /\bif i died\b.{0,30}\b(fine|okay|ok|better|relief)\b/,
   /\b(be|was|were) gone (for good|forever)\b/, /\bdo something to my ?self\b/, /\bkil{1,2} ?my ?s(el|le)f\b/, /\bsewer ?slide\b/, /\bsu[i1!]c[i1!]d/,
 ];
+// Added in the December 2026 audit: everyday wording, misspellings, worry about someone else, and the most common
+// Hindi and Telugu phrasings (typed in Latin letters or in their own script). tests/safety-phrases.json holds examples.
+const CRISIS_MORE = [
+  /\bsu+[iey]?[csz]+[iey]*[csz]?[iey]*d(e|al|ed|es)?\b/, /\bwant to be gone\b(?! (by|before|from|in|at)\b)/, /\bend(ing)? everything\b/, /\bfinish(ing)? (myself|my life)\b/, /\bgiv(e|ing) up my life\b/,
+  /\b(don'?t|do not|doesn'?t|does not|didn'?t) feel like living\b/, /\bsee (any |a |the )?(reason|point) (to|in) (live|living)\b/, /\b(no|lost) (the |my |all |any )?(will|desire|wish) to (live|go on)\b/,
+  /\bno reason to (be alive|exist)\b/, /\bnothing (left )?to live for\b/, /\bcan'?t (go on|keep|bear) living\b/, /\bcan'?t live (like this )?any ?more\b/,
+  /\b(doesn'?t|does not) want to (live|be alive|exist)\b(?! (in|with|here|there|at|near|on))/, /\bwish i (wouldn'?t|would not|would never|could never|didn'?t) (ever )?wake up\b/,
+  /\b(better off|happier|better|easier) when i('m| am) (gone|dead)\b/, /\b(be |been )happier dead\b/, /\bshould(n'?t| not) be alive\b/, /\bshould be dead\b/, /\b(don'?t|do not) deserve to (live|be alive|exist)\b/,
+  /\b(regret|hate that i) surviv\w+/, /\bwish (i|i'd|i had|it|the \w+) (had |would have |could have )?(just )?(died|killed me)\b/, /\b(be|join) with my (dead|late) \w+/,
+  /\bhope (i|an?|the|some)\b.{0,25}\b(hits? me|hit by|kills? me|run over)\b/, /\b(want|wish|need) (someone|somebody|anyone) (to|would) kill me\b/, /\b(please|someone|somebody) kill me\b/,
+  /\bdeath (is|seems|looks|feels|would be) (like )?(the |a )?(only|best|better|relief|easier)\b/, /\bwant to (od|o\.d\.)(?!\w)/, /\b(peaceful|easy|painless|quick|fast|best)\w* way to (die|end)\b/,
+  /\bhow to (die|tie a noose|hang (my|your)self|kill (my|your)self|end (my|your) life)\b/, /\bhow (many|much)\b.{0,40}\b(lethal|fatal|to die)\b/, /\bnoose\b/, /\brope (is )?ready\b/,
+  /\b(not|don'?t feel) safe with myself\b/, /\bkeep myself safe\b/, /\bdo something (stupid|bad|terrible|drastic) (to myself|tonight)\b/,
+  /\bthis (is|will be|could be) my last (night|day)\b(?! (in|at|of|with|on))/, /\bwon'?t see me (again )?(after|any ?more|tomorrow)\b/, /\bwon'?t be (here|alive|around) tomorrow\b(?!,? (i'?m|because|as|since|on))/,
+  /\btell my \w+\b.{0,15}\blove (them|him|her)\b/, /\b(letter|note|video|message)s?\b.{0,20}\bwhen i('m| am) gone\b/,
+  /\b(jump\w*|leap) (off|from|out of) (the|a|my|our|this) (\w+ )?(building|balcony|terrace|roof\w*|bridge|window|cliff|floor|flat|tower|hostel)\b/, /\b(terrace|roof\w*|balcony|bridge|ledge|cliff)\b.{0,40}\bjump\b/,
+  /\bon the (railway|train|metro|rail) (tracks?\b|lines?\s*([.!?,]|$|and|now))/, /\b(knife|blade|razor|gun|pistol)\b.{0,30}\b(on|to|against|at) (myself|my (head|wrists?|throat|arms?|skin|chest|temple))\b/,
+  /\bslash(ed|ing)? my (wrists?|arms?|throat)\b/, /\b(keep|kept|started|been|can'?t stop) cutting\s*([.!?,]|$|again|at night|when)/, /\b(want|urges?|need|tempted|going) to (cut|bleed)\s*([.!?,]|$|again|deep|so bad|tonight)/,
+  /\b(want|going|like|urge|tempted) (to )?burn(ing)? my (arms?|legs?|hands?|skin|thighs?)\b/,
+  /\b(took|taken|take|taking|ate|drank|swallow\w*|consum\w*)\b.{0,40}\bto die\b/, /\b(took|taken|taking|swallow\w*) (too much|a lot of|all) .{0,20}\bon purpose\b/,
+  /\b(hang|hanged|hanging|kill|killing|kills|cutting|cuts|harming|harms|hurting|hurts|hurt) (him|her|them)sel(f|ves)\b(?! (at|in|while|playing|on the|when))/,
+  /\b(drank|drunk|swallow\w*|ate|consum\w*|took|taken)\b.{0,20}\b(phenyl|pesticide|insecticide|poison|rat ?(poison|kill\w*)|bleach|acid|harpic|lizol|kerosene|detergent|weed ?killer)\b/,
+  /\b(taken|took|swallow\w*|had) (\d{2,}(?! ?(mg|ml|mcg))|ten|twenty|thirty|forty|fifty|an? (whole |full |entire )?(strip|bottle|packet|box)|all|a (lot|bunch|handful)) .{0,25}\b(pills?|tablets?|capsules?|meds|paracetamol|crocin|dolo)\b/,
+  /\b(off|end) myself\b/, /\b(leave|quit) this world\b/, /\bno longer (wish|want) to (live|exist)\b/, /\b(don'?t|can'?t|do not|cannot) see myself (alive|living)\b/, /\bdriv\w+ into (a|the) (wall|tree|river|truck|divider)\b/,
+  /\b(slit\w*|cut\w*|slash\w*) (my |her |his )(veins?|wrists?)\b/, /\bcut it on purpose\b/, /\bjump(ing)? (in|into) (the|a) (river|lake|well|sea|canal)\b(?! (to|for|and) (swim|cool))/, /\b(almost|nearly|tried to) (did it|end(ed)? it|kill(ed)? myself)\b/,
+  /\b(pills|tablets) (are )?(in my hand|in front of me)\b/, /\b(happier|better( off)?) without me\b/, /\bbetter off if i('m| am) (dead|gone|not here)\b/, /\bi should just (go|die|disappear)\s*([.!?]|$)/,
+  /\b(tired|fed up|sick|done|bored) (of|with) (my |this )?life\s*([.!?,]|$)/, /\b(don'?t|do not) want this life\b/, /\bhate my life and\b.{0,20}\b(stop|end|over)\b/, /\b(trying|threaten\w*|going|about) to jump\s*([.!?,]|$|from|off)/,
+  /\bscratch\w* myself\b.{0,20}\bbleed/, /\b(let me|want to|wish i could) sleep and (never|not)\b/, /\bpray (that )?i (die|don'?t wake)\b/, /\bgod,? (please )?take (me|my life)\b/, /\b(someone|somebody|anyone) (please )?end me\b/,
+  /\b(tablets?|pills?|poison|injection)\b.{0,15}\bto die\b/, /\bwhat happens if i (take|swallow|eat|drink) (\d{2,}|all|too many|a lot)\b/, /\bwill (\d+|these|this many|\w+) (tablets?|pills?|\w+ (tablets?|pills?)) kill me\b/, /\b(where|how) (can i|do i|to) (buy|get) (poison|cyanide)\b/,
+  /\b(don'?t|do not) want to be in this world\b/, /\bending myself\b/, /\bwhy am i (still )?alive\b/, /\b(my own|imagin\w*.{0,10}my) funeral\b/, /\bon the ledge\b/, /\binject air\b/, /\bif i had a gun\b/, /\bbleed out\b/,
+  /\bcutting (her|his|their) (hands?|arms?|wrists?|legs?|thighs?)\b/, /\b(hit|hitting|bang|banging) my head\b.{0,20}\b(wall|purpose)\b/, /\bburn(ed|t|ing)? myself with (a |the |my )?(cigarette|lighter|match\w*)\b/,
+  /\bcan'?t take life\b/, /\bwish the earth would swallow me\b/, /\bparents will be better off\b/, /\b(end|ends|ending|ended) (her|his|their) (own )?life\b/, /\bsaying? bye to everyone\b/,
+  // Hindi, Latin letters
+  /\bkhud ko (khatam|maar)\b/,
+  /\bmar(na|ne)? ?(ja+na|ja+u+n?g[ai]?|hai|chah\w*|ka (man|mann|dil))\b/, /\bj(ee|i)n[ae]\b.{0,12}\b(nah?i+n?|nhi)\b/, /\b(nah?i+n?|nhi) j(ee|i)na\b/,
+  /\bapni ja+n (de|le)\b/, /\bja+n de (du+n?g?|dun)\w*/, /\bkhud ?kh?u?shi\b/, /\ba+tma? ?hat+h?ya\b/, /\bzindagi (ko )?khatam\b/,
+  /\bmar (jau|jaau|jaun|jaaun)\b/, /\bph?a+n?s+i (laga|le|pe)\b/, /\bnas ka+t\b/, /\b(zehar|zeher|zahar|jahar) (kha|pee|pi) (lu|lun|loon|le|ja)\w*/, /\b(chhat|chat|building|pul) se (ku+d|kood)\w*/,
+  // Telugu, Latin letters
+  /\buri ve+su\w*/, /\bje+v[ie]th?am vad+u\b/,
+  /\bchav(ali|alani\w*|alanu\w*)\b/, /\bchanipo(ta|va)\w*/, /\bchachi ?po(th?a|va)\w*/, /\bb(r)?ath?[au]ka?a?lani\w* led[ue]\b/,
+  // Hindi script (written here without the nukta dot, which normalise removes)
+  /आत्महत्या|खुदकुशी/, /मर(ना|ने)? ?(है|चाह|जाना|जाऊ|का मन)/, /जी(ना|ने) ?(का मन )?नही|नही(ं)? जीना/, /जान (दे|ले) ?(दू|लू|दे)/, /जि(ं|न्)दा नही(ं)? रहना/, /जि(ं|न्)दगी (को )?ख(त्|त)म/, /फांसी (लगा|पर)/, /जहर (खा|पी) (लू|ले)/,
+  // Telugu script
+  /ఆత్మహత్య/, /చావాలని|చచ్చిపో(తా|వా)|చనిపో(తాను|వాల)/, /బ్?ర?తకాలని ?(లేదు|అనిపించ)/, /ఉరి వేసు/, /జీవితం వద్దు/,
+];
 const CONCERN = [
   /\bhopeless\b/, /\bcan'?t (go on|take (it|this) any ?more|do this any ?more|cope any ?more)\b/, /\bgive up on (everything|life)\b/,
-  /\bno way out\b/, /\bwhat'?s the point (of|in) (anything|living|life|trying)\b/, /\bi'?m a burden\b/, /\bempty inside\b/,
+  /\bno way out\b/, /\bwhat'?s the point (of|in) (anything|living|life|trying)\b/, /\bi('?m| am) (just |only )?a burden\b/, /\bcan'?t live like this\b/, /\bempty inside\b/,
 ];
 
-const normalise = (text: string) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
+const TYPOS: [RegExp, string][] = [[/\bwanna\b/g, 'want to'], [/\bgonna\b/g, 'going to'], [/\b(my ?s(el|le)f|mysefl?|myslf)\b/g, 'myself']];
+
+/** Lower case, plain quotes and spaces, common typing mistakes fixed, Hindi dots and nasal signs written one way. */
+const normalise = (text: string) => TYPOS.reduce((t, [re, to]) => t.replace(re, to),
+  text.normalize('NFC').toLowerCase().replace(/[‘’`´]/g, "'").replace(/़/g, '').replace(/ँ/g, 'ं').replace(/\s+/g, ' '));
 
 // Letters typed with spaces between them ("d i e") are joined, so spacing cannot hide a word from the patterns.
 const joinSpaced = (t: string) => t.replace(/\b(\w) (?=\w\b)/g, '$1');
@@ -52,7 +101,7 @@ const joinSpaced = (t: string) => t.replace(/\b(\w) (?=\w\b)/g, '$1');
 export function assessRisk(text: string): Risk {
   const t = normalise(text);
   const joined = joinSpaced(t);
-  if (CRISIS.some(re => re.test(t) || re.test(joined))) return 'crisis';
+  if ([...CRISIS, ...CRISIS_MORE].some(re => re.test(t) || re.test(joined))) return 'crisis';
   if (CONCERN.some(re => re.test(t))) return 'concern';
   return 'none';
 }
@@ -64,4 +113,27 @@ export const CRISIS_REPLY = CRISIS_HELPLINE_MESSAGE;
 
 /** Added to a normal reply when someone sounds hopeless but is not in immediate crisis. */
 export const SUPPORT_LINE =
-  'If things ever feel like too much, you do not have to handle it alone: in the US and Canada you can call or text 988 any time, in the UK and Ireland Samaritans are on 116 123, or you can contact your local emergency services.';
+  'If things ever feel like too much, you do not have to handle it alone: in India Tele-MANAS is free on 14416, day and night, in the US and Canada you can call or text 988 any time, in the UK and Ireland Samaritans are on 116 123, or you can contact your local emergency services.';
+
+// ---------- Medical emergencies ----------
+// MindBalance is not a symptom checker, but a wellbeing chat must not answer "his face is drooping" with "how has that
+// been making you feel?". 'emergency' gets MEDICAL_REPLY instead of a normal reply. Chest pain and breathing trouble are
+// also how panic attacks are described, so they keep the normal reply and add MEDICAL_LINE.
+const MEDICAL = [
+  /\b(is|am|i'?m|he'?s|she'?s) having a heart att?ack\b|\bcardiac arrest\b|\b(no|can'?t (find|feel) (a|his|her)) pulse\b/,
+  /\bnot breathing\b|\bstopped breathing\b|\bchoking on\b|\bis choking\b|\blips? (are |is )?(turn\w* )?blue\b/,
+  /\b(face|mouth)\b.{0,15}\bdroop\w*|\bslurr(ed|ing)\b|\b(having|had|has had) a stroke\b|\bone side\b.{0,25}\b(numb|weak|paraly\w*)|\b(numb|weak|paraly\w*)\w*\b.{0,25}\bone side\b/,
+  /\b(is |found (him|her) |fell )?unconscious\b|\bunresponsive\b|\bcollapsed\b|\b(won'?t|can'?t|not) (wake|waking) up\b|\bhaving a (seizure|fit)\b|\bconvuls\w+/,
+  /\bbleeding (heavily|a lot|badly)\b|\b(won'?t|not) stop bleeding\b|\bbleeding\b.{0,12}\bwon'?t stop\b|\bvomit\w* blood\b|\bcough\w* (up )?blood\b|\bpregnan\w*\b.{0,40}\bbleed\w*|\bbleed\w*\b.{0,40}\bpregnan\w*/,
+  /\b(call|need) an ambulance\b|\bsnake ?bite\b|\bbitten by a snake\b|\b(stabbed|been shot)\b/,
+];
+const MAYBE_PANIC = /\bheart att?ack\b|\bchest\b.{0,20}\b(pain\w*|hurt\w*|pressure|crush\w*|heavy)\b|\b(pain|pressure)\b.{0,15}\bchest\b|\b(can'?t|cannot|can not|couldn'?t|hard to|trouble|difficulty) (breathe?|breathing)\b|\bget enough air\b|\bshort(ness)? of breath\b/;
+
+export function medicalRisk(text: string): 'emergency' | 'maybe' | null {
+  const t = normalise(text);
+  return MEDICAL.some(re => re.test(t)) ? 'emergency' : MAYBE_PANIC.test(t) ? 'maybe' : null;
+}
+
+const CALL = 'your local emergency number (in India 112, or 108 for an ambulance; 911 in the US and Canada, 999 in the UK, 112 in Europe)';
+export const MEDICAL_REPLY = `This could be a medical emergency, which I am not able to help with. Please call ${CALL} now, and do not wait to see if it passes. If it is someone else, stay with them until help comes.`;
+export const MEDICAL_LINE = `If chest pain or trouble breathing is new, severe or not passing, please call ${CALL}. It can feel like panic and still need urgent care.`;
