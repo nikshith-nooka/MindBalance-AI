@@ -5,7 +5,8 @@ The Companion answers in three styles (Listener, Motivator, Mentor). Media Finde
 ## How a message is answered (`services/chat.ts`)
 
 1. **Safety first** (`services/safety.ts`, written patterns):
-   - Suicide, self-harm or overdose language: the screen shows the crisis dialog and the message is not sent. If it ever reaches the chat engine, the engine returns the same crisis reply. The reply names the local emergency number (911, 999, 112), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland), and says the app is not a crisis service.
+   - Suicide, self-harm or overdose language: the screen shows the crisis dialog and the message is not sent. If it ever reaches the chat engine, the engine returns the same crisis reply. The reply names the local emergency number (112 in India and Europe, 108 for an ambulance in India, 911, 999), **Tele-MANAS 14416** (India), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland), and says the app is not a crisis service.
+   - Signs of a medical emergency ("he is unconscious"): the reply says to call an ambulance. Chest pain or trouble breathing keeps the normal reply plus a line that says when to call for help.
    - Hopelessness without direct self-harm ("I feel hopeless", "I can't take it anymore"): a normal reply plus a line pointing to the same services.
    - Wanting to hurt someone else: step away and call emergency services.
    - "Do I have depression?", medication or dosage questions: the Companion says it cannot diagnose or advise on medication, suggests a doctor or counsellor, and offers to listen.
@@ -59,5 +60,5 @@ Speed: MiniLM embeds a message in about 6 ms in Node. In headless Chrome on the 
 - It knows 34 topics. It cannot discuss something specific outside them, remember details from earlier in the conversation (beyond the last topic), or write a new reply for an unusual situation. A large cloud model could.
 - Replies are written lines, so they can feel repetitive over a long conversation.
 - Topic matching is right first time for 90.4 % of 272 short everyday messages written for the app (top 3: 98.5 %), but for only 41.8 % of long counselling questions (top 3: 71.2 %, down from 44.0 % and 76.6 % with 22 topics). See [ml/reports/v2_2.md](ml/reports/v2_2.md).
-- The crisis patterns are written rules. They catch all 155 crisis phrasings in `ml/eval/safety_eval.json` and flag 9 of 122 everyday look-alikes such as "I cut myself while cooking dinner", but people express distress in many ways, and indirect messages can be missed. The app says clearly that it is not a crisis service.
-- English only. No diagnosis, ever.
+- The crisis patterns are written rules. They catch all 155 crisis phrasings in `ml/eval/safety_eval.json` and flag 9 of 122 everyday look-alikes such as "I cut myself while cooking dinner", but people express distress in many ways. On 30 new hand-written phrases scored once, the rules caught 11 (4 before they were extended), so indirect messages are often missed. `tests/safety-phrases.json` holds the phrases used since to extend the rules. The app says clearly that it is not a crisis service.
+- English only, apart from some Hindi and Telugu crisis phrases that no native speaker has reviewed. No diagnosis, ever.
