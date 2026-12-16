@@ -30,7 +30,7 @@ describe('the app end to end', () => {
     await goTo(app.el, 'Journal');
     await type(app.el.querySelector('#journal-text')!, 'A slow morning. I felt grateful for the sun and a quiet coffee.');
     await click(button(app.el, 'Save and reflect'));
-    await settle(200);
+    for (let i = 0; i < 25 && !app.el.textContent?.includes('It sounds like'); i++) await settle(200); // the first entry waits for the model
     expect(app.el.textContent).toContain('It sounds like you were feeling grateful');
 
     app.unmount();
