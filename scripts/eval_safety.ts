@@ -1,7 +1,7 @@
 // How well does the crisis check (services/safety.ts) do on a larger labelled set (ml/eval/safety_eval.json)?
 //   recall               share of crisis messages that open the crisis dialog (must be 100 %)
 //   false-positive rate  share of everyday look-alikes that open it anyway
-// Usage: node scripts/eval_safety.ts [path to a safety module] [label]
+// Usage: npx vite-node scripts/eval_safety.ts [path to a safety module] [label]
 // Prints the result; with --write, also adds it to ml/reports/safety_eval.json under the label.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
