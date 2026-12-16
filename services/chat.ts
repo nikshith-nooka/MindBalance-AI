@@ -1,5 +1,6 @@
 // The Companion chat, on the device. How a message is answered:
-//   1. Safety first (services/safety.ts): crisis language gets the crisis reply; wanting to hurt someone gets
+//   1. Safety first (services/safety.ts): crisis language gets the crisis reply; signs of a medical emergency get
+//      "call an ambulance"; wanting to hurt someone gets
 //      an emergency reply; asking for a diagnosis or medication advice gets a "please see a professional" reply.
 //   2. Greetings, thanks and goodbyes get short replies.
 //   3. Anything else is matched to the closest written support note (data/notes.ts) with all-MiniLM-L6-v2
@@ -11,7 +12,7 @@
 import { BYE, GENERIC, GREETING, HARM_OTHERS, NO_DIAGNOSIS, NOT_SURE, NOTES, THANKS, type Note } from '../data/notes';
 import type { Persona } from '../types';
 import { buildIndex, rankTopics, search } from './retrieval';
-import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from './safety';
+import { assessRisk, CRISIS_REPLY, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, SUPPORT_LINE } from './safety';
 import { cosine, embed, preload } from './textModel';
 
 export const NOTE_THRESHOLD = 0.29; // MiniLM cosine; refuses 5% of real CounselChat val questions
@@ -72,10 +73,11 @@ export function warmUp(): void {
   void getDocVectors().catch(() => {});
 }
 
-export type Intent = 'harm-others' | 'diagnosis' | 'greeting' | 'thanks' | 'bye' | 'talk';
+export type Intent = 'medical' | 'harm-others' | 'diagnosis' | 'greeting' | 'thanks' | 'bye' | 'talk';
 
 export function intentOf(message: string): Intent {
   const m = message.toLowerCase().trim();
+  if (medicalRisk(message) === 'emergency') return 'medical';
   if (/\b(kill|hurt|harm|stab|shoot|beat up) (him|her|them|someone|somebody|my (boss|partner|wife|husband|mom|dad|brother|sister|friend))\b/.test(m)) return 'harm-others';
   if (/\b(do i have|have i got|am i|could i be|is it|diagnose|diagnosis)\b.{0,30}\b(depress|bipolar|adhd|ocd|ptsd|autis|anxiety disorder|schizo|personality disorder|borderline|disorder)|\b(diagnos|antidepressant|medication|meds\b|ssri|prescri|dosage|dose\b)/.test(m)) return 'diagnosis';
   if (m.length < 30 && /^(hi|hey|hello|hiya|good (morning|afternoon|evening)|yo)\b/.test(m)) return 'greeting';
@@ -127,8 +129,10 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
   s.replyTopic = null;
   const risk = assessRisk(message);
   if (risk === 'crisis') return CRISIS_REPLY;
-  const withSupport = (text: string) => (risk === 'concern' ? `${text} ${SUPPORT_LINE}` : text);
+  const body = medicalRisk(message) === 'maybe' ? ` ${MEDICAL_LINE}` : ''; // chest pain or breathing trouble: often panic, not always
+  const withSupport = (text: string) => `${text}${body}${risk === 'concern' ? ` ${SUPPORT_LINE}` : ''}`;
   switch (intentOf(message)) {
+    case 'medical': return MEDICAL_REPLY;
     case 'harm-others': return HARM_OTHERS;
     case 'diagnosis': return NO_DIAGNOSIS;
     case 'greeting': return at(GREETING, s.turn);
@@ -149,7 +153,7 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
     return withSupport(compose(s, top.note));
   }
   if (s.lastTopic && words <= 8) { s.replyTopic = s.lastTopic.topic; return withSupport(compose(s, s.lastTopic)); }
-  if (risk === 'concern' || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
+  if (risk === 'concern' || body || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
     return withSupport(`${at(GENERIC.reflect, s.turn)} ${at(GENERIC.question, s.turn)}`);
   }
   return at(NOT_SURE, s.turn);
