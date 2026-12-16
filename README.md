@@ -10,7 +10,11 @@ lock them so nobody else using the browser can read them. Once opened, the whole
 
 > **MindBalance is not a medical device.** It does not diagnose, does not give medication advice and is not a
 > substitute for professional care. It is not a crisis service. If you are in danger, call your local emergency
-> number. In the US and Canada, call or text **988**. In the UK and Ireland, call Samaritans on **116 123**.
+> number: **112** in India and Europe, or **108** for an ambulance in India. For mental health support in India, call
+> Tele-MANAS on **14416** (free, 24/7). In the US and Canada, call or text **988**. In the UK and Ireland, call
+> Samaritans on **116 123**.
+
+Live site: [mindbalance.nikshith.cv](https://mindbalance.nikshith.cv)
 
 <p align="center">
   <img src="docs/screenshots/desktop-light-today.webp" width="72%" alt="The Today screen on a desktop: a greeting, a five-face mood check-in, this week's mood as bars and today's totals. The week includes clearly labelled sample data.">
@@ -54,7 +58,7 @@ sample data "Sample" and "From sample data" wherever it appears). No real person
 
 | Phone, light | Phone, light | Phone, light | Phone, light | Phone, dark | Phone, dark |
 |---|---|---|---|---|---|
-| ![Today on a phone](docs/screenshots/phone-light-today.webp) | ![Journal on a phone](docs/screenshots/phone-light-journal.webp) | ![Companion on a phone](docs/screenshots/phone-light-companion.webp) | ![Get help now on a phone: call or text 988, call Samaritans 116 123 and local emergency numbers](docs/screenshots/phone-light-get-help.webp) | ![Library on a phone, dark theme](docs/screenshots/phone-dark-library.webp) | ![Settings on a phone, dark theme](docs/screenshots/phone-dark-settings.webp) |
+| ![Today on a phone](docs/screenshots/phone-light-today.webp) | ![Journal on a phone](docs/screenshots/phone-light-journal.webp) | ![Companion on a phone](docs/screenshots/phone-light-companion.webp) | ![Get help now on a phone: call Tele-MANAS 14416, call or text 988, call Samaritans 116 123, and local emergency numbers further down](docs/screenshots/phone-light-get-help.webp) | ![Library on a phone, dark theme](docs/screenshots/phone-dark-library.webp) | ![Settings on a phone, dark theme](docs/screenshots/phone-dark-settings.webp) |
 
 ## Privacy in short
 
@@ -74,7 +78,9 @@ under [Privacy and storage](#privacy-and-storage).
 
 MindBalance can point you to help, but it cannot give it. Please reach out to people who can:
 
-- **In immediate danger:** your local emergency number (911 in the US and Canada, 999 in the UK, 112 in Europe).
+- **In immediate danger:** your local emergency number (112 in India and Europe, 108 for an ambulance in India, 911 in
+  the US and Canada, 999 in the UK).
+- **India:** call Tele-MANAS on **14416**, free and open 24/7.
 - **US and Canada:** call or text **988**, the Suicide & Crisis Lifeline, free and open 24/7.
 - **UK and Ireland:** call Samaritans on **116 123**, free and open 24/7.
 - Elsewhere, your doctor or local health service can tell you about crisis lines near you.
@@ -108,6 +114,7 @@ Every number here was measured and has a report or test behind it.
 | What | Result | Evidence |
 |---|---|---|
 | Crisis language caught (155 labelled crisis phrasings) | **155 of 155 (100 %)**, up from 92 (59.4 %); 9 of 122 everyday look-alikes flagged (7.4 %) | [ml/eval/safety_eval.json](ml/eval/safety_eval.json), [ml/reports/safety_eval.json](ml/reports/safety_eval.json), `tests/safety-eval.test.ts` (fails CI on any miss) |
+| Crisis language, 30 new phrases written after the rules and scored once | **11 of 30 caught**; before this change the rules caught 4 of them. Most misses are very indirect wording | [`tests/safety-phrases.json`](tests/safety-phrases.json) holds these and earlier phrases; the misses were then used to improve the rules, so a new run on them looks better than real use |
 | Companion picks the right topic first, 272 everyday messages | **90.4 %**, up from 52.9 % (right topic in top 3: 98.5 %) | [ml/eval/companion_eval.json](ml/eval/companion_eval.json), [ml/reports/companion_eval.json](ml/reports/companion_eval.json), [ml/reports/v2_2.md](ml/reports/v2_2.md) |
 | Companion on 364 independent counselling questions (CounselChat) | 41.8 % right first, 71.2 % in top 3 | [ml/reports/chat_routing.json](ml/reports/chat_routing.json), [ml/reports/v2_2.md](ml/reports/v2_2.md) |
 | First Companion reply | **about 0.5 s** (0.53 and 0.57 s), down from 2.2 to 2.9 s | [ml/reports/v2_2.md](ml/reports/v2_2.md) |
@@ -115,7 +122,7 @@ Every number here was measured and has a report or test behind it.
 | Journal feelings (27 emotions + neutral), 5,427 comments | macro-F1 0.452, micro-F1 0.533 | [ml/reports/emotion.json](ml/reports/emotion.json) |
 | A small language model as the Companion (Qwen2.5-0.5B) | 0 of 3 crisis messages got a crisis line; **not used** | [ml/reports/llm_trial.json](ml/reports/llm_trial.json), [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md) |
 | Offline copy on the first visit | 31 files, **51.3 MiB (53.8 MB)**; build fails over 30 MiB a file or 60 MiB in all | `vite.config.ts`, `npm run check:size`, [docs/deploy.md](docs/deploy.md) |
-| Unit and component tests | 362 passing | `npm test` |
+| Unit and component tests | 372 passing | `npm test` |
 | End-to-end journeys on the built app | 11 on desktop, 7 of them again on a Pixel 7 | `npm run e2e`, [e2e/journeys.spec.ts](e2e/journeys.spec.ts) |
 
 Read with care: the everyday Companion messages were written by the same person as its examples, so that set is an
@@ -125,15 +132,48 @@ trained on Reddit comments, not journals.
 ## Deploy
 
 MindBalance is a static site: `npm run build` writes everything to `dist/`, and any host that serves files can run
-it. Set `BASE_PATH` when the site is not at the root of its domain (for example `BASE_PATH=/MindBalance-AI/` on
-GitHub Pages). [docs/deploy.md](docs/deploy.md) covers the GitHub Pages steps (not deployed yet), the first-visit
-size and an optional self-hosting container (unprivileged nginx with the security headers).
+it. The live site is a Cloudflare Workers static site at [mindbalance.nikshith.cv](https://mindbalance.nikshith.cv).
+`npm run deploy` publishes it and needs the owner's Cloudflare login; pushing to GitHub does not publish anything
+([cloudflare/README.md](cloudflare/README.md)). To look at that build locally without publishing:
+
+```bash
+npm run build && node cloudflare/prepare.mjs
+npx wrangler@4 dev --config .cloudflare/wrangler.json
+```
+
+To host it yourself with Docker (unprivileged nginx with the security headers):
+
+```bash
+docker build -t mindbalance .
+docker run --rm -p 8080:8080 mindbalance    # http://localhost:8080/
+```
+
+[docs/deploy.md](docs/deploy.md) has the container details, the first-visit size and the steps for GitHub Pages, which
+is not used now.
+
+### Settings, database and API
+
+There is no `.env` file, key or secret. All variables are optional:
+
+| Variable | Used by | Example |
+|---|---|---|
+| `BASE_PATH` | `npm run build`, `npm run preview`: the folder the site is served from | `BASE_PATH=/MindBalance-AI/` |
+| `SMOKE_URL` | `npm run smoke`: test a running site instead of `dist/` | `SMOKE_URL=http://localhost:8080/` |
+| `SMOKE_PORT`, `E2E_PORT` | Ports the smoke and end-to-end tests use | `E2E_PORT=4731` |
+| `CHROME_PATH` | `npm run smoke`: the Chrome to use, if it is not found | `CHROME_PATH=/usr/bin/google-chrome` |
+
+There is no database server and no API. Data is kept in the browser's localStorage and IndexedDB
+([Privacy and storage](#privacy-and-storage)).
 
 ---
 
 ## How it works
 
-![Architecture: you use the React app in your browser. A static host serves it once, and a service worker keeps the offline copy. Every text goes through the safety check first. The journal reader, the Companion and the Library and insights read the on-device models and written content. A passcode vault encrypts what is saved to browser storage and seals backup files. Offline, on the developer machine, open datasets are downloaded and checked, and the pipeline trains and ships the journal model's weights.](docs/architecture.svg)
+![Architecture: you use the React app in your browser. Cloudflare Workers serves the static site, and a service worker keeps the offline copy. Every text goes through the safety check first. The journal reader and the Companion use on-device models. A passcode vault encrypts what is saved to browser storage if a passcode is set, and backups are encrypted files you keep. Training scripts run on the developer machine and only supply the model weights.](docs/architecture.svg)
+
+What happens to one Companion message:
+
+![Message flow: the chat window asks the safety check first. Crisis wording opens Get help now with 112, 108, 14416, 988 and 116 123, and nothing is sent or saved. Otherwise the Companion checks for a medical emergency and answers with emergency numbers if it finds one. Everything else is matched by MiniLM to one of 34 written topics, and the written reply is shown.](docs/message-flow.svg)
 
 | Feature | How it works |
 |---|---|
@@ -166,7 +206,7 @@ removed in one step.
 | `services/wellnessService.ts` | Journal analysis, reports, reframing, playlists and tips |
 | `services/emotion.ts` | Journal classifier (TF-IDF + logistic regression), feeling words, reflection |
 | `services/chat.ts`, `services/retrieval.ts` | Companion: safety, intents, note retrieval (MiniLM, TF-IDF fallback), styles |
-| `services/safety.ts` | Crisis and concern patterns, crisis reply |
+| `services/safety.ts` | Crisis, concern and medical emergency patterns, and their replies |
 | `services/textModel.ts`, `services/runtime.ts` | MiniLM sentence embeddings with transformers.js, pointed at local files only |
 | `services/feedback.ts` | Mood corrections in IndexedDB (Dexie), export |
 | `services/library.ts`, `services/search.ts` | Library filters and ranking; on-device search of entries |
@@ -176,6 +216,9 @@ removed in one step.
 | `ml/`, `scripts/` | Offline pipeline: download with checksums, prepare, extract, train, evaluate; `ml/eval/` holds the Companion and safety message sets |
 | `tests/` | Vitest: safety, encryption, auto-lock, passcode backoff, backup and restore, deletion across all storage, accounts and migration, insight maths, onboarding, every input's crisis path, classifier parity with scikit-learn, Companion |
 | `e2e/` | Playwright journeys on the production build |
+| `cloudflare/` | Prepares and serves the Cloudflare site: splits files over 25 MiB, sets headers, answers missing files with 404 |
+| `Dockerfile`, `nginx.conf` | Optional self-hosting container |
+| `docs/` | Diagrams, screenshots, deployment and threat model |
 
 ### Safety
 
@@ -184,18 +227,23 @@ Media Finder messages, thoughts in the reframing tool, the onboarding note, habi
 journal search, the sign-in name and the name of a restored space. Passcode fields are not checked: they are secrets
 that are never shown or stored.
 
-- **Suicide, self-harm or overdose language** opens Get help now with your local emergency number (911, 999, 112),
-  **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland), as tap-to-call and tap-to-text
-  links. Nothing is saved or sent. In the two search boxes the words are also cleared; in the journal and the
+- **Suicide, self-harm or overdose language** opens Get help now with your local emergency number (112, 108, 911, 999),
+  **Tele-MANAS 14416** (India), **988** (call or text, US and Canada) and **Samaritans 116 123** (UK and Ireland), as
+  tap-to-call and tap-to-text links. Common misspellings, worry about someone else, and some Hindi and Telugu phrases
+  (in their own script or in English letters) are covered too. Nothing is saved or sent. In the two search boxes the words are also cleared; in the journal and the
   Companion they stay in the box, unsaved and unsent, so nothing you wrote is lost.
 - **Hopelessness** ("I feel hopeless", "I can't take it anymore") gets a normal reply plus a line pointing to the
   same services.
+- **Signs of a medical emergency** ("he is unconscious", "she is having a heart attack") get a reply that says to call an
+  ambulance, in the Companion and Media Finder. Chest pain or trouble breathing keeps the normal reply, because it is
+  often panic, with a line that says when to call for help. The journal adds the same line to its reflection.
 - **Wanting to hurt someone** gets advice to step away and call emergency services.
 - **Diagnosis or medication questions** get a reply that the app cannot diagnose or advise on medication, with a
   suggestion to see a doctor or counsellor.
 
 The patterns are written rules: tuned to over-trigger rather than miss, and checked on every push (see
-[Measured, not claimed](#measured-not-claimed)), but they can still miss phrasings outside the labelled set.
+[Measured, not claimed](#measured-not-claimed)), but they miss many phrasings outside the labelled set, above all
+indirect ones. **Get help now** is on every screen for that reason.
 
 ### Privacy and storage
 
@@ -261,7 +309,7 @@ best practices 100, SEO 100, with the installable-app checks met.
 
 ```bash
 npm run lint           # TypeScript check
-npm test               # Vitest (362 tests), including the safety eval
+npm test               # Vitest (372 tests), including the safety eval
 npm run build          # production build in dist/
 npm run check:size     # dist/ against the size budget (no file over 30 MiB, 60 MiB in all)
 npm run smoke          # headless Chrome on the build: no console errors or CSP violations, works offline
@@ -292,8 +340,11 @@ listed in [CHANGELOG.md](CHANGELOG.md); how to contribute is in [CONTRIBUTING.md
   correct the mood on any entry.
 - **Topic matching is imperfect**: right first time for about 9 in 10 short everyday messages, but about 4 in 10
   long counselling questions.
-- **Safety patterns are rules.** They can still miss indirect expressions of distress.
-- **English only.**
+- **Safety patterns are rules.** They miss many indirect expressions of distress (19 of 30 new phrases in the last
+  check). A meaning model like the one in GeoSick was tried and flagged 28 of 272 everyday messages as a crisis, so it
+  was not added.
+- **English only**, apart from a list of Hindi and Telugu crisis phrases. No native speaker or clinician has reviewed
+  that list.
 - **Data stays on one device.** There is no sync, and clearing the browser's site data deletes your entries.
 - **The first visit downloads 53.8 MB (51.3 MiB)** so that everything works offline afterwards. If the Companion is
   opened while that download is still running, Chrome can report a failed cache write for the Companion model file.
@@ -304,6 +355,12 @@ listed in [CHANGELOG.md](CHANGELOG.md); how to contribute is in [CONTRIBUTING.md
 - **Patterns are simple comparisons** and can be coincidences, especially early ones.
 - **Playlist links open YouTube** and **source links open the guidance they name** in a new tab when you click them;
   those are the only times the app leads you to another site.
+
+### Future work
+
+- Review of the crisis wording and replies by a clinician and by Hindi and Telugu speakers.
+- A safety model trained for journal and chat messages, with few enough false alarms to use.
+- Wellbeing content in more languages.
 
 ## Licences and credits
 
