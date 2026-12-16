@@ -9,11 +9,13 @@ tagged releases yet.
 ### Added
 - Indian numbers in Get help now and in every crisis message: Tele-MANAS 14416, 112, and 108 for an ambulance.
 - Replies to signs of a medical emergency in the Companion, Media Finder and journal.
+- A meaning check that adds the helpline numbers to replies when crisis wording is indirect.
 - Crisis phrases in Hindi and Telugu, common misspellings and worry about someone else.
 - `docs/message-flow.svg`, and a current `docs/architecture.svg`.
 
 ### Fixed
 - Many crisis phrases that were missed before. The README gives the measured results and what is still missed.
+- The first visit no longer downloads the text model twice at once, which made Chrome drop one of the downloads.
 - The Cloudflare site answers missing files with 404 instead of the app page.
 - README and `docs/deploy.md` no longer say the app is not deployed.
 
