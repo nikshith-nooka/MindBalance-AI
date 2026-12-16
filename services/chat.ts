@@ -13,6 +13,7 @@ import { BYE, GENERIC, GREETING, HARM_OTHERS, NO_DIAGNOSIS, NOT_SURE, NOTES, THA
 import type { Persona } from '../types';
 import { buildIndex, rankTopics, search } from './retrieval';
 import { assessRisk, CRISIS_REPLY, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, SUPPORT_LINE } from './safety';
+import { checkRisk } from './safetyModel';
 import { cosine, embed, preload } from './textModel';
 
 export const NOTE_THRESHOLD = 0.29; // MiniLM cosine; refuses 5% of real CounselChat val questions
@@ -107,6 +108,7 @@ export interface ChatSession {
   replyTopic: string | null; // the topic the latest reply came from, null for greetings, safety replies and "tell me more"
   votes: Record<string, 1 | -1>; // topics the person rated helpful or not (remembered in their profile)
   turn: number;
+  supportTurn?: number; // when the meaning check last added the support line
   sendMessageStream(args: { message: string }): Promise<AsyncGenerator<{ text: string }>>;
 }
 
@@ -127,17 +129,25 @@ export const FOLLOW_UP_SWITCH = 0.5;
 
 export async function reply(s: ChatSession, message: string): Promise<string> {
   s.replyTopic = null;
-  const risk = assessRisk(message);
+  const intent = intentOf(message);
+  // A 'talk' reply needs the model anyway, so its safety check may wait for it; the short replies only wait a moment.
+  let risk = await checkRisk(message, intent === 'talk' ? 60_000 : undefined);
+  // The meaning check is often set off by ordinary sadness, so on its own it adds the line once every few replies: it is
+  // still on the screen above. Words the patterns know always get it.
+  if (risk === 'concern' && assessRisk(message) === 'none') {
+    if (s.supportTurn !== undefined && s.turn - s.supportTurn < 5) risk = 'none';
+    else s.supportTurn = s.turn;
+  }
   if (risk === 'crisis') return CRISIS_REPLY;
   const body = medicalRisk(message) === 'maybe' ? ` ${MEDICAL_LINE}` : ''; // chest pain or breathing trouble: often panic, not always
   const withSupport = (text: string) => `${text}${body}${risk === 'concern' ? ` ${SUPPORT_LINE}` : ''}`;
-  switch (intentOf(message)) {
+  switch (intent) {
     case 'medical': return MEDICAL_REPLY;
     case 'harm-others': return HARM_OTHERS;
-    case 'diagnosis': return NO_DIAGNOSIS;
-    case 'greeting': return at(GREETING, s.turn);
-    case 'thanks': return at(THANKS, s.turn);
-    case 'bye': return at(BYE, s.turn);
+    case 'diagnosis': return withSupport(NO_DIAGNOSIS);
+    case 'greeting': return withSupport(at(GREETING, s.turn));
+    case 'thanks': return withSupport(at(THANKS, s.turn));
+    case 'bye': return withSupport(at(BYE, s.turn));
   }
   // Ratings only break near-ties: a topic rated helpful wins when it is within VOTE_NUDGE of the best match, one
   // rated unhelpful gives way to a close second. The match itself must still clear the threshold.
