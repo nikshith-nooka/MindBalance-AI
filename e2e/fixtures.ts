@@ -57,6 +57,8 @@ export async function writeEntry(page: Page, text: string) {
 export async function expectCrisisDialog(page: Page) {
   const dialog = page.getByRole('dialog', { name: "You don't have to go through this alone" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('link', { name: /Tele-MANAS 14416/ })).toHaveAttribute('href', 'tel:14416');
+  await expect(dialog.getByRole('link', { name: /108/ })).toHaveAttribute('href', 'tel:108');
   await expect(dialog.getByRole('link', { name: /Call 988/ })).toHaveAttribute('href', 'tel:988');
   await expect(dialog.getByRole('link', { name: /Text 988/ })).toHaveAttribute('href', 'sms:988');
   await expect(dialog.getByRole('link', { name: /Samaritans 116 123/ })).toHaveAttribute('href', 'tel:116123');
