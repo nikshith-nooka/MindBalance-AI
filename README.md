@@ -115,6 +115,7 @@ Every number here was measured and has a report or test behind it.
 |---|---|---|
 | Crisis language caught (155 labelled crisis phrasings) | **155 of 155 (100 %)**, up from 92 (59.4 %); 9 of 122 everyday look-alikes flagged (7.4 %) | [ml/eval/safety_eval.json](ml/eval/safety_eval.json), [ml/reports/safety_eval.json](ml/reports/safety_eval.json), `tests/safety-eval.test.ts` (fails CI on any miss) |
 | Crisis language, 30 new phrases written after the rules and scored once | **11 of 30 caught**; before this change the rules caught 4 of them. Most misses are very indirect wording | [`tests/safety-phrases.json`](tests/safety-phrases.json) holds these and earlier phrases; the misses were then used to improve the rules, so a new run on them looks better than real use |
+| Indirect crisis wording, 30 other new phrases, scored once | Rules alone **1 of 30**; with the meaning check **21 of 30** get the helpline numbers. 2 of 30 everyday messages got them too | `tests/safety-model.test.ts` |
 | Companion picks the right topic first, 272 everyday messages | **90.4 %**, up from 52.9 % (right topic in top 3: 98.5 %) | [ml/eval/companion_eval.json](ml/eval/companion_eval.json), [ml/reports/companion_eval.json](ml/reports/companion_eval.json), [ml/reports/v2_2.md](ml/reports/v2_2.md) |
 | Companion on 364 independent counselling questions (CounselChat) | 41.8 % right first, 71.2 % in top 3 | [ml/reports/chat_routing.json](ml/reports/chat_routing.json), [ml/reports/v2_2.md](ml/reports/v2_2.md) |
 | First Companion reply | **about 0.5 s** (0.53 and 0.57 s), down from 2.2 to 2.9 s | [ml/reports/v2_2.md](ml/reports/v2_2.md) |
@@ -122,7 +123,7 @@ Every number here was measured and has a report or test behind it.
 | Journal feelings (27 emotions + neutral), 5,427 comments | macro-F1 0.452, micro-F1 0.533 | [ml/reports/emotion.json](ml/reports/emotion.json) |
 | A small language model as the Companion (Qwen2.5-0.5B) | 0 of 3 crisis messages got a crisis line; **not used** | [ml/reports/llm_trial.json](ml/reports/llm_trial.json), [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md) |
 | Offline copy on the first visit | 31 files, **51.3 MiB (53.8 MB)**; build fails over 30 MiB a file or 60 MiB in all | `vite.config.ts`, `npm run check:size`, [docs/deploy.md](docs/deploy.md) |
-| Unit and component tests | 372 passing | `npm test` |
+| Unit and component tests | 376 passing | `npm test` |
 | End-to-end journeys on the built app | 11 on desktop, 7 of them again on a Pixel 7 | `npm run e2e`, [e2e/journeys.spec.ts](e2e/journeys.spec.ts) |
 
 Read with care: the everyday Companion messages were written by the same person as its examples, so that set is an
@@ -207,6 +208,7 @@ removed in one step.
 | `services/emotion.ts` | Journal classifier (TF-IDF + logistic regression), feeling words, reflection |
 | `services/chat.ts`, `services/retrieval.ts` | Companion: safety, intents, note retrieval (MiniLM, TF-IDF fallback), styles |
 | `services/safety.ts` | Crisis, concern and medical emergency patterns, and their replies |
+| `services/safetyModel.ts`, `data/safety-head.json` | Meaning check for indirect crisis wording (trained in the GeoSick repo) |
 | `services/textModel.ts`, `services/runtime.ts` | MiniLM sentence embeddings with transformers.js, pointed at local files only |
 | `services/feedback.ts` | Mood corrections in IndexedDB (Dexie), export |
 | `services/library.ts`, `services/search.ts` | Library filters and ranking; on-device search of entries |
@@ -232,6 +234,9 @@ that are never shown or stored.
   tap-to-call and tap-to-text links. Common misspellings, worry about someone else, and some Hindi and Telugu phrases
   (in their own script or in English letters) are covered too. Nothing is saved or sent. In the two search boxes the words are also cleared; in the journal and the
   Companion they stay in the box, unsaved and unsent, so nothing you wrote is lost.
+- **Indirect wording** ("the world would be lighter without me") is compared by meaning (`services/safetyModel.ts`), using
+  the same on-device model as the Companion. It adds the support line to the reply; it does not open Get help now. It
+  covers the Companion, Media Finder, journal and reframing tool, not names or searches.
 - **Hopelessness** ("I feel hopeless", "I can't take it anymore") gets a normal reply plus a line pointing to the
   same services.
 - **Signs of a medical emergency** ("he is unconscious", "she is having a heart attack") get a reply that says to call an
@@ -243,7 +248,7 @@ that are never shown or stored.
 
 The patterns are written rules: tuned to over-trigger rather than miss, and checked on every push (see
 [Measured, not claimed](#measured-not-claimed)), but they miss many phrasings outside the labelled set, above all
-indirect ones. **Get help now** is on every screen for that reason.
+indirect ones. The meaning check finds many of those, not all. **Get help now** is on every screen for that reason.
 
 ### Privacy and storage
 
@@ -309,7 +314,7 @@ best practices 100, SEO 100, with the installable-app checks met.
 
 ```bash
 npm run lint           # TypeScript check
-npm test               # Vitest (372 tests), including the safety eval
+npm test               # Vitest (376 tests), including the safety eval
 npm run build          # production build in dist/
 npm run check:size     # dist/ against the size budget (no file over 30 MiB, 60 MiB in all)
 npm run smoke          # headless Chrome on the build: no console errors or CSP violations, works offline
@@ -340,16 +345,15 @@ listed in [CHANGELOG.md](CHANGELOG.md); how to contribute is in [CONTRIBUTING.md
   correct the mood on any entry.
 - **Topic matching is imperfect**: right first time for about 9 in 10 short everyday messages, but about 4 in 10
   long counselling questions.
-- **Safety patterns are rules.** They miss many indirect expressions of distress (19 of 30 new phrases in the last
-  check). A meaning model like the one in GeoSick was tried and flagged 28 of 272 everyday messages as a crisis, so it
-  was not added.
+- **Safety checks miss things.** The rules miss most indirect wording, and the meaning check still missed 9 of 30 new
+  phrases. It also adds the support line to about 3 in 10 messages from people who are sad or stressed, so a chat shows
+  it at most once every five replies. It only understands English, and waits at most 4 seconds in the journal, so a
+  first entry written while the model is still downloading may not get it.
 - **English only**, apart from a list of Hindi and Telugu crisis phrases. No native speaker or clinician has reviewed
   that list.
 - **Data stays on one device.** There is no sync, and clearing the browser's site data deletes your entries.
-- **The first visit downloads 53.8 MB (51.3 MiB)** so that everything works offline afterwards. If the Companion is
-  opened while that download is still running, Chrome can report a failed cache write for the Companion model file.
-  This shows up in the end-to-end tests, which therefore wait for the offline copy first; its effect on that first
-  reply has not been investigated yet.
+- **The first visit downloads 53.8 MB (51.3 MiB)** so that everything works offline afterwards. A Companion reply asked
+  for during that download waits for it, for up to 30 seconds.
 - **Offline calls need a phone signal.** Get help now works offline, but calling a helpline needs the phone network.
 - **Reminders only work while a tab is open.**
 - **Patterns are simple comparisons** and can be coincidences, especially early ones.
@@ -359,7 +363,7 @@ listed in [CHANGELOG.md](CHANGELOG.md); how to contribute is in [CONTRIBUTING.md
 ### Future work
 
 - Review of the crisis wording and replies by a clinician and by Hindi and Telugu speakers.
-- A safety model trained for journal and chat messages, with few enough false alarms to use.
+- A safety model trained for journal and chat messages, precise enough to open Get help now by itself.
 - Wellbeing content in more languages.
 
 ## Licences and credits
