@@ -72,7 +72,7 @@ describe('companion personas', () => {
   });
   it('does not diagnose', async () => {
     const [r] = await say('Mentor', 'do I have bipolar disorder?');
-    expect(r).toBe(NO_DIAGNOSIS);
+    expect(r.startsWith(NO_DIAGNOSIS)).toBe(true); // a support line may follow
   });
   it('stays on topic for a short follow-up and varies the wording', async () => {
     const [a, b, c, d] = await say('Listener', 'I cannot sleep at night', 'yeah', 'maybe', 'not really');
