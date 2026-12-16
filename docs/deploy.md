@@ -1,11 +1,12 @@
 # Deploying MindBalance AI
 
 MindBalance is a static site: `npm run build` writes everything to `dist/`, and any host that serves files can run
-it. There is no server, database or secret to set up. This page covers GitHub Pages (the planned host) and an
-optional self-hosted container.
+it. There is no server, database or secret to set up.
 
-**Status: not deployed.** The repository has no deploy workflow and no Pages settings yet. Steps marked
-**[You]** are done by the repository owner in GitHub. Everything else is already in the repository.
+**Status: live on Cloudflare** at https://mindbalance.nikshith.cv, published by hand with `npm run deploy`. Those steps
+are in [cloudflare/README.md](../cloudflare/README.md). This page covers two other ways to host it: GitHub Pages (not
+set up: no deploy workflow or Pages settings) and a self-hosted container. Steps marked **[You]** are done by the
+repository owner in GitHub.
 
 ## What a visitor downloads
 
