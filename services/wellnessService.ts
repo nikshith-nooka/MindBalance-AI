@@ -5,7 +5,8 @@
 import { GENERAL_REFRAMES, PLAYLISTS, PROMPTS, TIPS, TRAPS, type Playlist } from '../data/wellness';
 import type { FullJournalEntry, LifestyleLog, LogEntry, Mood, MoodCheckIn, YouTubePlaylist } from '../types';
 import { score } from './emotion';
-import { assessRisk, CRISIS_REPLY, MEDICAL_REPLY, SUPPORT_LINE } from './safety';
+import { CRISIS_REPLY, MEDICAL_REPLY, SUPPORT_LINE } from './safety';
+import { checkRisk } from './safetyModel';
 import { intentOf } from './chat';
 import { HARM_OTHERS, NO_DIAGNOSIS } from '../data/notes';
 
@@ -97,7 +98,7 @@ export async function generateWellnessReport(entries: LogEntry[]): Promise<strin
 
 /** Two or three gentler perspectives on a negative thought, based on the thinking traps it shows. */
 export async function reframeNegativeThought(thought: string): Promise<string> {
-  const risk = assessRisk(thought);
+  const risk = await checkRisk(thought);
   if (risk === 'crisis') return CRISIS_REPLY;
   const t = thought.toLowerCase().replace(/[‘’]/g, "'");
   const found = TRAPS.filter(trap => trap.patterns.some(re => re.test(t)));
@@ -141,12 +142,12 @@ export async function getChatYouTubeRecommendations(message: string): Promise<Yo
  * the companion gives, and hopelessness gets the playlists plus the support line.
  */
 export async function mediaFinderReply(message: string): Promise<{ playlists: YouTubePlaylist[]; text?: string }> {
-  const risk = assessRisk(message);
+  const risk = await checkRisk(message);
   if (risk === 'crisis') return { playlists: [], text: CRISIS_REPLY };
   const intent = intentOf(message);
   if (intent === 'medical') return { playlists: [], text: MEDICAL_REPLY };
   if (intent === 'harm-others') return { playlists: [], text: HARM_OTHERS };
-  if (intent === 'diagnosis') return { playlists: [], text: NO_DIAGNOSIS };
+  if (intent === 'diagnosis') return { playlists: [], text: risk === 'concern' ? `${NO_DIAGNOSIS} ${SUPPORT_LINE}` : NO_DIAGNOSIS };
   const playlists = await getChatYouTubeRecommendations(message);
   return risk === 'concern' ? { playlists, text: SUPPORT_LINE } : { playlists };
 }
