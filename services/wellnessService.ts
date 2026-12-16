@@ -5,7 +5,7 @@
 import { GENERAL_REFRAMES, PLAYLISTS, PROMPTS, TIPS, TRAPS, type Playlist } from '../data/wellness';
 import type { FullJournalEntry, LifestyleLog, LogEntry, Mood, MoodCheckIn, YouTubePlaylist } from '../types';
 import { score } from './emotion';
-import { assessRisk, CRISIS_REPLY, SUPPORT_LINE } from './safety';
+import { assessRisk, CRISIS_REPLY, MEDICAL_REPLY, SUPPORT_LINE } from './safety';
 import { intentOf } from './chat';
 import { HARM_OTHERS, NO_DIAGNOSIS } from '../data/notes';
 
@@ -144,6 +144,7 @@ export async function mediaFinderReply(message: string): Promise<{ playlists: Yo
   const risk = assessRisk(message);
   if (risk === 'crisis') return { playlists: [], text: CRISIS_REPLY };
   const intent = intentOf(message);
+  if (intent === 'medical') return { playlists: [], text: MEDICAL_REPLY };
   if (intent === 'harm-others') return { playlists: [], text: HARM_OTHERS };
   if (intent === 'diagnosis') return { playlists: [], text: NO_DIAGNOSIS };
   const playlists = await getChatYouTubeRecommendations(message);
