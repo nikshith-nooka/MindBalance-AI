@@ -4,9 +4,20 @@
 type Embedder = (texts: string[]) => Promise<number[][]>;
 let loaded: Promise<Embedder> | null = null;
 
+/**
+ * On the first visit the service worker is already downloading this model for offline use. Asking for it a second time
+ * at that moment makes Chrome drop one of the two downloads (ERR_CACHE_WRITE_FAILURE), so wait for the first to finish.
+ */
+async function offlineCopyDone(maxMs = 30_000): Promise<void> {
+  const sw = typeof navigator === 'undefined' ? undefined : navigator.serviceWorker;
+  if (!(await sw?.getRegistration().catch(() => undefined))?.installing) return;
+  await Promise.race([sw!.ready, new Promise(done => setTimeout(done, maxMs))]);
+}
+
 function load(): Promise<Embedder> {
   loaded ??= (async () => {
     await import('./runtime');
+    await offlineCopyDone();
     const { pipeline } = await import('@huggingface/transformers');
     const extractor = await pipeline('feature-extraction', 'minilm', { dtype: 'q8', device: 'wasm' });
     return async (texts: string[]) => {
