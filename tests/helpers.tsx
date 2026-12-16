@@ -55,7 +55,7 @@ export const button = (root: ParentNode, name: string | RegExp) =>
 
 export const crisisOpen = () => {
   const d = document.querySelector('dialog[open]');
-  return !!d && /988/.test(d.textContent ?? '') && /116 123/.test(d.textContent ?? '');
+  return !!d && /14416/.test(d.textContent ?? '') && /988/.test(d.textContent ?? '') && /116 123/.test(d.textContent ?? '');
 };
 
 export const settle = (ms = 30) => act(() => new Promise(r => setTimeout(r, ms)));
