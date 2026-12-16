@@ -4,7 +4,7 @@
 // public/models/emotion-heads.json (600 kB). featurise() reproduces scikit-learn's TfidfVectorizer exactly;
 // tests/emotion.test.ts checks it against numbers written by the training script.
 import type { FullJournalEntry, Mood } from '../types';
-import { assessRisk, SUPPORT_LINE } from './safety';
+import { assessRisk, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, SUPPORT_LINE } from './safety';
 
 interface Head { labels: string[]; q: string; scale: number[]; b: number[]; threshold?: number[] }
 export interface Heads { vocab: string[]; idf: number[]; emotion: Head; mood: Head }
@@ -170,5 +170,7 @@ export async function analyzeJournalEntry(text: string): Promise<Omit<FullJourna
   const sides = new Set(emotions.map(e => FEELING_WORDS[e]).filter(Boolean));
   const closing = mood === 'Neutral' && sides.size === 2 ? MIXED : CLOSING[mood];
   const close = risk !== 'none' ? SUPPORT_LINE : closing[hash(text) % closing.length];
-  return { summary: `${lead}${quote} ${close}`, mood, emotions };
+  const risky = medicalRisk(text);
+  const medical = risky ? ` ${risky === 'emergency' ? MEDICAL_REPLY : MEDICAL_LINE}` : '';
+  return { summary: `${lead}${quote} ${close}${medical}`, mood, emotions };
 }
