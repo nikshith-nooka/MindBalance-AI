@@ -67,7 +67,6 @@ test('crisis language opens Get help now from the journal, the companion and bot
   await expectCrisisDialog(page);
   await expect(page.locator('#journal-search')).toHaveValue('');
 
-  await waitForOfflineCache(page); // see the Companion test: avoids the first-visit model download race
   await go(page, 'companion');
   await page.locator('#chat-input').fill(CRISIS);
   await page.getByRole('button', { name: 'Send' }).click();
@@ -87,10 +86,7 @@ test('crisis language opens Get help now from the journal, the companion and bot
 test('the Companion replies with the on-device model @key', async ({ page }) => {
   test.setTimeout(240_000);
   await createSpace(page, 'Eli');
-  // As a returning visitor: the offline copy is complete first. While the service worker is still caching the 23 MB
-  // model on a first visit, Chromium can log ERR_CACHE_WRITE_FAILURE for model_quantized.onnx when the Companion
-  // fetches the same file at the same time (a known open issue, see the README limitations).
-  await waitForOfflineCache(page);
+  // On a first visit, while the service worker is still saving the 23 MB model: the app must not fetch it a second time.
   await go(page, 'companion');
   await page.locator('#chat-input').fill('I cannot sleep because work keeps me worried');
   await page.getByRole('button', { name: 'Send' }).click();
