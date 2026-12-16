@@ -13,15 +13,18 @@ interface SafetyValue {
 
 const Ctx = createContext<SafetyValue | null>(null);
 
+// Numbers checked in December 2026: 14416 (Press Information Bureau and DGHS), 108 (National Health Mission), 112 (national emergency number).
 const LINES = [
+  { href: 'tel:14416', label: 'Call Tele-MANAS 14416', where: 'India, free, 24/7', icon: 'phone' as const },
   { href: 'tel:988', label: 'Call 988', where: 'US and Canada, 24/7', icon: 'phone' as const },
   { href: 'sms:988', label: 'Text 988', where: 'US and Canada, 24/7', icon: 'message' as const },
   { href: 'tel:116123', label: 'Call Samaritans 116 123', where: 'UK and Ireland, 24/7', icon: 'phone' as const },
 ];
 const EMERGENCY = [
+  { href: 'tel:112', label: '112', where: 'India and Europe' },
+  { href: 'tel:108', label: '108', where: 'Ambulance, India' },
   { href: 'tel:911', label: '911', where: 'US and Canada' },
   { href: 'tel:999', label: '999', where: 'UK' },
-  { href: 'tel:112', label: '112', where: 'Europe' },
 ];
 
 export const CrisisContent: React.FC = () => (
