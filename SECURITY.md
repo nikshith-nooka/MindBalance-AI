@@ -50,5 +50,6 @@ Out of scope:
 What the app protects, against whom, and where that stops is written up in the threat model:
 [docs/security.md](docs/security.md).
 
-MindBalance AI is not a crisis service. If you are in danger, call your local emergency number. In the US and
-Canada, call or text 988. In the UK and Ireland, call Samaritans on 116 123.
+MindBalance AI is not a crisis service. If you are in danger, call your local emergency number (112 in
+India and Europe, 108 for an ambulance in India). In India, call Tele-MANAS on 14416. In the US and Canada, call or
+text 988. In the UK and Ireland, call Samaritans on 116 123.
