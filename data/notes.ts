@@ -457,7 +457,7 @@ export const NOTES: Note[] = [
       'Your safety matters. Thank you for telling me.',
     ],
     step: [
-      'If you are in danger right now, please call your local emergency number. In the US, the National Domestic Violence Hotline is 1-800-799-7233, any time.',
+      'If you are in danger right now, please call your local emergency number. In India, the emergency number is 112 and the helpline for women is 181. In the US, the National Domestic Violence Hotline is 1-800-799-7233, any time.',
       'If it is safe, think about one person or place you could go to, and keep your phone charged and nearby.',
     ],
     question: [
@@ -760,4 +760,4 @@ export const GENERIC = {
 export const NO_DIAGNOSIS =
   'I cannot diagnose conditions or give advice about medication, and I would not want to guess about something so important. A doctor, psychologist or counsellor can talk this through with you properly. In the meantime, I am happy to listen. What has been going on that made you wonder?';
 export const HARM_OTHERS =
-  'It sounds like you are feeling a lot of anger or pain right now. If you feel you might hurt someone, please step away from the situation and call your local emergency number (911 in the US and Canada, 999 in the UK, 112 in the EU). Talking to a doctor or counsellor can help with these feelings too.';
+  'It sounds like you are feeling a lot of anger or pain right now. If you feel you might hurt someone, please step away from the situation and call your local emergency number (112 in India and the EU, 911 in the US and Canada, 999 in the UK). Talking to a doctor or counsellor can help with these feelings too.';
