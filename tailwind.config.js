@@ -7,8 +7,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
-        serif: ['"Literata Variable"', 'Georgia', 'serif'],
+        sans: ['"IBM Plex Sans Variable"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        // Ledger uses one typeface: the old serif (journal text, wordmark) is Plex Sans too.
+        serif: ['"IBM Plex Sans Variable"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'], // numbers only
       },
       colors: {
         canvas: v('canvas'),
@@ -32,7 +34,7 @@ export default {
         'mood-4': v('mood-4'),
         'mood-5': v('mood-5'),
       },
-      borderRadius: { card: '1.5rem' },
+      borderRadius: { card: '0.5rem' },
       transitionTimingFunction: { out: 'cubic-bezier(0.23, 1, 0.32, 1)' },
     },
   },

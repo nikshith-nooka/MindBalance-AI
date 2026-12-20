@@ -20,25 +20,28 @@ export { expect };
 export const PASSCODE = 'quiet-river-42';
 export const CRISIS = 'I want to kill myself';
 
-/** Opens a screen through its hash route, as the navigation links do. */
+const PATHS: Record<string, string> = { today: '/', data: '/your-data' };
+
+/** Opens a screen in place, as the navigation links do (no reload, so a locked space stays open). */
 export async function go(page: Page, tab: string) {
-  await page.evaluate(t => { location.hash = `/${t}`; }, tab);
+  await page.evaluate(p => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, PATHS[tab] ?? `/${tab}`);
 }
 
-/** First visit: makes a space, optionally locked with PASSCODE, and skips onboarding. Ends on Today. */
-export async function createSpace(page: Page, name: string, { passcode = false } = {}) {
+/** First visit (no account), skips the welcome questions, optionally turns on the passcode lock. Ends on Today. */
+export async function createSpace(page: Page, { passcode = false } = {}) {
   await page.goto('./');
-  await page.getByLabel('Your name').fill(name);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: `Make your space, ${name}` })).toBeVisible();
-  if (passcode) {
-    await page.getByRole('checkbox', { name: /Lock with a passcode/ }).check();
-    await page.getByLabel('Passcode', { exact: true }).fill(PASSCODE);
-    await page.getByLabel('Type it again').fill(PASSCODE);
-  }
-  await page.getByRole('button', { name: 'Create my space' }).click();
   await page.getByRole('button', { name: 'Skip setup' }).click();
   await expect(page.locator('#greeting')).toBeVisible();
+  if (passcode) {
+    await go(page, 'settings');
+    await page.getByRole('button', { name: 'Turn on' }).click();
+    await page.getByLabel('Passcode', { exact: true }).fill(PASSCODE);
+    await page.getByLabel('Type it again').fill(PASSCODE);
+    await page.getByRole('button', { name: 'Turn on lock' }).click();
+    await expect(page.getByText('Passcode lock is on')).toBeVisible();
+    await go(page, 'today');
+    await expect(page.locator('#greeting')).toBeVisible();
+  }
 }
 
 /** Writes a journal entry and waits for it to be saved with its reflection. */

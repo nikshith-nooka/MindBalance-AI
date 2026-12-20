@@ -13,7 +13,7 @@ const HelpedCard: React.FC<{ action?: React.ReactNode }> = ({ action }) => {
   const s = useMemo(() => suggestions(data.entries, data.habits, data.profile), [data.entries, data.habits, data.profile]);
   return (
     <Card title="Things that seemed to help you" action={action}
-      description={<><span className="inline-block rounded-full bg-accent-soft text-ink text-xs font-semibold px-2.5 py-0.5 mr-2 align-middle">{SOURCE[s.source]}</span>{s.note}</>}>
+      description={<><span className="inline-block rounded-md bg-accent-soft text-ink text-xs font-semibold px-2.5 py-0.5 mr-2 align-middle">{SOURCE[s.source]}</span>{s.note}</>}>
       <SourceNote source="ratings" className="mb-3" />
       <ul className="grid sm:grid-cols-2 gap-3">
         {s.items.map(i => (

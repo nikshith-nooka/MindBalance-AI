@@ -10,7 +10,7 @@ const ChartTooltip = ({ active, payload }: { active?: boolean; payload?: { paylo
   const d = active && payload?.[0]?.payload;
   if (!d || d.score === null) return null;
   return (
-    <div className="rounded-2xl px-3 py-2 text-sm shadow-lg border border-line" style={{ background: 'rgb(var(--surface))' }}>
+    <div className="rounded-lg px-3 py-2 text-sm shadow-lg border border-line" style={{ background: 'rgb(var(--surface))' }}>
       <p className="font-semibold text-ink">{new Date(`${d.date}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
       <p className="text-ink-2">{LABEL(d.score)}, {d.score} out of 5, from {d.count} {d.count === 1 ? 'log' : 'logs'}</p>
     </div>

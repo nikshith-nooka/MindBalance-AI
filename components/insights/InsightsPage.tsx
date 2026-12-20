@@ -46,7 +46,7 @@ const InsightsPage: React.FC = () => {
       </header>
 
       {hasSample(entries) && (
-        <div className="glass rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3" role="status">
+        <div className="glass rounded-lg px-5 py-4 flex flex-wrap items-center justify-between gap-3" role="status">
           <p className="text-ink"><span className="font-semibold">You're looking at sample data.</span> It is mixed with anything you logged yourself.</p>
           <SampleDataButton />
         </div>
@@ -59,7 +59,7 @@ const InsightsPage: React.FC = () => {
           </div>
         )}>
         {needed > 0 ? (
-          <div className="rounded-2xl bg-sunken/60 px-6 py-10 text-center">
+          <div className="rounded-lg bg-sunken/60 px-6 py-10 text-center">
             <svg viewBox="0 0 200 60" className="w-48 mx-auto mb-4" aria-hidden="true">
               <path d="M0 45 C30 40 40 20 70 25 S120 50 140 30 S180 10 200 18" fill="none" stroke="rgb(var(--line))" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" />
             </svg>
@@ -74,7 +74,7 @@ const InsightsPage: React.FC = () => {
 
       <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {stats.map(([value, label]) => (
-          <div key={label} className="glass rounded-2xl px-4 py-4">
+          <div key={label} className="glass rounded-lg px-4 py-4">
             <dt className="sr-only">{label}</dt>
             <dd><span className="block text-3xl font-light text-ink tabular">{value}</span><span className="text-sm text-ink-2">{label}</span></dd>
           </div>
@@ -113,7 +113,7 @@ const InsightsPage: React.FC = () => {
         <Card title="Feelings that came up most" description="From your journal reflections and check-in words.">
           {feelings.length === 0
             ? <p className="hint">These appear once you journal or add words to a check-in.</p>
-            : <ul className="flex flex-wrap gap-2">{feelings.map(([f, n]) => <li key={f} className="rounded-full bg-accent-soft text-ink px-3 py-1 capitalize">{f} <span className="text-ink-2 tabular">{n}</span></li>)}</ul>}
+            : <ul className="flex flex-wrap gap-2">{feelings.map(([f, n]) => <li key={f} className="rounded-md bg-accent-soft text-ink px-3 py-1 capitalize">{f} <span className="text-ink-2 tabular">{n}</span></li>)}</ul>}
         </Card>
       </div>
 
@@ -121,7 +121,7 @@ const InsightsPage: React.FC = () => {
         <div className="flex flex-wrap gap-2">
           <Button onClick={async () => setReport(await generateWellnessReport(entries))}>{report ? 'Refresh snapshot' : 'Make my snapshot'}</Button>
         </div>
-        {report && <p className="whitespace-pre-line text-ink leading-relaxed rounded-2xl bg-sunken/60 px-5 py-4 mt-4 enter" role="status">{report}</p>}
+        {report && <p className="whitespace-pre-line text-ink leading-relaxed rounded-lg bg-sunken/60 px-5 py-4 mt-4 enter" role="status">{report}</p>}
       </Card>
     </div>
   );

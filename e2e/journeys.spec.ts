@@ -3,21 +3,22 @@ import { test, expect, go, createSpace, writeEntry, expectCrisisDialog, waitForO
 
 // Journeys tagged @key also run on the Pixel 7 project (playwright.config.ts).
 
-test('first visit: make a space locked with a passcode @key', async ({ page }) => {
+test('first visit: no account, then lock the data with a passcode @key', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'A quiet place to put your day down.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to MindBalance' })).toBeVisible();
+  await expect(page.getByText(/log ?in|sign ?in|sign ?up|password/i)).toHaveCount(0);
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /default-src 'self'/);
-  await createSpace(page, 'Ada', { passcode: true });
+  await createSpace(page, { passcode: true });
   await go(page, 'settings');
-  await expect(page.getByText('Signed in as Ada, locked with a passcode.')).toBeVisible();
-  // The stored record is ciphertext: no name, no plaintext profile.
-  const stored = await page.evaluate(() => localStorage.getItem('mindbalance:user:Ada') ?? '');
+  await expect(page.getByText('No account: everything is kept in this browser, locked with a passcode.')).toBeVisible();
+  // The stored record is ciphertext: no plaintext profile.
+  const stored = await page.evaluate(() => localStorage.getItem('mindbalance:user:guest') ?? '');
   expect(Object.keys(JSON.parse(stored)).sort()).toEqual(['data', 'iv', 'salt', 'v']);
   expect(stored).not.toContain('favourites');
 });
 
 test('Today check-in records the mood @key', async ({ page }) => {
-  await createSpace(page, 'Bea');
+  await createSpace(page);
   await expect(page.getByText('Nothing yet. Your check-ins, journal entries and sessions will appear here.')).toBeVisible();
   const faces = page.getByRole('group', { name: 'How are you feeling?' });
   await faces.getByRole('button', { name: /Good/ }).click();
@@ -36,7 +37,7 @@ test('Today check-in records the mood @key', async ({ page }) => {
 });
 
 test('journal entry gets a reflection and is found by search with the passcode on @key', async ({ page }) => {
-  await createSpace(page, 'Cy', { passcode: true });
+  await createSpace(page, { passcode: true });
   await writeEntry(page, 'Walked by the harbour with my sister and felt grateful and calm afterwards.');
   const card = page.locator('article').first();
   await expect(card).toContainText(/Mostly (positive|neutral|low)/);
@@ -55,7 +56,7 @@ test('journal entry gets a reflection and is found by search with the passcode o
 });
 
 test('crisis language opens Get help now from the journal, the companion and both searches @key', async ({ page }) => {
-  await createSpace(page, 'Dee');
+  await createSpace(page);
 
   await go(page, 'journal');
   await page.locator('#journal-text').fill(CRISIS);
@@ -85,7 +86,7 @@ test('crisis language opens Get help now from the journal, the companion and bot
 
 test('the Companion replies with the on-device model @key', async ({ page }) => {
   test.setTimeout(240_000);
-  await createSpace(page, 'Eli');
+  await createSpace(page);
   // On a first visit, while the service worker is still saving the 23 MB model: the app must not fetch it a second time.
   await go(page, 'companion');
   await page.locator('#chat-input').fill('I cannot sleep because work keeps me worried');
@@ -100,7 +101,7 @@ test('the Companion replies with the on-device model @key', async ({ page }) => 
 });
 
 test('Library: filter, favourite, then a prompt starts a journal entry', async ({ page }) => {
-  await createSpace(page, 'Fay');
+  await createSpace(page);
   await go(page, 'library');
   const status = page.getByRole('region', { name: 'Everything' }).getByRole('status');
   await expect(status).toHaveText(/^\d+ items/);
@@ -131,7 +132,7 @@ test('Library: filter, favourite, then a prompt starts a journal entry', async (
 });
 
 test('box breathing and a meditation start and stop @key', async ({ page }) => {
-  await createSpace(page, 'Gus');
+  await createSpace(page);
   await go(page, 'mindful');
   await page.getByRole('radio', { name: 'Box breathing' }).click();
   await page.getByRole('button', { name: 'Start' }).click();
@@ -153,13 +154,13 @@ test('box breathing and a meditation start and stop @key', async ({ page }) => {
 
 test('auto-lock, wrong-passcode backoff, then the correct passcode unlocks', async ({ page }) => {
   await page.clock.install();
-  await createSpace(page, 'Hal', { passcode: true });
+  await createSpace(page, { passcode: true });
   await writeEntry(page, 'A calm evening reading on the sofa.');
   await go(page, 'settings');
   await page.getByLabel('Lock after').selectOption('1');
 
   await page.clock.fastForward('01:20'); // past the 1 minute without use; checked every 15 seconds
-  await expect(page.getByRole('heading', { name: 'Welcome back, Hal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'MindBalance is locked' })).toBeVisible();
 
   const unlock = async (pass: string) => {
     await page.locator('#unlock').fill(pass);
@@ -177,39 +178,42 @@ test('auto-lock, wrong-passcode backoff, then the correct passcode unlocks', asy
 
   await page.clock.fastForward('00:31');
   await unlock(PASSCODE);
-  await expect(page.locator('#greeting')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible(); // back where it locked
   await go(page, 'journal');
   await expect(page.locator('article')).toHaveCount(1); // the entry is still there after unlocking
 });
 
-test('encrypted backup, delete everything, restore into a new space', async ({ page }) => {
-  await createSpace(page, 'Ivy', { passcode: true });
+test('Your data: encrypted backup, delete everything, restore @key', async ({ page }) => {
+  await createSpace(page, { passcode: true });
   await writeEntry(page, 'Planted basil on the windowsill and it made me smile.');
-  await go(page, 'settings');
+  await go(page, 'data');
+  await expect(page.getByRole('heading', { name: 'Your data', level: 1 })).toBeVisible();
+  await expect(page.getByText(/This browser's local storage/)).toBeVisible();
   await page.getByRole('button', { name: 'Download an encrypted backup' }).click();
   await page.getByLabel('Backup passcode').fill('backup-pass-9');
   await page.getByLabel('Type it again').fill('backup-pass-9');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download backup' }).click()]);
-  expect(download.suggestedFilename()).toBe('mindbalance-Ivy-backup.json');
+  expect(download.suggestedFilename()).toBe('mindbalance-backup.json');
   const file = await download.path();
   const backup = await readFile(file, 'utf8');
   expect(JSON.parse(backup)).toMatchObject({ app: 'MindBalance', kind: 'backup', v: 1 });
   expect(backup).not.toContain('basil'); // encrypted
 
-  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await page.getByRole('button', { name: 'Delete all MindBalance data in this browser' }).click();
   await page.getByRole('button', { name: 'Delete everything' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
-  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mindbalance:user:')))).toEqual([]);
+  await expect(page.getByRole('status').filter({ hasText: 'Deleted everything' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('mindbalance:user:guest'))).not.toContain('"data"'); // a fresh, unlocked, empty space
 
-  await page.getByRole('button', { name: 'Restore from a backup file' }).click();
-  await page.getByLabel('Backup file').setInputFiles(file);
-  await page.getByLabel('Name for the restored space').fill('Ivy again');
-  await page.getByLabel('Backup passcode').fill('wrong-pass-1');
-  await page.getByRole('button', { name: 'Restore' }).click();
-  await expect(page.getByRole('alert')).toHaveText('That backup passcode does not match.');
-  await page.getByLabel('Backup passcode').fill('backup-pass-9');
-  await page.getByRole('button', { name: 'Restore' }).click();
-  await expect(page.locator('#greeting')).toBeVisible();
+  await page.getByRole('button', { name: 'Restore a backup' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Restore a backup' });
+  await dialog.getByLabel('Backup file').setInputFiles(file);
+  await dialog.getByLabel('Backup passcode').fill('wrong-pass-1');
+  await dialog.getByRole('button', { name: 'Restore' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('That backup passcode does not match.');
+  await expect(dialog.getByRole('alert').locator('svg')).toHaveCount(1); // an icon with the words
+  await dialog.getByLabel('Backup passcode').fill('backup-pass-9');
+  await dialog.getByRole('button', { name: 'Restore' }).click();
+  await expect(dialog).toBeHidden();
   await go(page, 'journal');
   await page.getByRole('button', { name: 'Read entry' }).click();
   await expect(page.getByText('Planted basil on the windowsill and it made me smile.')).toBeVisible();
@@ -217,11 +221,11 @@ test('encrypted backup, delete everything, restore into a new space', async ({ p
 
 test('offline: after the first visit, reload offline, unlock and save an entry @key', async ({ page, context }) => {
   test.setTimeout(240_000);
-  await createSpace(page, 'Jo', { passcode: true });
+  await createSpace(page, { passcode: true });
   await waitForOfflineCache(page);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Welcome back, Jo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'MindBalance is locked' })).toBeVisible();
   await page.locator('#unlock').fill(PASSCODE);
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.locator('#greeting')).toBeVisible();
@@ -231,7 +235,7 @@ test('offline: after the first visit, reload offline, unlock and save an entry @
 });
 
 test('Settings shows what MindBalance remembers, and forgets an item', async ({ page }) => {
-  await createSpace(page, 'Kit');
+  await createSpace(page);
   await go(page, 'library');
   await page.getByRole('button', { name: 'Favourite Box breathing' }).click();
   await go(page, 'settings');

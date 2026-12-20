@@ -3,6 +3,22 @@ import Icon, { type IconName } from '../ui/Icon';
 import { HelpButton } from '../ui/Safety';
 import type { Tab } from '../../hooks/useApp';
 import { linkTo } from '../../services/pages';
+import { usePrefs, type ThemePref } from '../../hooks/usePrefs';
+
+const NEXT: Record<ThemePref, ThemePref> = { system: 'light', light: 'dark', dark: 'system' };
+const THEME: Record<ThemePref, [string, IconName]> = { system: ['Auto', 'monitor'], light: ['Light', 'sun'], dark: ['Dark', 'moon'] };
+
+/** Light, dark or auto (follows the device), one tap each; the same choice as in Settings. */
+const ThemeButton: React.FC = () => {
+  const { prefs, setPrefs } = usePrefs();
+  const [label, icon] = THEME[prefs.theme];
+  return (
+    <button type="button" className="icon-btn" onClick={() => setPrefs({ theme: NEXT[prefs.theme] })}
+      aria-label={`Theme: ${label}. Change to ${THEME[NEXT[prefs.theme]][0]}`} title={`Theme: ${label}`}>
+      <Icon name={icon} />
+    </button>
+  );
+};
 
 const NAV: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -41,11 +57,11 @@ const AppShell: React.FC<{ tab: Tab | null; children: React.ReactNode }> = ({ ta
 
           {/* Desktop: a pill navigation at the top. */}
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="glass rounded-full p-1.5 flex gap-1">
+            <ul className="glass rounded-lg p-1.5 flex gap-1">
               {NAV.map(n => (
                 <li key={n.id}>
                   <a {...linkTo(n.id)} aria-current={tab === n.id ? 'page' : undefined}
-                    className={`flex items-center gap-2 rounded-full px-3.5 h-10 text-sm font-medium whitespace-nowrap transition-colors
+                    className={`flex items-center gap-2 rounded-md px-3.5 h-10 text-sm font-medium whitespace-nowrap transition-colors
                       ${tab === n.id ? 'bg-accent text-on-accent' : 'text-ink-2 hover:text-ink hover:bg-sunken'}`}>
                     <Icon name={n.icon} className="w-[18px] h-[18px]" />{n.label}
                   </a>
@@ -57,6 +73,7 @@ const AppShell: React.FC<{ tab: Tab | null; children: React.ReactNode }> = ({ ta
           <div className="flex items-center gap-1">
             <span className="hidden lg:inline"><HelpButton /></span>
             <span className="lg:hidden"><HelpButton compact /></span>
+            <ThemeButton />
             <a {...linkTo('settings')} className={`icon-btn ${tab === 'settings' ? 'bg-accent-soft text-accent' : ''}`} aria-label="Settings"
               aria-current={tab === 'settings' ? 'page' : undefined}>
               <Icon name="settings" />
@@ -75,11 +92,11 @@ const AppShell: React.FC<{ tab: Tab | null; children: React.ReactNode }> = ({ ta
 
       {/* Phones and tablets: a floating pill navigation at the bottom, clear of the home indicator. */}
       <nav aria-label="Main" className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        <ul className="glass rounded-full p-1.5 flex justify-between max-w-md mx-auto" style={{ background: 'rgb(var(--surface) / 0.97)' }}>
+        <ul className="glass rounded-lg p-1.5 flex justify-between max-w-md mx-auto" style={{ background: 'rgb(var(--surface) / 0.97)' }}>
           {NAV.map(n => (
             <li key={n.id} className="flex-1">
               <a {...linkTo(n.id)} aria-current={tab === n.id ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 h-14 rounded-full text-[0.7rem] font-medium transition-colors
+                className={`flex flex-col items-center justify-center gap-0.5 h-14 rounded-md text-[0.7rem] font-medium transition-colors
                   ${tab === n.id ? 'bg-accent-soft text-accent' : 'text-ink-2'}`}>
                 <Icon name={n.icon} className="w-[22px] h-[22px]" />{n.label}
               </a>

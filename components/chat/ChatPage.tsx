@@ -43,7 +43,7 @@ const ChatPage: React.FC = () => {
         <button type="button" className="btn-secondary" onClick={() => setKey(k => k + 1)}><Icon name="plus" className="w-4 h-4" />New conversation</button>
       </header>
 
-      <div role="radiogroup" aria-label="Companion style" className="glass rounded-full p-1 flex gap-1">
+      <div role="radiogroup" aria-label="Companion style" className="glass rounded-lg p-1 flex gap-1">
         {PERSONAS.map(p => (
           <button key={p.id} type="button" role="radio" aria-checked={persona === p.id}
             onClick={() => {
@@ -51,7 +51,7 @@ const ChatPage: React.FC = () => {
               setPersona(p.id); setKey(k => k + 1);
               if (p.id !== 'Media Finder') setProfile({ companion: p.id }); // remembered as the preferred style
             }}
-            className={`flex-auto whitespace-nowrap rounded-full px-2 py-2 text-center transition-colors ${persona === p.id ? 'bg-accent text-on-accent' : 'text-ink hover:bg-sunken'}`}>
+            className={`flex-auto whitespace-nowrap rounded-md px-2 py-2 text-center transition-colors ${persona === p.id ? 'bg-accent text-on-accent' : 'text-ink hover:bg-sunken'}`}>
             <span className="block text-[13px] sm:text-sm font-semibold">{p.id}</span>
             <span className={`hidden sm:block text-xs ${persona === p.id ? 'text-on-accent/85' : 'text-ink-2'}`}>{p.hint}</span>
           </button>

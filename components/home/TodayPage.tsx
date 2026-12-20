@@ -126,7 +126,7 @@ const TodayPage: React.FC = () => {
         <Card title="Today so far">
           <dl className="grid grid-cols-2 gap-3">
             {overview.map(([value, label]) => (
-              <div key={label} className="rounded-2xl bg-sunken/60 px-4 py-3">
+              <div key={label} className="rounded-lg bg-sunken/60 px-4 py-3">
                 <dt className="sr-only">{label}</dt>
                 <dd><span className="block text-2xl font-semibold text-ink tabular">{value}</span><span className="text-sm text-ink-2">{label}</span></dd>
               </div>
@@ -140,7 +140,7 @@ const TodayPage: React.FC = () => {
       <nav aria-label="Things to do" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {ACTIONS.map(a => (
           <button key={a.tab} type="button" onClick={() => go(a.tab)}
-            className="glass rounded-2xl p-4 text-left flex flex-col gap-3 transition-transform duration-150 ease-out active:scale-[0.98] hover:bg-surface">
+            className="glass rounded-lg p-4 text-left flex flex-col gap-3 transition-transform duration-150 ease-out active:scale-[0.98] hover:bg-surface">
             <span className="w-10 h-10 rounded-full bg-accent-soft text-accent grid place-items-center"><Icon name={a.icon} /></span>
             <span><span className="block font-semibold text-ink">{a.title}</span><span className="text-sm text-ink-2">{a.text}</span></span>
           </button>
@@ -175,7 +175,7 @@ const TodayPage: React.FC = () => {
       </section>
 
       {(due || habitsDue.length > 0) && (
-        <div className="glass rounded-2xl px-5 py-4 flex items-center gap-3" role="status">
+        <div className="glass rounded-lg px-5 py-4 flex items-center gap-3" role="status">
           <span className="w-9 h-9 rounded-full bg-peach text-ink grid place-items-center shrink-0"><Icon name="bell" /></span>
           <p className="text-ink">
             {due && "It's past your reminder time. A one-tap check-in below is plenty. "}

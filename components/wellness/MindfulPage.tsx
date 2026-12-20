@@ -36,7 +36,7 @@ const Tip: React.FC = () => {
           <button key={m} type="button" className="chip" aria-pressed={mood === m} onClick={() => get(m)}>{label}</button>
         ))}
       </div>
-      {tip && <p className="writing text-ink rounded-2xl bg-sky-soft px-5 py-4 enter" role="status">{tip}</p>}
+      {tip && <p className="writing text-ink rounded-lg bg-sky-soft px-5 py-4 enter" role="status">{tip}</p>}
     </div>
   );
 };

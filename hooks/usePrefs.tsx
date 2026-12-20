@@ -37,6 +37,7 @@ export const PrefsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.dataset.motion = prefs.reduceMotion ? 'reduce' : 'full';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#111317' : '#f7f7f5'));
   }, [dark, prefs.reduceMotion]);
 
   const value: PrefsValue = {

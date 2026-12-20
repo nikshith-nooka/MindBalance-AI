@@ -88,7 +88,7 @@ const Item: React.FC<{ r: Ranked }> = ({ r: { item, reason, basis } }) => {
       <p className="text-sm text-ink-2">{item.about}</p>
       {reason && basis && (
         <p className="text-sm text-ink">
-          <span className="inline-block rounded-full bg-accent-soft text-ink text-xs font-semibold px-2.5 py-0.5 mr-2 align-middle">{SOURCE[basis]}</span>{reason}
+          <span className="inline-block rounded-md bg-accent-soft text-ink text-xs font-semibold px-2.5 py-0.5 mr-2 align-middle">{SOURCE[basis]}</span>{reason}
         </p>
       )}
       {open && item.type === 'guide' && <Guide topic={item.id.slice('guide:'.length)} />}

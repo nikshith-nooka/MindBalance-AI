@@ -72,7 +72,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ persona, greeting, votes = {}, 
         {messages.map(m => <ChatMessageBubble key={m.id} message={m} vote={m.type === 'text' && m.topic ? votes[m.topic] : undefined} onVote={onVote} />)}
         {isLoading && (
           <div className="flex items-center gap-3">
-            <div className="typing rounded-3xl rounded-bl-lg bg-sunken px-4 py-3 flex gap-1" aria-hidden="true">
+            <div className="typing rounded-lg rounded-bl-sm bg-sunken px-4 py-3 flex gap-1" aria-hidden="true">
               <span className="w-2 h-2 rounded-full bg-ink-2" /><span className="w-2 h-2 rounded-full bg-ink-2" /><span className="w-2 h-2 rounded-full bg-ink-2" />
             </div>
             <span className="hint">{firstReply && persona !== 'Media Finder' ? 'Getting the companion ready on your device…' : 'Thinking…'}</span>

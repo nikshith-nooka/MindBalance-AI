@@ -14,7 +14,7 @@ const WeekMood: React.FC<{ entries: LogEntry[] }> = ({ entries }) => {
 
   if (needed > 0 && logged === 0) {
     return (
-      <div className="rounded-2xl bg-sunken/60 px-5 py-8 text-center">
+      <div className="rounded-lg bg-sunken/60 px-5 py-8 text-center">
         <div className="flex justify-center gap-3 mb-3" aria-hidden="true">
           {[40, 64, 52, 76, 58, 70, 46].map((h, i) => <span key={i} className="w-3 rounded-full bg-line/80" style={{ height: h * 0.5 }} />)}
         </div>
@@ -35,7 +35,7 @@ const WeekMood: React.FC<{ entries: LogEntry[] }> = ({ entries }) => {
               <span className="sr-only">{`${d.label}: ${f ? `${f.label}, ${d.score} out of 5 from ${d.count} ${d.count === 1 ? 'log' : 'logs'}` : 'no check-in'}`}</span>
               <div className="flex-1 w-full flex items-end justify-center" aria-hidden="true" title={f ? `${d.score} out of 5` : 'No check-in'}>
                 {d.score !== null
-                  ? <span className={`w-full max-w-[2.6rem] rounded-2xl ${MOOD_BG[Math.round(d.score)]} transition-[height] duration-500 ease-out`} style={{ height: `${(d.score / 5) * 100}%` }} />
+                  ? <span className={`w-full max-w-[2.6rem] rounded-lg ${MOOD_BG[Math.round(d.score)]} transition-[height] duration-500 ease-out`} style={{ height: `${(d.score / 5) * 100}%` }} />
                   : <span className="w-full max-w-[2.6rem] h-2 rounded-full bg-line/70" />}
               </div>
               <span className="text-xl leading-none h-6" aria-hidden="true">{f?.icon ?? ''}</span>

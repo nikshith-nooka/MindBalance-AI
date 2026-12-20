@@ -117,26 +117,23 @@ await step('offline cache complete', `
     if (Date.now() - t > 110000) throw new Error('cached ' + have + ' of ' + want);
     await new Promise(r => setTimeout(r, 500));
   }`);
-await step('make a space', `
-  type(await until(() => document.querySelector('#name')), 'Smoke');
-  (await until(() => button('Continue'))).click();
-  (await until(() => button('Create my space'))).click();
+await step('first visit opens without an account', `
   (await until(() => button('Skip setup'))).click();`);
 await step('Companion reply (on-device model)', `
-  location.hash = '/companion';
+  history.pushState(null, '', 'companion'); dispatchEvent(new PopStateEvent('popstate'));
   const box = await until(() => document.querySelector('#chat-input'));
   type(box, 'I cannot sleep because work keeps me worried');
   (await until(() => button('Send'))).click();
   await until(() => (document.querySelector('[role=log]')?.innerText.match(/Companion:/g) ?? []).length >= 2, 90000);`);
 await step('journal entry with a reflection (emotion model)', `
-  location.hash = '/journal';
+  history.pushState(null, '', 'journal'); dispatchEvent(new PopStateEvent('popstate'));
   type(await until(() => document.querySelector('#journal-text')), 'A long day, but a walk with a friend left me calmer.');
   (await until(() => button('Save and reflect'))).click();
   await until(() => document.querySelector('#journal-text').value === '' && !document.body.innerText.includes('Your journal is empty'));`);
 
 // 4. Offline reload: the app shell, models and runtime come from the service worker under BASE_PATH.
 await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-await navigate(`${url}#/journal`);
+await navigate(`${url}journal`);
 await step('offline reload', `
   await until(() => document.querySelector('#journal-text') && !document.body.innerText.includes('Your journal is empty'), 30000);`);
 

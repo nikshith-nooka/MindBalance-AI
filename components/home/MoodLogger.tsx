@@ -30,7 +30,7 @@ const MoodLogger: React.FC<{ onSave: (e: MoodCheckIn) => void }> = ({ onSave }) 
       <div className="grid grid-cols-5 gap-2 sm:gap-3" role="group" aria-label="How are you feeling?">
         {MOOD_SCALE.map(m => (
           <button key={m.level} type="button" aria-pressed={level === m.level} onClick={() => setLevel(level === m.level ? null : m.level)}
-            className={`group flex flex-col items-center gap-1.5 rounded-2xl py-3 sm:py-4 border transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.97]
+            className={`group flex flex-col items-center gap-1.5 rounded-lg py-3 sm:py-4 border transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.97]
               ${level === m.level ? 'bg-accent-soft border-accent/60' : 'bg-surface/60 border-line/70 hover:bg-surface'}`}>
             <span className={`text-[2rem] sm:text-[2.4rem] leading-none transition-transform duration-200 ease-out ${level === m.level ? 'scale-110' : ''}`} aria-hidden="true">{m.icon}</span>
             <span className="text-xs sm:text-sm font-medium text-ink">{m.label}</span>

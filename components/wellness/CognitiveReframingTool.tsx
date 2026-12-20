@@ -30,7 +30,7 @@ const CognitiveReframingTool: React.FC = () => {
         <Button type="submit" isLoading={isLoading} disabled={!thought.trim()}>Find another way to see it</Button>
       </div>
       {reframe && (
-        <div className="rounded-2xl bg-sage-soft px-5 py-4 enter" role="status">
+        <div className="rounded-lg bg-sage-soft px-5 py-4 enter" role="status">
           <p className="whitespace-pre-line text-ink leading-relaxed">{reframe}</p>
           <SourceNote source="rules" className="mt-3" />
         </div>

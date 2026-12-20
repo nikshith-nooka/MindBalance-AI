@@ -3,7 +3,7 @@ import Icon from '../ui/Icon';
 import type { ChatMessage, YouTubePlaylist } from '../../types';
 
 const PlaylistBubble: React.FC<{ playlists: YouTubePlaylist[] }> = ({ playlists }) => (
-  <div className="max-w-[85%] sm:max-w-md rounded-3xl rounded-bl-lg bg-sunken px-4 py-3">
+  <div className="max-w-[85%] sm:max-w-md rounded-lg rounded-bl-sm bg-sunken px-4 py-3">
     <p className="font-medium text-ink text-sm mb-2">A few ideas to listen to. Each opens a YouTube search in a new tab.</p>
     <ul className="grid gap-2">
       {playlists.map(p => (
@@ -28,8 +28,8 @@ const ChatMessageBubble: React.FC<Props> = ({ message, vote, onVote }) => {
   const topic = message.topic;
   return (
     <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-      <p className={`max-w-[85%] sm:max-w-md px-4 py-3 rounded-3xl break-words leading-relaxed
-        ${isUser ? 'bg-accent text-on-accent rounded-br-lg' : 'bg-sunken text-ink rounded-bl-lg font-serif'}`}>
+      <p className={`max-w-[85%] sm:max-w-md px-4 py-3 rounded-lg break-words leading-relaxed
+        ${isUser ? 'bg-accent text-on-accent rounded-br-sm' : 'bg-sunken text-ink rounded-bl-sm font-serif'}`}>
         <span className="sr-only">{isUser ? 'You: ' : 'Companion: '}</span>{message.text}
       </p>
       {topic && onVote && (
