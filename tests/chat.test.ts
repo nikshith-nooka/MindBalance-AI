@@ -86,7 +86,7 @@ describe('companion personas', () => {
   });
   it('politely says when something is not its area', async () => {
     const [r] = await say('Listener', 'what is the capital of peru');
-    expect(r).toMatch(/might not be much help/);
+    expect(r).toMatch(/might not be much help/); // the support line may follow: the meaning check sits near its threshold here
   });
 });
 

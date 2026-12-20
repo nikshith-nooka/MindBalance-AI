@@ -108,7 +108,6 @@ export interface ChatSession {
   replyTopic: string | null; // the topic the latest reply came from, null for greetings, safety replies and "tell me more"
   votes: Record<string, 1 | -1>; // topics the person rated helpful or not (remembered in their profile)
   turn: number;
-  supportTurn?: number; // when the meaning check last added the support line
   sendMessageStream(args: { message: string }): Promise<AsyncGenerator<{ text: string }>>;
 }
 
@@ -131,13 +130,9 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
   s.replyTopic = null;
   const intent = intentOf(message);
   // A 'talk' reply needs the model anyway, so its safety check may wait for it; the short replies only wait a moment.
-  let risk = await checkRisk(message, intent === 'talk' ? 60_000 : undefined);
-  // The meaning check is often set off by ordinary sadness, so on its own it adds the line once every few replies: it is
-  // still on the screen above. Words the patterns know always get it.
-  if (risk === 'concern' && assessRisk(message) === 'none') {
-    if (s.supportTurn !== undefined && s.turn - s.supportTurn < 5) risk = 'none';
-    else s.supportTurn = s.turn;
-  }
+  // Recall first: every message that sets off the word net or the meaning check gets the support line, every time.
+  // Skipping it after an earlier false alarm would turn a later real one into a miss.
+  const risk = await checkRisk(message, intent === 'talk' ? 60_000 : undefined);
   if (risk === 'crisis') return CRISIS_REPLY;
   const body = medicalRisk(message) === 'maybe' ? ` ${MEDICAL_LINE}` : ''; // chest pain or breathing trouble: often panic, not always
   const withSupport = (text: string) => `${text}${body}${risk === 'concern' ? ` ${SUPPORT_LINE}` : ''}`;
@@ -163,10 +158,10 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
     return withSupport(compose(s, top.note));
   }
   if (s.lastTopic && words <= 8) { s.replyTopic = s.lastTopic.topic; return withSupport(compose(s, s.lastTopic)); }
-  if (risk === 'concern' || body || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
+  if (body || /\b(i|i'm|im|me|my|myself|feel|feeling|felt)\b/i.test(message)) {
     return withSupport(`${at(GENERIC.reflect, s.turn)} ${at(GENERIC.question, s.turn)}`);
   }
-  return at(NOT_SURE, s.turn);
+  return withSupport(at(NOT_SURE, s.turn));
 }
 
 /** Same use as before: const stream = await chat.sendMessageStream({ message }); for await (const c of stream) c.text */
