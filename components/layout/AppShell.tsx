@@ -51,7 +51,7 @@ const AppShell: React.FC<{ tab: Tab | null; children: React.ReactNode }> = ({ ta
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-secondary">Skip to content</a>
 
       {/* Sticky header on a near-solid backdrop (plus blur where supported), so scrolled content never shows through it. */}
-      <header className="sticky top-0 z-30 px-4 md:px-6 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 bg-canvas/95 backdrop-blur-md border-b border-line/40">
+      <header className="sticky top-[var(--helpline-h,0px)] z-30 px-4 md:px-6 pt-3 pb-3 bg-canvas/95 backdrop-blur-md border-b border-line/40">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
           <a {...linkTo('today')} className="rounded-md" aria-label="MindBalance, go to Today"><Wordmark /></a>
 

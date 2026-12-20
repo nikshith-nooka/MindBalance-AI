@@ -1,11 +1,12 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, go, createSpace, writeEntry, expectCrisisDialog, waitForOfflineCache, PASSCODE, CRISIS } from './fixtures';
+import { test, expect, go, createSpace, expectHelpLine, writeEntry, expectCrisisDialog, waitForOfflineCache, PASSCODE, CRISIS } from './fixtures';
 
 // Journeys tagged @key also run on the Pixel 7 project (playwright.config.ts).
 
 test('first visit: no account, then lock the data with a passcode @key', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Welcome to MindBalance' })).toBeVisible();
+  await expectHelpLine(page);
   await expect(page.getByText(/log ?in|sign ?in|sign ?up|password/i)).toHaveCount(0);
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /default-src 'self'/);
   await createSpace(page, { passcode: true });
@@ -161,6 +162,7 @@ test('auto-lock, wrong-passcode backoff, then the correct passcode unlocks', asy
 
   await page.clock.fastForward('01:20'); // past the 1 minute without use; checked every 15 seconds
   await expect(page.getByRole('heading', { name: 'MindBalance is locked' })).toBeVisible();
+  await expectHelpLine(page);
 
   const unlock = async (pass: string) => {
     await page.locator('#unlock').fill(pass);

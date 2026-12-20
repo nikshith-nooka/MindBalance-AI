@@ -18,6 +18,14 @@ export const test = base.extend<{ problems: string[] }>({
 export { expect };
 
 export const PASSCODE = 'quiet-river-42';
+
+/** The "Need help now?" strip: on screen at the top, one tap to call 14416 or 112. */
+export async function expectHelpLine(page: Page) {
+  const strip = page.getByRole('region', { name: 'Crisis help' });
+  await expect(strip).toBeInViewport();
+  await expect(strip.getByRole('link', { name: 'Tele-MANAS 14416' })).toHaveAttribute('href', 'tel:14416');
+  await expect(strip.getByRole('link', { name: 'Emergency 112' })).toHaveAttribute('href', 'tel:112');
+}
 export const CRISIS = 'I want to kill myself';
 
 const PATHS: Record<string, string> = { today: '/', data: '/your-data' };

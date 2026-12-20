@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import Icon from './Icon';
 import { CRISIS_HELPLINE_MESSAGE } from '../../constants';
@@ -62,6 +62,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
   return (
     <Ctx.Provider value={{ guard, openCrisis }}>
+      <HelpLine />
       {children}
       <Modal isOpen={open} onClose={() => setOpen(false)} title="You don't have to go through this alone">
         <CrisisContent />
@@ -85,5 +86,32 @@ export const HelpButton: React.FC<{ compact?: boolean }> = ({ compact }) => {
       <Icon name="help" />
       {!compact && <span>Get help now</span>}
     </button>
+  );
+};
+
+/**
+ * "Need help now? Tele-MANAS 14416 · Emergency 112", one tap to call, pinned to the top of every screen (locked,
+ * welcome, not-found included), so the crisis check is never the only way to the numbers. Its height is shared
+ * as --helpline-h so the sticky app header sits just below it.
+ */
+const HelpLine: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--helpline-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} role="region" aria-label="Crisis help" data-helpline
+      className="sticky top-0 z-40 bg-surface border-b border-line pt-[env(safe-area-inset-top)]">
+      <p className="max-w-5xl mx-auto px-4 py-0.5 flex flex-wrap items-center justify-center gap-x-2 text-[0.8rem] leading-6 text-ink">
+        <span className="font-semibold">Need help now?</span>
+        <a href="tel:14416" className="inline-block py-1 font-semibold text-danger underline underline-offset-2 whitespace-nowrap">Tele-MANAS 14416</a>
+        <span aria-hidden="true">·</span>
+        <a href="tel:112" className="inline-block py-1 font-semibold text-danger underline underline-offset-2 whitespace-nowrap">Emergency 112</a>
+      </p>
+    </div>
   );
 };

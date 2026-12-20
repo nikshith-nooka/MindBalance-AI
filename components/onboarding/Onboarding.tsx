@@ -45,7 +45,7 @@ const Onboarding: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const ideas = suggestedHabits(draft.goals);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col px-4 md:px-8 pt-[max(env(safe-area-inset-top),1rem)] pb-6">
+    <div className="min-h-[100dvh] flex flex-col px-4 md:px-8 pt-4 pb-6">
       <header className="max-w-2xl w-full mx-auto flex items-center justify-between py-2">
         <Wordmark />
         <HelpButton compact />

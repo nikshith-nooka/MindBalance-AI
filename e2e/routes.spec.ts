@@ -1,4 +1,4 @@
-import { test, expect, createSpace } from './fixtures';
+import { test, expect, createSpace, expectHelpLine } from './fixtures';
 
 // Every screen has its own address; deep links and reloads open it. vite preview answers 200 for everything, so the
 // 404 status of unknown paths is checked on the live Worker with curl (docs/AUDIT.md), not here.
@@ -18,8 +18,11 @@ for (const [path, title, heading] of screens) {
     await page.goto(path);
     await expect(page).toHaveTitle(title);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expectHelpLine(page);
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await page.mouse.wheel(0, 4000); // still on screen after scrolling
+    await expectHelpLine(page);
   });
 }
 
@@ -28,6 +31,7 @@ for (const path of ['/admin', '/login', '/no-such-page']) {
     await page.goto(path);
     await expect(page).toHaveTitle('Page not found · MindBalance');
     await expect(page.getByRole('heading', { name: "There's nothing on this page" })).toBeVisible();
+    await expectHelpLine(page);
   });
 }
 
