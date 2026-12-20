@@ -76,7 +76,7 @@ export function useSafety(): SafetyValue {
   return v;
 }
 
-/** "Get help now": on every screen, signed in or not. */
+/** "Get help now": on every screen, locked or not. */
 export const HelpButton: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const { openCrisis } = useSafety();
   return (

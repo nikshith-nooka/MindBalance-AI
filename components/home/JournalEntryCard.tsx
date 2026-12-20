@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
+import SourceNote from '../ui/SourceNote';
 import Icon from '../ui/Icon';
 import { useToast } from '../ui/Toast';
 import { useApp } from '../../hooks/useApp';
@@ -49,9 +50,10 @@ const JournalEntryCard: React.FC<{ entry: FullJournalEntry }> = ({ entry }) => {
 
       {entry.emotions.length > 0 && (
         <ul className="flex flex-wrap gap-1.5 mt-3" aria-label="Feelings it noticed">
-          {entry.emotions.slice(0, 5).map(e => <li key={e} className="rounded-full bg-accent-soft text-ink text-sm px-3 py-0.5 capitalize">{e}</li>)}
+          {entry.emotions.slice(0, 5).map(e => <li key={e} className="rounded-md bg-accent-soft text-ink text-sm px-3 py-0.5 capitalize">{e}</li>)}
         </ul>
       )}
+      <SourceNote source="model" className="mt-3" />
 
       <div id={bodyId} hidden={!open} className="mt-5 pt-5 border-t border-line/70">
         {entry.prompt && <p className="font-serif italic text-ink-2 mb-3">{entry.prompt}</p>}

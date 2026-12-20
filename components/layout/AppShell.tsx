@@ -1,7 +1,8 @@
 import React from 'react';
 import Icon, { type IconName } from '../ui/Icon';
 import { HelpButton } from '../ui/Safety';
-import { useApp, type Tab } from '../../hooks/useApp';
+import type { Tab } from '../../hooks/useApp';
+import { linkTo } from '../../services/pages';
 
 const NAV: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -28,8 +29,7 @@ export const Wordmark: React.FC = () => (
   </span>
 );
 
-const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, children }) => {
-  const { go } = useApp();
+const AppShell: React.FC<{ tab: Tab | null; children: React.ReactNode }> = ({ tab, children }) => {
   return (
     <div className="min-h-[100dvh] flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-secondary">Skip to content</a>
@@ -37,14 +37,14 @@ const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, chil
       {/* Sticky header on a near-solid backdrop (plus blur where supported), so scrolled content never shows through it. */}
       <header className="sticky top-0 z-30 px-4 md:px-6 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 bg-canvas/95 backdrop-blur-md border-b border-line/40">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-          <button type="button" onClick={() => go('today')} className="rounded-full" aria-label="MindBalance, go to Today"><Wordmark /></button>
+          <a {...linkTo('today')} className="rounded-md" aria-label="MindBalance, go to Today"><Wordmark /></a>
 
           {/* Desktop: a pill navigation at the top. */}
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="glass rounded-full p-1.5 flex gap-1">
               {NAV.map(n => (
                 <li key={n.id}>
-                  <a href={`#/${n.id}`} aria-current={tab === n.id ? 'page' : undefined}
+                  <a {...linkTo(n.id)} aria-current={tab === n.id ? 'page' : undefined}
                     className={`flex items-center gap-2 rounded-full px-3.5 h-10 text-sm font-medium whitespace-nowrap transition-colors
                       ${tab === n.id ? 'bg-accent text-on-accent' : 'text-ink-2 hover:text-ink hover:bg-sunken'}`}>
                     <Icon name={n.icon} className="w-[18px] h-[18px]" />{n.label}
@@ -57,7 +57,7 @@ const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, chil
           <div className="flex items-center gap-1">
             <span className="hidden lg:inline"><HelpButton /></span>
             <span className="lg:hidden"><HelpButton compact /></span>
-            <a href="#/settings" className={`icon-btn ${tab === 'settings' ? 'bg-accent-soft text-accent' : ''}`} aria-label="Settings"
+            <a {...linkTo('settings')} className={`icon-btn ${tab === 'settings' ? 'bg-accent-soft text-accent' : ''}`} aria-label="Settings"
               aria-current={tab === 'settings' ? 'page' : undefined}>
               <Icon name="settings" />
             </a>
@@ -65,14 +65,20 @@ const AppShell: React.FC<{ tab: Tab; children: React.ReactNode }> = ({ tab, chil
         </div>
       </header>
 
-      <main id="main" className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pb-36 lg:pb-16 pt-2">{children}</main>
+      <main id="main" className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pb-8 pt-2">{children}</main>
+
+      <footer className="w-full max-w-5xl mx-auto px-4 md:px-6 pb-36 lg:pb-10 pt-4 border-t border-line hint flex flex-wrap gap-x-5 gap-y-2">
+        <a {...linkTo('about')} className="underline underline-offset-2 hover:text-ink" aria-current={tab === 'about' ? 'page' : undefined}>About and how it works</a>
+        <a {...linkTo('data')} className="underline underline-offset-2 hover:text-ink" aria-current={tab === 'data' ? 'page' : undefined}>Your data</a>
+        <span>Not a diagnosis and not a substitute for professional help.</span>
+      </footer>
 
       {/* Phones and tablets: a floating pill navigation at the bottom, clear of the home indicator. */}
       <nav aria-label="Main" className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
         <ul className="glass rounded-full p-1.5 flex justify-between max-w-md mx-auto" style={{ background: 'rgb(var(--surface) / 0.97)' }}>
           {NAV.map(n => (
             <li key={n.id} className="flex-1">
-              <a href={`#/${n.id}`} aria-current={tab === n.id ? 'page' : undefined}
+              <a {...linkTo(n.id)} aria-current={tab === n.id ? 'page' : undefined}
                 className={`flex flex-col items-center justify-center gap-0.5 h-14 rounded-full text-[0.7rem] font-medium transition-colors
                   ${tab === n.id ? 'bg-accent-soft text-accent' : 'text-ink-2'}`}>
                 <Icon name={n.icon} className="w-[22px] h-[22px]" />{n.label}

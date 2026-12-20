@@ -71,7 +71,7 @@ const Customise: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const save = (o: TodaySection[], h: TodaySection[]) => setProfile({ layout: { order: o, hidden: h } });
   const move = (i: number, d: -1 | 1) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; save(o, hidden); };
   return (
-    <Card title="Customise Today" description="Reorder the sections or hide the ones you don't use. This is saved to your account."
+    <Card title="Customise Today" description="Reorder the sections or hide the ones you don't use. This is saved in this browser."
       action={<button type="button" className="btn-primary" onClick={onDone}>Done</button>}>
       <ol className="grid gap-2">
         {order.map((sec, i) => (
@@ -93,7 +93,7 @@ const Customise: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 };
 
 const TodayPage: React.FC = () => {
-  const { name, data, addEntry, go } = useApp();
+  const { data, addEntry, go } = useApp();
   const toast = useToast();
   const [customising, setCustomising] = useState(false);
   const { entries, habits, profile } = data;
@@ -167,7 +167,7 @@ const TodayPage: React.FC = () => {
       <section aria-labelledby="greeting" className="pt-4 md:pt-8 pb-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 id="greeting" className="text-[2.1rem] md:text-[3rem] leading-[1.1] font-light text-ink">
-            {greetingFor()}, <span className="font-semibold">{name}</span>
+            {greetingFor()}
           </h1>
           <p className="text-xl md:text-2xl font-light text-ink-2 mt-1">How are you feeling today?</p>
         </div>

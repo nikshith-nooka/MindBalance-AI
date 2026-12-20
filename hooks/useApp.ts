@@ -2,10 +2,10 @@ import { createContext, useContext, useEffect, useRef } from 'react';
 import type { Habit, LogEntry, Profile, UserData } from '../types';
 import type { Correction } from '../services/feedback';
 
-export type Tab = 'today' | 'journal' | 'companion' | 'mindful' | 'library' | 'progress' | 'settings';
-export const TABS: Tab[] = ['today', 'journal', 'companion', 'mindful', 'library', 'progress', 'settings'];
+export type Tab = 'today' | 'journal' | 'companion' | 'mindful' | 'library' | 'progress' | 'settings' | 'about' | 'data';
+export const TABS: Tab[] = ['today', 'journal', 'companion', 'mindful', 'library', 'progress', 'settings', 'about', 'data'];
 
-/** The signed-in person and everything the screens can do with their data. */
+/** The guest space in this browser and everything the screens can do with their data. */
 export interface AppValue {
   name: string;
   data: UserData;
@@ -29,9 +29,12 @@ export interface AppValue {
   clearIntent: () => void;
   /** Locks a passcode space now (the passcode screen shows next). */
   lock: () => void;
-  signOut: () => void;
-  /** Deletes this account. If it was the last on the device, erases all app storage; `offlineFiles` also removes the offline app copy. */
-  deleteAccount: (offlineFiles?: boolean) => Promise<void>;
+  /** Replaces the data with a restored backup (already saved, locked with `passcode`). */
+  replaceData: (data: UserData, passcode: string | null) => void;
+  /** Moves a locked space from an earlier version (named spaces) into this one; WrongPasscode if the passcode is wrong. */
+  moveOldSpace: (name: string, passcode: string) => Promise<void>;
+  /** Erases everything MindBalance keeps in this browser; `offlineFiles` also removes the offline app copy. A fresh space opens. */
+  deleteEverything: (offlineFiles?: boolean) => Promise<void>;
 }
 
 export const AppContext = createContext<AppValue | null>(null);

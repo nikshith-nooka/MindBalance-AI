@@ -57,13 +57,14 @@ describe('useLocalStorage', () => {
   });
 });
 
-describe('App when signed out', () => {
-  it('renders the sign-in screen without an update loop', async () => {
+describe('App on a first visit', () => {
+  it('opens the guest space without an update loop', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { default: App } = await import('../App');
     const { Providers } = await import('./helpers');
     const { el, unmount } = mount(<Providers><App /></Providers>);
-    expect(el.querySelector('input')).not.toBeNull();
+    for (let i = 0; i < 20 && !el.textContent?.includes('Welcome to MindBalance'); i++) await new Promise(r => setTimeout(r, 50));
+    expect(el.textContent).toContain('Welcome to MindBalance');
     expect(errors.mock.calls.flat().join(' ')).not.toMatch(/Maximum update depth/);
     expect(localStorage.getItem('')).toBeNull();
     unmount();

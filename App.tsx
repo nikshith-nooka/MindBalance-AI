@@ -1,13 +1,15 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Habit, LogEntry, Profile, UserData } from './types';
-import useLocalStorage from './hooks/useLocalStorage';
-import { AppContext, TABS, type AppValue, type Tab } from './hooks/useApp';
-import { accountStatus, deleteAccount as removeAccount, eraseDevice, listAccounts, saveUser, signIn, userSalt } from './services/accounts';
-import { deleteCorrections, exportCorrections, recordMoodCorrection, rekeyCorrections, type Lock } from './services/feedback';
+import { AppContext, type AppValue, type Tab } from './hooks/useApp';
+import { accountStatus, deleteAccount as removeAccount, eraseDevice, GUEST, mergeData, oldSpaces, saveUser, signIn, userSalt } from './services/accounts';
+import { exportCorrections, recordMoodCorrection, rekeyCorrections, type Lock } from './services/feedback';
+import { applyMeta, navigate, pageOf, PATHS } from './services/pages';
 import { forgetKeys } from './services/vault';
 import { msUntil, reminders } from './services/profile';
 import { useToast } from './components/ui/Toast';
 import AuthPage from './components/auth/AuthPage';
+import { AboutPage, NotFoundPage } from './components/site/SitePages';
+import DataPage from './components/site/DataPage';
 import Onboarding from './components/onboarding/Onboarding';
 import AppShell from './components/layout/AppShell';
 import TodayPage from './components/home/TodayPage';
@@ -22,34 +24,54 @@ const InsightsPage = lazy(() => import('./components/insights/InsightsPage'));
 
 interface Session { name: string; data: UserData; passcode: string | null; created: boolean }
 
-const tabFromHash = (): Tab => {
-  const t = window.location.hash.replace(/^#\/?/, '') as Tab;
-  return TABS.includes(t) ? t : 'today';
-};
+// Addresses from before screens had their own paths (#/journal) still open the right screen.
+const oldHash = pageOf(`/${window.location.hash.replace(/^#\/?/, '')}`);
+if (window.location.hash.startsWith('#/') && oldHash) history.replaceState(null, '', PATHS[oldHash]);
 
 const App: React.FC = () => {
-  const [currentUser, setCurrentUser] = useLocalStorage<string | null>('currentUser', null);
   const [session, setSession] = useState<Session | null>(null);
-  const [tab, setTab] = useState<Tab>(tabFromHash);
-  const [visited, setVisited] = useState<Set<Tab>>(() => new Set([tabFromHash()]));
+  // null: an address that is not a screen (the not-found page).
+  const [tab, setTab] = useState<Tab | null>(() => pageOf(location.pathname));
+  const [visited, setVisited] = useState<Set<Tab | null>>(() => new Set([tab]));
   const [intent, setIntent] = useState<AppValue['intent']>(null);
+  const [opening, setOpening] = useState(0); // bumped to open the guest space again (after "Delete everything")
   const toast = useToast();
 
-  // Remembered and not locked: open straight away (this also moves version 1 entries into the new format).
+  // Guest-only: one space in this browser. It opens straight away unless it is locked with a passcode.
   useEffect(() => {
-    if (!currentUser || session || accountStatus(localStorage, currentUser) === 'locked') return;
-    signIn(localStorage, currentUser).then(r => setSession({ name: currentUser, passcode: null, ...r }));
-  }, [currentUser, session]);
+    if (session || accountStatus(localStorage, GUEST) === 'locked') return;
+    let live = true;
+    signIn(localStorage, GUEST).then(r => { if (live) setSession({ name: GUEST, passcode: null, ...r }); });
+    return () => { live = false; };
+  }, [session, opening]);
+
+  // Named spaces from earlier versions: unlocked ones move into the guest space, so nothing is lost. Locked ones
+  // stay until their passcode is given on the Your data page.
+  const migrated = useRef(false);
+  useEffect(() => {
+    if (!session || migrated.current) return;
+    migrated.current = true;
+    localStorage.removeItem('currentUser');
+    const lockOf = (): Lock | null => (session.passcode ? { passcode: session.passcode, salt: userSalt(localStorage, GUEST) } : null);
+    (async () => {
+      for (const old of oldSpaces(localStorage).filter(a => !a.locked)) {
+        const { data } = await signIn(localStorage, old.name);
+        setSession(s => s && { ...s, created: false, data: mergeData(s.data, data) });
+        await rekeyCorrections(old.name, null, lockOf(), GUEST);
+        await removeAccount(localStorage, old.name);
+        toast(`Moved the entries from "${old.name}" into your data in this browser.`);
+      }
+    })().catch(() => toast('Could not move the entries from an older space. They are still in this browser.', 'error'));
+  }, [session, toast]);
 
   useEffect(() => {
-    const onHash = () => { const t = tabFromHash(); setTab(t); setVisited(v => new Set(v).add(t)); window.scrollTo?.({ top: 0 }); };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const onPop = () => { const t = pageOf(location.pathname); setTab(t); setVisited(v => new Set(v).add(t)); window.scrollTo?.({ top: 0 }); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
+  useEffect(() => applyMeta(location.pathname), [tab]);
 
-  const go = useCallback((t: Tab) => {
-    window.location.hash = `/${t}`;
-  }, []);
+  const go = useCallback((t: Tab) => navigate(t), []);
 
   // Every change to the data is saved (encrypted when there is a passcode). The first render after sign-in is
   // skipped: that data was just read.
@@ -127,35 +149,35 @@ const App: React.FC = () => {
     correctMood: c => recordMoodCorrection(c, session.passcode ? { passcode: session.passcode, salt: userSalt(localStorage, session.name) } : null),
     exportCorrections: () => exportCorrections(session.name, session.passcode ? { passcode: session.passcode } : null),
     go,
-    tab,
+    tab: tab ?? 'today',
     intent,
     start: (t: Tab, i: string) => { setIntent({ tab: t, value: i }); go(t); },
     clearIntent: () => setIntent(null),
     lock,
-    signOut: () => { forgetKeys(); setSession(null); setCurrentUser(null); go('today'); },
-    deleteAccount: async (offlineFiles = false) => {
-      await removeAccount(localStorage, session.name);
-      await deleteCorrections(session.name);
-      // The last account on this device: nothing of the app's is left behind in storage.
-      if (listAccounts(localStorage).length === 0) await eraseDevice(localStorage, offlineFiles);
-      forgetKeys(); setSession(null); setCurrentUser(null); go('today');
+    replaceData: (data: UserData, passcode: string | null) => setSession({ name: GUEST, data, passcode, created: false }),
+    moveOldSpace: async (old: string, passcode: string) => {
+      const salt = userSalt(localStorage, old);
+      const { data } = await signIn(localStorage, old, passcode);
+      update(d => mergeData(d, data));
+      await rekeyCorrections(old, { passcode, salt }, session.passcode ? { passcode: session.passcode, salt: userSalt(localStorage, GUEST) } : null, GUEST);
+      await removeAccount(localStorage, old);
     },
-  }, [session, update, go, setCurrentUser, tab, intent, lock]);
+    deleteEverything: async (offlineFiles = false) => {
+      await eraseDevice(localStorage, offlineFiles);
+      forgetKeys(); loaded.current = null; setSession(null); setOpening(n => n + 1);
+    },
+  }, [session, update, go, tab, intent, lock]);
+
+  // About and the not-found page need no data, so they open even while the space is locked.
+  if (tab === null || tab === 'about') return <AppShell tab={tab}>{tab ? <AboutPage /> : <NotFoundPage />}</AppShell>;
 
   if (!value || !session) {
-    const remembered = currentUser && accountStatus(localStorage, currentUser) === 'locked' ? currentUser : null;
-    // A remembered, unlocked account is opening: show nothing rather than flashing the sign-in screen.
-    if (currentUser && !remembered) return null;
-    return (
-      <AuthPage
-        lockedName={remembered}
-        onSignedIn={(name, r, passcode) => { setCurrentUser(name); setSession({ name, passcode, ...r }); go('today'); }}
-        onForget={() => setCurrentUser(null)}
-      />
-    );
+    if (accountStatus(localStorage, GUEST) !== 'locked') return null; // opening: no flash of the lock screen
+    return <AuthPage onSignedIn={(r, passcode) => setSession({ name: GUEST, passcode, ...r })} onErased={() => setOpening(n => n + 1)} />;
   }
 
-  if (session.created || value.data.profile.onboarding === null) {
+  // The welcome questions show on Today the first time; a deep link to another screen opens that screen.
+  if (tab === 'today' && (session.created || value.data.profile.onboarding === null)) {
     return (
       <AppContext.Provider value={value}>
         <Onboarding onDone={() => setSession(s => s && { ...s, created: false })} />
@@ -176,6 +198,7 @@ const App: React.FC = () => {
         {/* Progress is only mounted while open: its chart cannot measure a hidden container. */}
         {tab === 'progress' && <Suspense fallback={<div className="card"><div className="skeleton h-64" /></div>}><InsightsPage /></Suspense>}
         {page('settings', <SettingsPage />)}
+        {tab === 'data' && <DataPage />}
       </AppShell>
     </AppContext.Provider>
   );

@@ -10,7 +10,7 @@ describe('companion styles', () => {
     const { el } = await mount(<Wrap><ChatPage /></Wrap>);
     const radio = (n: string) => [...el.querySelectorAll('[role=radio]')].find(r => r.textContent?.startsWith(n))!;
     expect(radio('Motivator').getAttribute('aria-checked')).toBe('true');
-    expect(el.textContent).toContain('Hi Sam, good to see you. You mentioned sleep.');
+    expect(el.textContent).toContain('Hi, good to see you. You mentioned sleep.');
 
     await type(el.querySelector('#chat-input')!, 'hi');
     await click(button(el, 'Send'));
@@ -20,7 +20,7 @@ describe('companion styles', () => {
     await click(radio('Mentor'));
     expect(radio('Mentor').getAttribute('aria-checked')).toBe('true');
     expect(el.querySelector('[role=log]')!.textContent).not.toContain('You: hi');
-    expect(el.textContent).toContain('Hello Sam. Take your time.');
+    expect(el.textContent).toContain('Hello. Take your time.');
 
     await click(button(el, /New conversation/));
     expect(el.querySelectorAll('[role=log] p')).toHaveLength(1);

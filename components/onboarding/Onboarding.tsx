@@ -14,7 +14,7 @@ const STEPS = ['What brings you here', 'Your companion', 'Your rhythm', 'Look an
 
 /** Optional welcome questions after making a space. Every step can be skipped; every answer can be changed later. */
 const Onboarding: React.FC<{ onDone: () => void }> = ({ onDone }) => {
-  const { name, data, setProfile, setHabits } = useApp();
+  const { data, setProfile, setHabits } = useApp();
   const { guard } = useSafety();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Profile>(data.profile);
@@ -63,7 +63,7 @@ const Onboarding: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 
         <section className="card md:p-8 enter" key={step} aria-labelledby="step-title">
           <h1 id="step-title" className="text-2xl md:text-3xl font-light text-ink mb-1">
-            {step === 0 ? <>Hello, <span className="font-semibold">{name}</span>.</> : STEPS[step]}
+            {step === 0 ? 'Welcome to MindBalance' : STEPS[step]}
           </h1>
           <p className="hint mb-6">
             {[

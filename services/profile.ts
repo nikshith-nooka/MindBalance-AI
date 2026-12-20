@@ -45,9 +45,10 @@ const GOAL_LINE: Record<Goal, string> = {
 
 /** The Companion's first message: a hello in the chosen style, plus a line for the first goal. */
 export function companionGreeting(profile: Profile, persona: Companion, name: string): string {
-  const hello = persona === 'Motivator' ? `Hi ${name}, good to see you.`
-    : persona === 'Mentor' ? `Hello ${name}. Take your time.`
-    : `Hi ${name}. I am here to listen.`;
+  const n = name ? ` ${name}` : '';
+  const hello = persona === 'Motivator' ? `Hi${n}, good to see you.`
+    : persona === 'Mentor' ? `Hello${n}. Take your time.`
+    : `Hi${n}. I am here to listen.`;
   const goal = profile.goals[0];
   const base = goal ? `${hello} ${GOAL_LINE[goal]}` : `${hello} How are you feeling right now?`;
   const helped = helpfulTopics(profile);

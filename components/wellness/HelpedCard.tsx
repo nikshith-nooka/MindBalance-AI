@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import SourceNote from '../ui/SourceNote';
 import Card from '../ui/Card';
 import Icon from '../ui/Icon';
 import { useApp } from '../../hooks/useApp';
@@ -13,6 +14,7 @@ const HelpedCard: React.FC<{ action?: React.ReactNode }> = ({ action }) => {
   return (
     <Card title="Things that seemed to help you" action={action}
       description={<><span className="inline-block rounded-full bg-accent-soft text-ink text-xs font-semibold px-2.5 py-0.5 mr-2 align-middle">{SOURCE[s.source]}</span>{s.note}</>}>
+      <SourceNote source="ratings" className="mb-3" />
       <ul className="grid sm:grid-cols-2 gap-3">
         {s.items.map(i => (
           <li key={i.id} className="row px-4 py-3 flex gap-3">

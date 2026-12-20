@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import SourceNote from '../ui/SourceNote';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
@@ -40,6 +41,7 @@ const InsightsPage: React.FC = () => {
         <div>
           <h1 className="text-[2rem] md:text-[2.6rem] font-light text-ink leading-tight">Progress</h1>
           <p className="text-ink-2 mt-1">Everything here is worked out from what you log, in this browser.</p>
+          <SourceNote source="rules" className="mt-2" />
         </div>
       </header>
 

@@ -8,19 +8,17 @@ import App from '../App';
 import { setHeads } from '../services/emotion';
 
 setHeads(JSON.parse(readFileSync(resolve(__dirname, '../public/models/emotion-heads.json'), 'utf8')));
-afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); window.location.hash = ''; });
+afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); history.replaceState(null, '', '/'); });
 
 const link = (el: ParentNode, name: string) => [...el.querySelectorAll('a')].find(a => a.textContent?.trim() === name)!;
 const goTo = async (el: ParentNode, name: string) => { await click(link(el, name)); await settle(); };
 
 describe('the app end to end', () => {
-  it('signs up, skips setup, keeps a journal entry and a check-in across a reload, and navigates', async () => {
+  it('opens without an account, skips setup, keeps a journal entry and a check-in across a reload, and navigates by address', async () => {
     let app = await mount(<App />);
-    await type(app.el.querySelector('#name')!, 'Ana');
-    await click(button(app.el, 'Continue'));
-    await click(button(app.el, 'Create my space'));
     await settle(50);
-    expect(app.el.textContent).toContain('Hello, Ana.');
+    expect(app.el.querySelector('#name')).toBeNull(); // no sign-in
+    expect(app.el.textContent).toContain('Welcome to MindBalance');
     await click(button(app.el, 'Skip setup'));
     expect(app.el.textContent).toContain('How are you feeling today?');
 
@@ -46,5 +44,33 @@ describe('the app end to end', () => {
       const visible = [...app.el.querySelectorAll('main > div')].find(d => !(d as HTMLElement).hidden)!;
       expect(visible.textContent).toContain(heading);
     }
+    await goTo(app.el, 'Journal');
+    expect(location.pathname).toBe('/journal');
+    expect(document.title).toBe('Journal · MindBalance');
+  });
+
+  it('moves unlocked spaces from earlier versions into the guest space, keeping their entries', async () => {
+    const entry = { id: 'old-1', type: 'mood', date: '2026-11-01T09:00:00.000Z', mood: 'Positive', moodIcon: '🙂', level: 4 };
+    localStorage.setItem('mindbalance:accounts', JSON.stringify([{ name: 'Ana', locked: false }]));
+    localStorage.setItem('mindbalance:user:Ana', JSON.stringify({ version: 2, entries: [entry], habits: [], profile: { onboarding: 'done' } }));
+    localStorage.setItem('logEntries_Old', JSON.stringify([{ ...entry, id: 'old-2' }]));
+    localStorage.setItem('currentUser', JSON.stringify('Ana'));
+    const app = await mount(<App />);
+    for (let i = 0; i < 20 && localStorage.getItem('mindbalance:user:Ana'); i++) await settle(50);
+    await settle(100);
+    expect(localStorage.getItem('mindbalance:user:Ana')).toBeNull();
+    expect(localStorage.getItem('logEntries_Old')).toBeNull();
+    expect(localStorage.getItem('currentUser')).toBeNull();
+    const guest = JSON.parse(localStorage.getItem('mindbalance:user:guest')!);
+    expect(guest.entries.map((e: { id: string }) => e.id).sort()).toEqual(['old-1', 'old-2']);
+    expect(app.el.textContent).toContain('How are you feeling today?'); // the old answers came along: no setup again
+  });
+
+  it('an unknown address shows the not-found page', async () => {
+    history.replaceState(null, '', '/admin');
+    const app = await mount(<App />);
+    await settle(50);
+    expect(app.el.textContent).toContain("There's nothing on this page");
+    expect(document.title).toBe('Page not found · MindBalance');
   });
 });

@@ -24,7 +24,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toasts.map(t => (
           <div key={t.id} className={`enter pointer-events-auto glass rounded-2xl pl-4 pr-1.5 py-1.5 flex items-center gap-3 max-w-md text-sm font-medium
             ${t.tone === 'error' ? 'text-danger' : 'text-ink'}`} style={{ background: 'rgb(var(--surface))' }}>
-            <span className="py-1.5">{t.text}</span>
+            {t.tone === 'error' && <Icon name="alert" className="w-4 h-4 shrink-0" />}
+            <span className="py-1.5"><span className="sr-only">{t.tone === 'error' ? 'Error: ' : ''}</span>{t.text}</span>
             <button type="button" onClick={() => dismiss(t.id)} className="icon-btn w-9 h-9" aria-label="Dismiss"><Icon name="close" className="w-4 h-4" /></button>
           </div>
         ))}

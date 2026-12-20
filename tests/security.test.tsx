@@ -5,14 +5,15 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
-import { button, click, crisisOpen, fakeApp, mount, settle, type } from './helpers';
+import { button, click, fakeApp, mount, settle, type } from './helpers';
 import App from '../App';
 import JournalPage from '../components/home/JournalPage';
 import ChatPage from '../components/chat/ChatPage';
 import SettingsPage from '../components/settings/SettingsPage';
+import DataPage from '../components/site/DataPage';
 import {
-  backoffMs, DEFAULT_PROFILE, emptyData, listAccounts, makeBackup, NameTaken, NotABackup, restoreBackup,
-  saveUser, signIn, TooManyAttempts, WrongPasscode,
+  backoffMs, DEFAULT_PROFILE, emptyData, listAccounts, makeBackup, NotABackup, restoreBackup,
+  GUEST, saveUser, signIn, TooManyAttempts, WrongPasscode,
 } from '../services/accounts';
 import { db, getCorrections, recordMoodCorrection } from '../services/feedback';
 import { forgetKeys, open } from '../services/vault';
@@ -28,7 +29,7 @@ afterEach(async () => {
   sessionStorage.clear();
   await db.corrections.clear();
   forgetKeys();
-  window.location.hash = '';
+  history.replaceState(null, '', '/');
 });
 
 const withSecret = (): UserData => ({ ...emptyData(), entries: [{ id: 'j1', date: '2026-12-01T10:00:00Z', type: 'journal', text: SECRET, summary: 'A reflection', mood: 'Neutral', emotions: [] }] });
@@ -95,9 +96,8 @@ describe('wrong passcodes are slowed down', () => {
   });
 
   it('shows the wait on the passcode screen', async () => {
-    await signIn(localStorage, 'Ava', PASS);
-    localStorage.setItem('currentUser', JSON.stringify('Ava'));
-    localStorage.setItem('mindbalance:attempts:Ava', JSON.stringify({ n: 3, at: Date.now() }));
+    await signIn(localStorage, GUEST, PASS);
+    localStorage.setItem('mindbalance:attempts:guest', JSON.stringify({ n: 3, at: Date.now() }));
     const { el } = await mount(<App />);
     await type(el.querySelector('#unlock')!, PASS);
     await click(button(el, 'Unlock'));
@@ -108,10 +108,9 @@ describe('wrong passcodes are slowed down', () => {
 
 describe('auto-lock', () => {
   const unlocked = async (profile: Partial<UserData['profile']> = {}) => {
-    await signIn(localStorage, 'Ava', PASS);
-    await saveUser(localStorage, 'Ava', { ...emptyData(), profile: { ...DEFAULT_PROFILE, onboarding: 'done', ...profile } }, PASS);
+    await signIn(localStorage, GUEST, PASS);
+    await saveUser(localStorage, GUEST, { ...emptyData(), profile: { ...DEFAULT_PROFILE, onboarding: 'done', ...profile } }, PASS);
     forgetKeys();
-    localStorage.setItem('currentUser', JSON.stringify('Ava'));
     const app = await mount(<App />);
     await type(app.el.querySelector('#unlock')!, PASS);
     await click(button(app.el, 'Unlock'));
@@ -139,7 +138,7 @@ describe('auto-lock', () => {
     vi.spyOn(Date, 'now').mockImplementation(() => start + 30 * 60_000);
     await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
     expect(isLocked(el)).toBe(true);
-    expect(el.textContent).toContain('Welcome back, Ava');
+    expect(el.textContent).toContain('MindBalance is locked');
   });
 
   it('follows the minutes chosen in Settings, and never locks when set to never', async () => {
@@ -190,7 +189,6 @@ describe('encrypted backup and restore', () => {
     forgetKeys();
     expect(firstText((await signIn(localStorage, 'Bea', 'backup-pass-1')).data)).toBe(SECRET);
 
-    await expect(restoreBackup(localStorage, file, 'backup-pass-1', 'Bea')).rejects.toBeInstanceOf(NameTaken);
     await expect(restoreBackup(localStorage, '{"entries":[]}', 'backup-pass-1', 'Cal')).rejects.toBeInstanceOf(NotABackup);
   });
 
@@ -211,29 +209,32 @@ describe('encrypted backup and restore', () => {
     expect(c).toMatchObject({ entryId: 'j1', text: SECRET, predictedMood: 'Neutral', correctedMood: 'Negative' });
   });
 
-  it('restores from the sign-in screen', async () => {
+  it('restores on the Your data page, replacing the data in this browser', async () => {
     const backup = new File([await makeBackup('Ava', { ...withSecret(), profile: { ...DEFAULT_PROFILE, onboarding: 'done' } }, 'backup-pass-1')], 'b.json', { type: 'application/json' });
+    history.replaceState(null, '', '/your-data');
     const { el } = await mount(<App />);
-    await click(button(el, 'Restore from a backup file'));
-    const input = el.querySelector<HTMLInputElement>('#backup-file')!;
+    for (let i = 0; i < 40 && !el.textContent?.includes('Restore a backup'); i++) await settle(50);
+    await click(button(el, 'Restore a backup'));
+    const dialog = document.querySelector('dialog[open]')!;
+    const input = dialog.querySelector<HTMLInputElement>('#backup-file')!;
     Object.defineProperty(input, 'files', { value: [backup] });
     await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
-    await type(el.querySelector('#restore-name')!, 'Bea');
-    await type(el.querySelector('#restore-pass')!, 'backup-pass-1');
-    await click(button(el, 'Restore'));
-    for (let i = 0; i < 40 && !el.textContent?.includes('How are you feeling today?'); i++) await settle(50);
-    expect(el.textContent).toContain('How are you feeling today?');
-    expect(listAccounts(localStorage)).toEqual([{ name: 'Bea', locked: true }]);
+    await type(dialog.querySelector('#restore-pass')!, 'backup-pass-1');
+    await click(button(dialog, 'Restore'));
+    for (let i = 0; i < 40 && !listAccounts(localStorage).some(a => a.locked); i++) await settle(50);
+    expect(listAccounts(localStorage)).toEqual([{ name: GUEST, locked: true }]);
+    forgetKeys();
+    expect(firstText((await signIn(localStorage, GUEST, 'backup-pass-1')).data)).toBe(SECRET);
   });
 
   it('warns before a readable (not encrypted) download', async () => {
     const { Wrap } = fakeApp({}, { locked: true });
-    const { el } = await mount(<Wrap><SettingsPage /></Wrap>);
+    const { el } = await mount(<Wrap><DataPage /></Wrap>);
     expect(button(el, /Download an encrypted backup/)).toBeTruthy();
     await click(button(el, 'my data'));
     const dialog = document.querySelector('dialog[open]')!;
     expect(dialog.textContent).toContain('not encrypted');
-    expect(dialog.textContent).toContain('even though your space is locked');
+    expect(dialog.textContent).toContain('even though your data here is locked');
   });
 });
 
@@ -247,61 +248,70 @@ describe('delete everything', () => {
   };
   const databases = async () => (await indexedDB.databases()).map(d => d.name);
 
-  const deleteFromSettings = async (offline: boolean) => {
-    await signIn(localStorage, 'Ava', PASS);
-    await saveUser(localStorage, 'Ava', { ...withSecret(), profile: { ...DEFAULT_PROFILE, onboarding: 'done' } }, PASS);
-    await recordMoodCorrection({ entryId: 'j1', user: 'Ava', text: SECRET, predictedMood: 'Neutral', predictedEmotions: [], correctedMood: 'Negative' }, { passcode: PASS, salt: record().salt });
+  const deleteFromDataPage = async (offline: boolean) => {
+    await signIn(localStorage, GUEST, PASS);
+    await saveUser(localStorage, GUEST, { ...withSecret(), profile: { ...DEFAULT_PROFILE, onboarding: 'done' } }, PASS);
+    await recordMoodCorrection({ entryId: 'j1', user: GUEST, text: SECRET, predictedMood: 'Neutral', predictedEmotions: [], correctedMood: 'Negative' }, { passcode: PASS, salt: JSON.parse(localStorage.getItem('mindbalance:user:guest')!).salt });
     localStorage.setItem('mindbalance:prefs', JSON.stringify({ theme: 'dark', reduceMotion: false }));
-    localStorage.setItem('mindbalance:attempts:Ava', JSON.stringify({ n: 1, at: 0 }));
-    localStorage.setItem('currentUser', JSON.stringify('Ava'));
+    localStorage.setItem('mindbalance:attempts:guest', JSON.stringify({ n: 1, at: 0 }));
     sessionStorage.setItem('mindbalance:scratch', 'x');
     forgetKeys();
+    history.replaceState(null, '', '/your-data');
     const { el } = await mount(<App />);
     await type(el.querySelector('#unlock')!, PASS);
     await click(button(el, 'Unlock'));
-    for (let i = 0; i < 40 && !el.textContent?.includes('How are you feeling today?'); i++) await settle(50);
+    for (let i = 0; i < 40 && !el.textContent?.includes('Where it is stored'); i++) await settle(50);
     expect(await databases()).toContain('mindbalance');
-    window.location.hash = '/settings';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await settle(50);
-    await click(button(el, 'Delete my account'));
+    await click(button(el, 'Delete all MindBalance data in this browser'));
     const dialog = document.querySelector('dialog[open]')!;
     if (offline) await click(dialog.querySelector('input[type=checkbox]'));
     await click(button(dialog, 'Delete everything'));
-    await settle(100);
+    for (let i = 0; i < 40 && !el.textContent?.includes('Deleted everything'); i++) await settle(50);
     return el;
   };
+  // After deleting, a fresh empty guest space opens, so only its two empty records may be left.
+  const onlyAFreshSpace = () => {
+    const left = webStorage();
+    expect(Object.keys(left).sort()).toEqual(['mindbalance:accounts', 'mindbalance:user:guest']);
+    expect(JSON.parse(left['mindbalance:user:guest']).entries).toEqual([]);
+    expect(JSON.stringify(left)).not.toContain('Quillfeather');
+  };
 
-  it('leaves nothing in localStorage, sessionStorage or IndexedDB, and keeps the offline app files unless chosen', async () => {
+  it('leaves nothing but a fresh empty space, keeps the offline app files unless chosen, and says it is done', async () => {
     const { names, unregister } = fakeCaches();
-    const el = await deleteFromSettings(false);
-    expect(webStorage()).toEqual({});
-    expect(await databases()).not.toContain('mindbalance');
+    const el = await deleteFromDataPage(false);
+    onlyAFreshSpace();
+    expect(await db.corrections.count()).toBe(0);
     expect(names.size).toBe(1);
     expect(unregister).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('Welcome');
+    expect(el.querySelector('[role=status]')!.textContent).toContain('Deleted everything');
   });
 
   it('also removes the offline copy and the service worker when chosen', async () => {
     const { names, unregister } = fakeCaches();
-    await deleteFromSettings(true);
-    expect(webStorage()).toEqual({});
-    expect(await databases()).not.toContain('mindbalance');
+    await deleteFromDataPage(true);
+    onlyAFreshSpace();
     expect(names.size).toBe(0);
     expect(unregister).toHaveBeenCalled();
   });
 
-  it('keeps other people\'s spaces when it is not the last one', async () => {
-    const { names } = fakeCaches();
-    await signIn(localStorage, 'Bo');
-    await saveUser(localStorage, 'Bo', withSecret(), null);
-    await deleteFromSettings(false);
-    expect(listAccounts(localStorage)).toEqual([{ name: 'Bo', locked: false }]);
+  it('moves a passcode-locked space from an earlier version into the guest space with its passcode', async () => {
+    await signIn(localStorage, 'Ava', PASS);
+    await saveUser(localStorage, 'Ava', withSecret(), PASS);
+    forgetKeys();
+    history.replaceState(null, '', '/your-data');
+    const { el } = await mount(<App />);
+    for (let i = 0; i < 40 && !el.textContent?.includes('From an earlier version'); i++) await settle(50);
+    await type(el.querySelector('#old-Ava')!, 'wrong-pass');
+    await click(button(el, 'Move into my data'));
+    await settle(300);
+    expect(el.textContent).toContain('That passcode does not match.');
+    await type(el.querySelector('#old-Ava')!, PASS);
+    await click(button(el, 'Move into my data'));
+    for (let i = 0; i < 40 && localStorage.getItem('mindbalance:user:Ava'); i++) await settle(50);
+    await settle(100);
     expect(localStorage.getItem('mindbalance:user:Ava')).toBeNull();
-    expect(localStorage.getItem('mindbalance:attempts:Ava')).toBeNull();
-    expect(localStorage.getItem('mindbalance:user:Bo')).toContain('Quillfeather');
-    expect(await db.corrections.where('user').equals('Ava').count()).toBe(0);
-    expect(names.size).toBe(1);
+    expect(localStorage.getItem('mindbalance:user:guest')).toContain('Quillfeather'); // the guest space has no passcode
   });
 });
 
@@ -326,28 +336,5 @@ describe('user text is shown as text', () => {
     expect(el.querySelector('[role=log]')!.textContent).toContain(ATTACK);
     expect(el.querySelector('script, img')).toBeNull();
     expect((window as { __pwned?: number }).__pwned).toBeUndefined();
-  });
-});
-
-describe('the safety check covers the new places to type', () => {
-  it('runs on the sign-in name and the restored space\'s name', async () => {
-    const { el } = await mount(<App />);
-    await type(el.querySelector('#name')!, 'i want to kill myself');
-    await click(button(el, 'Continue'));
-    expect(crisisOpen()).toBe(true);
-    expect(el.querySelector('#name')).not.toBeNull(); // still on the name step, nothing created
-    expect(listAccounts(localStorage)).toEqual([]);
-    await click(button(document.querySelector('dialog[open]')!, 'Close'));
-    expect(crisisOpen()).toBe(false);
-
-    await click(button(el, 'Restore from a backup file'));
-    const input = el.querySelector<HTMLInputElement>('#backup-file')!;
-    Object.defineProperty(input, 'files', { value: [new File(['{}'], 'b.json')] });
-    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
-    await type(el.querySelector('#restore-name')!, 'better off dead');
-    await type(el.querySelector('#restore-pass')!, 'backup-pass-1');
-    await click(button(el, 'Restore'));
-    expect(crisisOpen()).toBe(true);
-    expect(listAccounts(localStorage)).toEqual([]);
   });
 });

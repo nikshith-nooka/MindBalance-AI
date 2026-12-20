@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ChatWindow from './ChatWindow';
+import SourceNote from '../ui/SourceNote';
 import Icon from '../ui/Icon';
 import { useApp } from '../../hooks/useApp';
 import { useToast } from '../ui/Toast';
@@ -16,7 +17,7 @@ const PERSONAS: { id: Persona; hint: string }[] = [
 
 /** Changing the style starts a fresh conversation in that style. */
 const ChatPage: React.FC = () => {
-  const { name, data, setProfile } = useApp();
+  const { data, setProfile } = useApp();
   const toast = useToast();
   const [persona, setPersona] = useState<Persona>(data.profile.companion);
   const votes = data.profile.topicVotes ?? {};
@@ -29,8 +30,8 @@ const ChatPage: React.FC = () => {
   const [key, setKey] = useState(0);
 
   const greeting = persona === 'Media Finder'
-    ? `Hi ${name}. Tell me how you feel or what you're doing, and I'll suggest something to listen to.`
-    : companionGreeting(data.profile, persona, name);
+    ? `Hi. Tell me how you feel or what you're doing, and I'll suggest something to listen to.`
+    : companionGreeting(data.profile, persona, '');
 
   return (
     <div className="flex flex-col h-[calc(100dvh-13.5rem)] lg:h-[calc(100dvh-7.5rem)] min-h-[28rem] gap-4 pt-2 md:pt-6">
@@ -57,6 +58,7 @@ const ChatPage: React.FC = () => {
         ))}
       </div>
 
+      <SourceNote source="encoder" />
       <ChatWindow key={`${persona}-${key}`} persona={persona} greeting={greeting} votes={votes} onVote={vote} />
     </div>
   );

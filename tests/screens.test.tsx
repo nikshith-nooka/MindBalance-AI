@@ -142,40 +142,21 @@ describe('onboarding', () => {
   });
 });
 
-describe('sign up and sign in', () => {
-  it('creates a new space, optionally locked', async () => {
+describe('lock screen (no accounts: one guest space per browser)', () => {
+  it('asks for the passcode and says when it is wrong, with an icon', async () => {
     const signedIn = vi.fn();
-    const { el } = await mount(<AuthPage lockedName={null} onSignedIn={signedIn} onForget={() => {}} />);
-    await type(el.querySelector('#name')!, 'Ana');
-    await click(button(el, 'Continue'));
-    expect(el.textContent).toContain('Make your space, Ana');
-    await click(el.querySelector('input[type=checkbox]'));
-    await type(el.querySelector('#pass')!, 'short');
-    await type(el.querySelector('#pass2')!, 'short');
-    await click(button(el, 'Create my space'));
-    expect(el.querySelector('[role=alert]')!.textContent).toContain('at least 6');
-    await type(el.querySelector('#pass')!, 'river-walk-42');
-    await type(el.querySelector('#pass2')!, 'river-walk-42');
-    await click(button(el, 'Create my space'));
-    await settle(800);
-    expect(signedIn).toHaveBeenCalledWith('Ana', expect.objectContaining({ created: true }), 'river-walk-42');
-    expect(localStorage.getItem('mindbalance:user:Ana')).not.toContain('"entries"');
-  });
-
-  it('a locked space asks for its passcode and says when it is wrong', async () => {
-    const signedIn = vi.fn();
-    const { signIn } = await import('../services/accounts');
-    await signIn(localStorage, 'Lee', 'pass-123456');
-    const { el } = await mount(<AuthPage lockedName={null} onSignedIn={signedIn} onForget={() => {}} />);
-    await type(el.querySelector('#name')!, 'Lee');
-    await click(button(el, 'Continue'));
+    const { signIn, GUEST } = await import('../services/accounts');
+    await signIn(localStorage, GUEST, 'pass-123456');
+    const { el } = await mount(<AuthPage onSignedIn={signedIn} onErased={() => {}} />);
+    expect(el.querySelector('#name')).toBeNull();
     await type(el.querySelector('#unlock')!, 'not-it');
     await click(button(el, 'Unlock'));
     await settle(800);
     expect(el.querySelector('[role=alert]')!.textContent).toContain('does not match');
+    expect(el.querySelector('[role=alert] svg')).not.toBeNull();
     await type(el.querySelector('#unlock')!, 'pass-123456');
     await click(button(el, 'Unlock'));
     await settle(800);
-    expect(signedIn).toHaveBeenCalledWith('Lee', expect.objectContaining({ created: false }), 'pass-123456');
+    expect(signedIn).toHaveBeenCalledWith(expect.objectContaining({ created: false }), 'pass-123456');
   });
 });

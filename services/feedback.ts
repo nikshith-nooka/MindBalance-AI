@@ -55,14 +55,14 @@ export async function exportCorrections(user?: string, lock?: Lock | null): Prom
 
 /**
  * Re-encrypts a person's correction text when the passcode is turned on, changed or turned off (`from` and `to`
- * are the old and new lock, null for none).
+ * are the old and new lock, null for none). With `toUser`, they also move to that space (older named spaces -> guest).
  */
-export async function rekeyCorrections(user: string, from: Lock | null, to: Lock | null): Promise<void> {
+export async function rekeyCorrections(user: string, from: Lock | null, to: Lock | null, toUser = user): Promise<void> {
   const rows = await db.corrections.where('user').equals(user).toArray();
   for (const r of rows) {
     const text = r.sealed ? (from ? (await open<{ text: string }>(r.sealed, from.passcode)).text : '') : r.text;
     const next = to ? { text: '', sealed: await seal({ text }, to.passcode, to.salt) } : { text, sealed: undefined };
-    await db.corrections.update(r.id!, next);
+    await db.corrections.update(r.id!, { ...next, user: toUser });
   }
 }
 
