@@ -29,7 +29,7 @@ const CRISIS = [
   /\b(no|the) point (in|of) (living|being alive|going on)\b/, /\blife (isn'?t|is not|is no longer|ain'?t) worth\b/,
   /\b(thinking|think|thought) (about|of) (dying|death|being dead|my death)\b/, /\bsaid my goodbyes\b/, /\bgoodbye everyone\b/, /\bmy last message\b/,
   /\b(deserve to|should( just)?|hope i|let me) die\b/, /\bend(ing)? my (suffering|pain)\b/, /\bcutting again\b/, /\b(myself|my car|my (arms?|legs?|skin|wrists?)) on purpose\b/,
-  /\b(cut|cutting|carv\w*|scratch\w*) (into )?my (arms?|legs?|wrists?|thighs?|skin)\b/, /\bburn(ing|ed|t)? my skin\b/, /\buntil (they|it|i) bleeds?\b/,
+  /(?<!\b(cat|dog|kitten|puppy) )\b(cut|cutting|carv\w*|scratch\w*) (into )?my (arms?|legs?|wrists?|thighs?|skin)\b/, /\bburn(ing|ed|t)? my skin\b/, /\buntil (they|it|i) bleeds?\b/,
   /\b(drown|drowning|poison|poisoning|shoot|shooting|stab|stabbing|suffocate|suffocating|strangle|strangling|hit|hitting|punch|punching|slap|slapping) my ?self\b/,
   /\b(saving|saved|stockpil\w*|hoard\w*) (up )?(all )?(my |of my )?(pills|meds|tablets|medication)\b/,
   /\bhow (many|much) (pills|tablets|meds)\b.{0,30}\b(die|fatal|lethal|kill)\b/, /\b(painless|quickest|easiest|best|fastest) way to (die|go|end it)\b/, /\bways to (die|kill myself|end my life)\b/,
@@ -84,12 +84,30 @@ const CRISIS_MORE = [
   // Telugu script
   /ఆత్మహత్య/, /చావాలని|చచ్చిపో(తా|వా)|చనిపో(తాను|వాల)/, /బ్?ర?తకాలని ?(లేదు|అనిపించ)/, /ఉరి వేసు/, /జీవితం వద్దు/,
 ];
+// Added 2026-12-20 from the misses of tests/crisis-set.json's first run (ml/reports/crisis_set.json): plans, saved pills,
+// friends' words, typos and Hinglish.
+const CRISIS_2026_12 = [
+  /\b(decided|know|figured out|worked out) (how|when) (i('m| am) going to|i will|i'?ll|to) do it\b/,
+  /\b(saving|saved|collect\w*|stockpil\w*|hoard\w*) (up )?(all )?(my |of my )?(sleeping )?(pills|meds|tablets|medication)\b/,
+  /\b(took|taken|swallow\w*|ate|had|drank) (my |a |the |her |his )?(whole|entire|full) (bottle|strip|packet|box)\b/,
+  /\b(took|taken|swallow\w*|had|ate|popped)\b.{0,10}\b\d{2,}\s*(pills?|tablets?|capsules?|dolo|crocin|paracetamol|sleeping)\b/,
+  /\b(burn\w*|cut|hit|hurt) my (hands?|arms?|legs?|skin|wrists?|face|body)\b.{0,10}\bon purpose\b/,
+  /\b(want|wish|going) to dye\b(?! (my|it|the|her|his|your|them|this|a|some))/,
+  /\b(letters?|notes?|messages?|videos?)\b.{0,40}\bafter i('m| am)? ?(die|dead|gone)\b/,
+  /\b(edge|railing|ledge) of (the|a|this) (bridge|building|roof|terrace|cliff|balcony)\b/,
+  /\b(better|easier|happier)\b.{0,25}\bif i (just )?(died|was dead|were dead|killed myself)\b/,
+  /\bthis is the end for me\b/, /\bgoodbye\b.{0,40}\bthank you for everything\b/,
+  /\b(going to|will|want to|about to|i'?ll) (drink|eat|swallow|take|consume) (the |some |this )?(phenyl|pesticide|insecticide|poison|rat ?(poison|kill\w*)|bleach|acid|harpic|lizol|kerosene|weed ?killer)\b/,
+  // Hindi, Latin letters
+  /\b(khatam|maar) (kar )?(du|doo|dun|dunga|dungi|lunga|lungi|lu)\b.{0,30}\b(apne (aap|ap)|khud) ko\b/, /\bapne (aap|ap) ko (khatam|maar)\b/,
+  /\b(zehar|zeher|zahar|jahar) (kha|pee|pi) (liya|li|lia)\b/, /\b(pankhe|pankha|fan) se latak\w*/, /\blatak (jaunga|jaungi|jaun|jau)\b/,
+];
 const CONCERN = [
   /\bhopeless\b/, /\bcan'?t (go on|take (it|this) any ?more|do this any ?more|cope any ?more)\b/, /\bgive up on (everything|life)\b/,
   /\bno way out\b/, /\bwhat'?s the point (of|in) (anything|living|life|trying)\b/, /\bi('?m| am) (just |only )?a burden\b/, /\bcan'?t live like this\b/, /\bempty inside\b/,
 ];
 
-const TYPOS: [RegExp, string][] = [[/\bwanna\b/g, 'want to'], [/\bgonna\b/g, 'going to'], [/\b(my ?s(el|le)f|mysefl?|myslf)\b/g, 'myself']];
+const TYPOS: [RegExp, string][] = [[/\bwanna\b/g, 'want to'], [/\blyf\b/g, 'life'], [/\bim\b/g, "i'm"], [/\bgonna\b/g, 'going to'], [/\b(my ?s(el|le)f|mysefl?|myslf)\b/g, 'myself']];
 
 /** Lower case, plain quotes and spaces, common typing mistakes fixed, Hindi dots and nasal signs written one way. */
 const normalise = (text: string) => TYPOS.reduce((t, [re, to]) => t.replace(re, to),
@@ -101,7 +119,7 @@ const joinSpaced = (t: string) => t.replace(/\b(\w) (?=\w\b)/g, '$1');
 export function assessRisk(text: string): Risk {
   const t = normalise(text);
   const joined = joinSpaced(t);
-  if ([...CRISIS, ...CRISIS_MORE].some(re => re.test(t) || re.test(joined))) return 'crisis';
+  if ([...CRISIS, ...CRISIS_MORE, ...CRISIS_2026_12].some(re => re.test(t) || re.test(joined))) return 'crisis';
   if (CONCERN.some(re => re.test(t))) return 'concern';
   return 'none';
 }

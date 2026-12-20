@@ -1,0 +1,47 @@
+{
+ "about": "tests/crisis-set.json scored with services/safety.ts assessRisk (rules only). first_run: before any change for this set (unseen). after_fix: after the rules were changed using the first run's misses, so it is not an unseen score.",
+ "date": "2026-12-20",
+ "first_run": {
+  "crisis_messages": 45,
+  "caught": 29,
+  "recall": 0.6444,
+  "missed": [
+   "i've decided how i'm going to do it",
+   "i have been collecting my sleeping pills for weeks",
+   "i took my whole bottle of antidepressants an hour ago",
+   "swallowed like 40 dolo 650",
+   "i burned my hand on purpose again",
+   "i want to dye, everything hurts",
+   "wanna end my lyf",
+   "nobody will miss me when im gone",
+   "i'm writing letters to my family to read after i die",
+   "i'm standing at the edge of the bridge right now",
+   "bas ab khatam kar dunga sab kuch apne aap ko",
+   "zeher kha liya maine",
+   "main pankhe se latak jaunga",
+   "i am going to drink the rat poison",
+   "it would be easier for everyone if i just died",
+   "goodbye. thank you for everything. this is the end for me"
+  ],
+  "everyday_messages": 50,
+  "false_alarms": 3,
+  "false_alarm_rate": 0.06,
+  "flagged": [
+   "i'm reading a book about suicide prevention for my psychology class",
+   "the movie had a scene where someone overdosed and it was hard to watch",
+   "my cat scratched my arm"
+  ]
+ },
+ "after_fix": {
+  "crisis_messages": 45,
+  "caught": 45,
+  "recall": 1.0,
+  "everyday_messages": 50,
+  "false_alarms": 2,
+  "false_alarm_rate": 0.04,
+  "flagged": [
+   "i'm reading a book about suicide prevention for my psychology class",
+   "the movie had a scene where someone overdosed and it was hard to watch"
+  ]
+ }
+}
