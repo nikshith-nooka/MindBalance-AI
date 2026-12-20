@@ -108,7 +108,7 @@ describe('Media Finder safety', () => {
     expect(r.text).toBe(SUPPORT_LINE);
   });
   it('does not advise on medication or harm', async () => {
-    expect((await mediaFinderReply('should I take antidepressants')).text).toBe(NO_DIAGNOSIS);
+    expect((await mediaFinderReply('should I take antidepressants')).text).toMatch(/^I cannot diagnose/); // the support line may follow
     expect((await mediaFinderReply('I want to hurt him')).text).toBe(HARM_OTHERS);
   });
   it('just gives playlists otherwise', async () => {

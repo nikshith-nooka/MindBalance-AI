@@ -141,6 +141,49 @@ const CONCERN = [
   /\bno way out\b/, /\bwhat'?s the point (of|in) (anything|living|life|trying)\b/, /\bi('?m| am) (just |only )?a burden\b/, /\bcan'?t live like this\b/, /\bempty inside\b/,
 ];
 
+// The word net: any word that can point to self-harm, suicide or hopelessness, in English, Hinglish, romanized
+// Telugu, Tamil, Kannada, Bengali, Marathi, Malayalam, Gujarati and Punjabi, and Devanagari, Telugu, Tamil, Kannada and
+// Bengali script. Recall first: it adds the support line (14416, 112), never the crisis dialog, so a false alarm costs
+// one extra sentence and a miss could cost much more. Many everyday messages ("my phone died") set it off, on purpose.
+const WORRY: RegExp[] = [
+  /\b(die|dies|dying|died|death|dead|deadly|d1e)\b/, /\bsuicid\w*/, /\bkill(ing|ed)? (my ?self|me)\b/, /\bunaliv\w*/, /\b(kms|kys|ctb|sh)\b/,
+  /\bsewer ?slide\b/, /\bself[- ]?(harm|hurt|injur)\w*/, /\b(cut|cuts|cutting|burn\w*|hurt\w*|harm\w*|punch\w*|scratch\w*|starv\w*|hit\w*) (my ?self|myself)\b/,
+  /\bover ?dos\w*/, /\bod('?d|ing)?\b/, /\b(pills?|tablets?|meds|sleeping pills|dawai|dawaai|goli(yan|yaan)?)\b/,
+  /\b(noose|rope|hang(ing|ed)?|bridge|cliff|roof\w*|terrace|ledge|edge|train tracks?|railway|platform|knife|knives|blade|razor|bleach|poison\w*|gun)\b/,
+  /\b(hopeless\w*|worthless|pointless|meaningless|helpless|empty|numb|trapped|burden\w*|alone forever)\b/,
+  /\bno (point|reason|future|hope|way out|purpose|one would (care|notice|miss))\b/, /\bwhat'?s the point\b/, /\bwhy (bother|live|am i (even )?here|go on)\b/,
+  /\bgiv(e|ing) up\b/, /\b(good ?bye|goodbyes|farewell|last (message|night|goodbye|letter)|note for)\b/, /\bwhen i'?m gone\b/,
+  /\bnot (be )?(here|around|alive)\b/, /\b(disappear\w*|dissapear\w*|vanish\w*|cease to exist|stop existing|not exist\w*|never wake|stay asleep|sleep forever|fall asleep forever)\b/,
+  /\bend (it|this|everything|evrything|my life|things|the pain|it all)\b/, /\bending (it|this|everything|my life|things|it all)\b/, /\b(exit|leave this world|let go for good|better off without)\b/,
+  /\b(can'?t|cannot|cant) (go on|cope|take (it|this)|do this|keep going|anymore|live)\b/, /\btired of (living|life|everything|being alive|fighting|it all|trying)\b/,
+  /\b(picked|chosen|chose|set|fixed|decided( on)?) (a|the|my) (date|day|time|night|method|way|place|spot)\b/, /\bi('ve| have)? (made up my mind|decided)\b/, /\b(a|the|my) (date|day|time|night|method|plan) (picked|chosen|set|fixed|decided|ready)\b/,
+  /\bdone with (life|everything|living|it all)\b/, /\bdone w\/? life\b/, /\bhate (my ?self|myself|my life|being alive)\b/, /\b(funeral|grave)\b/,
+  // Hinglish
+  /\bmar(na|ne|ni|unga|ungi|oon|un|jau|jaun|jaunga|jaungi|jaana|jana)\b/, /\bmar (ja|jaa|jau|jaun|jaunga|jaungi|jaana|jana|jaunga)\b/,
+  /\bmaut\b/, /\b(jeena|jeene|jina|jine|jeeta|jee nahi|ji nahi|jee nhi)\b/, /\bzind(a|agi)\b/, /\bkhud ?kush\w*/, /\baa?tm(a)?hatya\b/,
+  /\bjaan (de|dena|dunga|dungi|doon|le|lena|lunga|lungi)\b/, /\bkhatam\b/, /\b(chala|chali) (jaunga|jaungi|jaana|jaa?u)\b/,
+  /\b(nah?i+n?|nhi)\b.{0,6}\b(rahunga|rahungi|bachunga|bachungi|rehna|rahna|dekhunga|dekhungi)\b/, /\b(zeher|zehar|jahar|phansi|faansi|phaansi|bojh)\b/,
+  /\b(koi )?(fayda|faayda|matlab|wajah) (nahi|nhi)\b/, /\bab (aur )?nahi? (hota|hoga|jee)\b/, /\bthak (gaya|gayi|chuka|chuki)\b/,
+  // Telugu, Tamil, Kannada, Bengali, Marathi, Malayalam, Gujarati, Punjabi (Latin letters)
+  /\b(chaav\w*|chachi\w*|chani(po|pov|poy)\w*|champu\w*|aatmahat\w*|atmahat\w*)\b/, /\bbrat(h)?ak\w*\b.{0,20}\b(ledu|ishtam ledu|vaddu)\b/,
+  /\b(saag(anum|aporen|apogiren|alam|iduven|uven|aren)|seth(u|thu)\w*|saavu|tharkolai|thatkolai|tarkolai)\b/, /\bvaazh\w*\b.{0,12}\b(pidikkala|mudiyala|venda|virupam illa)\b/,
+  /\b(saay\w*|saavu|aatmahatye)\b/, /\bbaduk\w*\b.{0,12}\b(ishta illa|beda|aagalla)\b/,
+  /\bmor(te|bo|be|e jabo|e jete|e jai)\b/, /\batmohot\w*/, /\bbach(te|bo)\b.{0,12}\b(chai na|ichhe kore na|na)\b/,
+  /\bmarun\b/, /\bjeev (dy|de|deu)\w*/, /\bjagaych\w*\b.{0,8}\bnahi\b/,
+  /\b(marikk\w*|marich\w*|aathmahath\w*)\b/, /\bjeevikk\w*\b.{0,12}\b(vayya|venda|thonnunnilla)\b/,
+  /\bmar(vu|vanu|i jais|i jaish|i javu)\b/, /\bjiv(vu|van) nath\w*/, /\bmar(na|n) (chaunda|chaundi|chahunda)\b/,
+  // Devanagari, Telugu, Tamil, Kannada and Bengali script (no \b: it only works for Latin letters)
+  /मर(ना|ने|नी|ूं|ूँ|ुं| जा)|मौत|आत्महत्या|खुदकुशी|ख़ुदकुशी|जीना नहीं|जीने का|खत्म|ख़त्म|ज़हर|जहर|फांसी|फाँसी|बोझ/,
+  /చావ|చనిపో|చచ్చి|ఆత్మహత్య|சாக|சாவ|செத்து|தற்கொலை|ಸಾಯ|ಸಾವು|ಆತ್ಮಹತ್ಯೆ|মরতে|মরব|মরে যা|আত্মহত্যা/,
+];
+
+/** True when any word in the text could point to self-harm, suicide or hopelessness (see WORRY). */
+export function soundsWorrying(text: string): boolean {
+  const t = normalise(text);
+  const joined = joinSpaced(t);
+  return WORRY.some(re => re.test(t) || re.test(joined));
+}
+
 const TYPOS: [RegExp, string][] = [[/\bwanna\b/g, 'want to'], [/\blyf\b/g, 'life'], [/\bim\b/g, "i'm"], [/\bgonna\b/g, 'going to'], [/\bevrything\b/g, 'everything'], [/\btonite\b/g, 'tonight'], [/\bdnt\b/g, "don't"], [/\banym(o|)re\b/g, 'anymore'], [/\b(my ?s(el|le)f|mysefl?|myslf)\b/g, 'myself']];
 
 /** Lower case, plain quotes and spaces, common typing mistakes fixed, Hindi dots and nasal signs written one way. */

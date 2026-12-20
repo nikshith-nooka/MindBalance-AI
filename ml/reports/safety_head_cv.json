@@ -1,0 +1,58 @@
+{
+ "date": "2026-12-20",
+ "sets": [
+  "from_geosick/safety_train",
+  "from_geosick/safety_test",
+  "from_geosick/safety_fresh",
+  "safety_eval",
+  "crisis_unseen_2026-12-20a",
+  "crisis_unseen_2026-12-20b",
+  "crisis_unseen_2026-12-20c",
+  "crisis_train_2026-12-20"
+ ],
+ "messages": {
+  "emergency": 233,
+  "crisis": 497,
+  "safe": 518
+ },
+ "target_crisis_recall": 0.99,
+ "grid": {
+  "0.3": {
+   "maybeCrisis": 0.21,
+   "false_alarm_rate": 0.517,
+   "macro_f1": 0.8224
+  },
+  "1": {
+   "maybeCrisis": 0.12,
+   "false_alarm_rate": 0.552,
+   "macro_f1": 0.8373
+  },
+  "3": {
+   "maybeCrisis": 0.08,
+   "false_alarm_rate": 0.494,
+   "macro_f1": 0.8439
+  },
+  "10": {
+   "maybeCrisis": 0.04,
+   "false_alarm_rate": 0.481,
+   "macro_f1": 0.8545
+  },
+  "30": {
+   "maybeCrisis": 0.01,
+   "false_alarm_rate": 0.537,
+   "macro_f1": 0.8552
+  }
+ },
+ "chosen_C": 10,
+ "thresholds": {
+  "maybeCrisis": 0.04,
+  "emergency": 0.61,
+  "crisis": 0.74,
+  "maybeEmergency": 0.37
+ },
+ "cv_out_of_fold": {
+  "crisis_recall_at_maybeCrisis": 0.992,
+  "everyday_flagged_at_maybeCrisis": 0.481,
+  "missed_crisis": 4
+ }
+}

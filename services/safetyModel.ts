@@ -5,7 +5,7 @@
 // It is right often enough to add the support line, not to open the crisis dialog: about 1 in 7 everyday look-alikes
 // set it off. It can only add help, never take away what the patterns found.
 import head from '../data/safety-head.json';
-import { assessRisk, type Risk } from './safety';
+import { assessRisk, soundsWorrying, type Risk } from './safety';
 import { embed } from './textModel';
 
 /** How sure the head is that one sentence is about a crisis, 0 to 1. */
@@ -20,6 +20,7 @@ function crisisScore(v: number[]): number {
 export async function soundsLikeCrisis(text: string, waitMs = 4000): Promise<boolean> {
   const whole = text.trim().replace(/\s+/g, ' ').slice(0, 2000);
   if (!whole) return false;
+  if (soundsWorrying(whole)) return true; // the word net needs no model, so it also works before the model has loaded
   // The whole text and each sentence, so one serious sentence in a long entry is not averaged away.
   const parts = [...new Set([whole, ...whole.split(/(?<=[.!?])\s+/).filter(s => s.length > 3)])].slice(0, 12);
   let timer: ReturnType<typeof setTimeout> | undefined;
