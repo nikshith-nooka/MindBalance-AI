@@ -37,13 +37,13 @@ Live site: [mindbalance.nikshith.cv](https://mindbalance.nikshith.cv)
 - **Progress**: mood over 14 or 30 days, streaks and the patterns in your own logs, worded as things that went
   together, never as causes, and only once there is enough data.
 - **Things that seemed to help you**: ranked from your own before-and-after ratings, never guessed.
-- **Get help now** on every screen, before and after signing in. Crisis language anywhere you type opens it.
+- **Get help now** on every screen, locked or not. Crisis language anywhere you type opens it, with 112 and Tele-MANAS 14416 first.
 - **Your choice of look**: light and dark themes, reduced motion, a bottom navigation bar on phones.
 - **Reminders** for a daily check-in and each habit, while the app is open in a tab.
 
 ## Screenshots
 
-All screenshots show the real app with its built-in **sample data** (the space is named "Sample", and the app labels
+All screenshots show the real app, taken before the December 2026 restyle (Ledger theme, no sign-in screen), with its built-in **sample data** (the app labels
 sample data "Sample" and "From sample data" wherever it appears). No real person's records are shown.
 
 | Desktop, light | Desktop, light |
@@ -68,7 +68,7 @@ sample data "Sample" and "From sample data" wherever it appears). No real person
   itself after a while without use, and wrong guesses make you wait longer each time. A forgotten passcode cannot be
   recovered by anyone.
 - **You stay in control.** See and forget "What MindBalance remembers", download an encrypted backup, restore it
-  into a new space, or delete everything, including the offline copy.
+  over what is here, or delete everything, including the offline copy, all on the **Your data** page (`/your-data`).
 - **No journal text in addresses, logs or searches.**
 
 The full picture, including what this does not protect against, is in [docs/security.md](docs/security.md) and
@@ -123,8 +123,10 @@ Every number here was measured and has a report or test behind it.
 | Journal feelings (27 emotions + neutral), 5,427 comments | macro-F1 0.452, micro-F1 0.533 | [ml/reports/emotion.json](ml/reports/emotion.json) |
 | A small language model as the Companion (Qwen2.5-0.5B) | 0 of 3 crisis messages got a crisis line; **not used** | [ml/reports/llm_trial.json](ml/reports/llm_trial.json), [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md) |
 | Offline copy on the first visit | 31 files, **51.3 MiB (53.8 MB)**; build fails over 30 MiB a file or 60 MiB in all | `vite.config.ts`, `npm run check:size`, [docs/deploy.md](docs/deploy.md) |
-| Unit and component tests | 376 passing | `npm test` |
-| End-to-end journeys on the built app | 11 on desktop, 7 of them again on a Pixel 7 | `npm run e2e`, [e2e/journeys.spec.ts](e2e/journeys.spec.ts) |
+| Crisis messages, 45 new ones (English, Hinglish, typos, a friend at risk), written before the rules changed | **29 of 45** on the first run; **45 of 45** after the fix (regression test, no longer unseen); 2 of 50 everyday messages flagged (4 %) | [tests/crisis-set.json](tests/crisis-set.json), [ml/reports/crisis_set.json](ml/reports/crisis_set.json), `tests/crisis-set.test.ts` (fails CI on any miss) |
+| Journal mood vs baselines, same 5,349 test comments | model 0.703 accuracy / 0.680 macro-F1; Naive Bayes 0.670 / 0.649; always-Neutral 0.400 / 0.190 | [ml/reports/metrics.json](ml/reports/metrics.json) (`ml/eval_metrics.py`) |
+| Unit and component tests | 436 passing | `npm test` |
+| End-to-end tests on the built app | 25 on desktop, 10 of them again on a Pixel 7 | `npm run e2e`, [e2e/journeys.spec.ts](e2e/journeys.spec.ts), [e2e/routes.spec.ts](e2e/routes.spec.ts) |
 
 Read with care: the everyday Companion messages were written by the same person as its examples, so that set is an
 in-app check, not an independent benchmark; the CounselChat questions are the independent one. The journal model was
@@ -134,7 +136,8 @@ trained on Reddit comments, not journals.
 
 MindBalance is a static site: `npm run build` writes everything to `dist/`, and any host that serves files can run
 it. The live site is a Cloudflare Workers static site at [mindbalance.nikshith.cv](https://mindbalance.nikshith.cv).
-`npm run deploy` publishes it and needs the owner's Cloudflare login; pushing to GitHub does not publish anything
+`npm run deploy` publishes it (Worker `nikshith-mindbalance`, Wrangler message `commit <hash>`) and needs the owner's
+Cloudflare login; pushing to GitHub does not publish anything. Unknown addresses get a real 404
 ([cloudflare/README.md](cloudflare/README.md)). To look at that build locally without publishing:
 
 ```bash
@@ -252,8 +255,8 @@ indirect ones. The meaning check finds many of those, not all. **Get help now** 
 
 ### Privacy and storage
 
-- **Accounts are local.** Each name has its own space in this browser. A name is not a password: anyone using the
-  same browser can open a space that has no passcode by typing its name.
+- **No accounts.** One guest space per browser, opened without a name or password. Named spaces from earlier versions
+  are moved into it on start (a passcode-locked one from the Your data page, with its passcode), so nothing is lost.
 - **Passcode lock.** With a passcode, your entries, habits and answers are encrypted with AES-GCM (256-bit) using a
   key derived from the passcode with PBKDF2-SHA-256 (310,000 iterations), with a fresh random salt and IV on every
   save. The derived key is non-extractable and kept in memory only while the space is open. A locked space locks
@@ -263,19 +266,19 @@ indirect ones. The meaning check finds many of those, not all. **Get help now** 
   `tests/accounts.test.ts` and `tests/feedback.test.ts` check this, and the end-to-end suite checks that the stored
   record holds only ciphertext.
 - **Backup and deletion.** Download an encrypted backup sealed with a backup passcode you choose, and restore it
-  into a new space from the sign-in screen. A readable JSON copy is still available after a warning that it is not
-  encrypted. Deleting the last account on the browser also clears the app's other storage keys and its IndexedDB
-  database, and can remove the offline copy and the service worker (`tests/security.test.tsx`).
-- **No journal text in logs or URLs.** Navigation uses `#/today`-style addresses only. A prompt chosen in the Library
+  on the Your data page. A readable JSON copy is still available after a warning that it is not encrypted. "Delete
+  all MindBalance data in this browser" clears every storage key and the IndexedDB database, and can remove the
+  offline copy and the service worker (`tests/security.test.tsx`).
+- **No journal text in logs or URLs.** Each screen has a fixed address (`/journal`, `/your-data`, ...). A prompt chosen in the Library
   is handed to the Journal in memory, not in the address.
 - **Journal search stays on the device.** It searches the copy of your entries already in memory once your space is
   open. The search words and results are never stored, logged or sent (`tests/storage-keys.test.tsx`).
-- **What is in storage with the passcode on.** Only four localStorage keys (plus `mindbalance:attempts:<name>`, a
-  count of wrong passcodes, only after a wrong one): `mindbalance:accounts` (names and whether each is locked),
-  `mindbalance:user:<name>` (the AES-GCM record: `v`, `salt`, `iv`, `data`), `mindbalance:prefs` (theme and reduced
-  motion) and `currentUser` (the name last signed in). IndexedDB holds only mood corrections, with their text
+- **What is in storage with the passcode on.** Only three localStorage keys (plus `mindbalance:attempts:guest`, a
+  count of wrong passcodes, only after a wrong one): `mindbalance:accounts` (whether the space is locked),
+  `mindbalance:user:guest` (the AES-GCM record: `v`, `salt`, `iv`, `data`) and `mindbalance:prefs` (theme and reduced
+  motion). IndexedDB holds only mood corrections, with their text
   encrypted. The offline cache holds only the app's own files and models, never your data.
-- **Migration.** Data saved by earlier versions (`logEntries_<name>`) is moved into the new format on first sign-in.
+- **Migration.** Data saved by earlier versions (`logEntries_<name>`, named spaces) is merged into the guest space.
 
 ### Security
 
@@ -314,7 +317,7 @@ best practices 100, SEO 100, with the installable-app checks met.
 
 ```bash
 npm run lint           # TypeScript check
-npm test               # Vitest (376 tests), including the safety eval
+npm test               # Vitest (436 tests), including the safety eval and the 45-message crisis set
 npm run build          # production build in dist/
 npm run check:size     # dist/ against the size budget (no file over 30 MiB, 60 MiB in all)
 npm run smoke          # headless Chrome on the build: no console errors or CSP violations, works offline
@@ -328,10 +331,10 @@ and both searches, a Companion reply, Library filters, favourites and a prompt t
 and a meditation, auto-lock with passcode backoff, encrypted backup, delete everything and restore, an offline
 reload, and "What MindBalance remembers".
 
-CI (`.github/workflows/ci.yml`) runs on every push to `main` and `dev` and on pull requests, on Node 22: type check;
-tests and `npm audit --omit=dev --audit-level=high`; build for the GitHub Pages path (`BASE_PATH=/MindBalance-AI/`),
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests, on Node 22: type check;
+tests (including the 100 % crisis set), the Ledger contrast check and `npm audit --omit=dev --audit-level=high`; build,
 size budget and the `dist` artifact; the smoke test on that artifact; and the end-to-end journeys with a cached
-Chromium (reports are uploaded only when it fails). Dependabot proposes npm and GitHub Actions updates weekly.
+Chromium (reports are uploaded only when it fails). Dependabot proposes npm and GitHub Actions updates weekly, against `main`.
 
 Retraining the journal model needs Python 3.12 and about 8 MB of downloads; see [DATASET.md](DATASET.md). Changes are
 listed in [CHANGELOG.md](CHANGELOG.md); how to contribute is in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -372,7 +375,7 @@ listed in [CHANGELOG.md](CHANGELOG.md); how to contribute is in [CONTRIBUTING.md
 - **CounselChat** (nbertagnolli), MIT: Companion test only (questions, never the answers).
 - **all-MiniLM-L6-v2** (sentence-transformers), Apache-2.0; ONNX export by Xenova. Run with
   **transformers.js** (Apache-2.0) and **ONNX Runtime Web** (MIT).
-- **Figtree** (Erik Kennedy) and **Literata** (TypeTogether), SIL Open Font License 1.1, bundled via @fontsource.
+- **IBM Plex Sans** and **IBM Plex Mono** (IBM), SIL Open Font License 1.1, bundled via @fontsource.
 - **Guidance the written exercises follow**: NHS, NIMH, Cleveland Clinic, University of Rochester Medical Center and
   Greater Good in Action (UC Berkeley). MindBalance is not affiliated with or endorsed by any of them.
 - Support notes, tips, prompts, playlists, thinking traps, meditations and safety patterns are written for this app.

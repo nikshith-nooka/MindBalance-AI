@@ -80,24 +80,23 @@ Stated plainly, because a wellbeing app should not promise more than it does:
   the development Mac (measured in the browser, five runs), and dedicated hardware is much faster. A short or common
   passcode can be guessed. The app requires at least 6 characters; a long passphrase is much safer. The backoff
   only slows guessing through the app itself, and clearing site data resets it.
-- **What is not encrypted.** Account names and whether each is locked, the theme setting, the name last signed in,
-  the wrong-passcode count, and the moods and dates of mood corrections. Without a passcode nothing is encrypted:
-  anyone using the browser can open the space by typing its name (the sign-in screen says so).
+- **What is not encrypted.** Whether the space is locked, the theme setting, the wrong-passcode count, and the moods
+  and dates of mood corrections. Without a passcode nothing is encrypted: anyone using the browser profile can read
+  it (the Your data page says so). There are no accounts: one guest space per browser.
 - **The device itself.** Malware on the computer or phone, a keylogger, or someone watching the screen are out of
   scope. Full-disk encryption and a device lock protect the browser's files when the device is off.
-- **Readable exports.** Settings can still download a readable copy of your data or mood corrections, after a
+- **Readable exports.** The Your data page can still download a readable copy of your data or mood corrections, after a
   warning that the file is not encrypted. Once downloaded, the file is outside the app's protection.
 
 ## Backups
 
-Settings offers **Download an encrypted backup**. You choose a backup passcode (at least 6 characters, typed twice);
+The Your data page (`/your-data`) offers **Download an encrypted backup**. You choose a backup passcode (at least 6 characters, typed twice);
 the file holds your name and data sealed with it (the same AES-GCM and PBKDF2 settings, its own fresh salt and IV)
-and nothing readable apart from a format marker and the export time. To restore, use **Restore from a backup file** on
-the sign-in screen: pick the file, give the new space a name that is not taken, and enter the backup passcode. The
-restored space is locked with that passcode. Nothing is written if the passcode is wrong or the file is not a
-backup. Mood corrections are not part of the backup. `tests/security.test.tsx` checks that the file contains no
-entry text or name, cannot be opened or restored with another passcode, and restores into a new account with the
-right one, from the sign-in screen too.
+and nothing readable apart from a format marker and the export time. To restore, use **Restore a backup** on the
+same page: pick the file and enter the backup passcode. The backup replaces what is in the browser and is locked with
+that passcode. Nothing is written if the passcode is wrong or the file is not a
+backup. Mood corrections travel inside the sealed file. `tests/security.test.tsx` checks that the file contains no
+entry text or name, cannot be opened or restored with another passcode, and restores with the right one, from the Your data page too.
 
 ## Deleting everything
 
@@ -147,7 +146,7 @@ font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; obj
 ## Safety checks on typed text
 
 Every place to type goes through `guard()` (`components/ui/Safety.tsx`, patterns in `services/safety.ts`) before
-anything is saved or sent. This release adds the sign-in name and the restored space's name. Passcode fields are
+anything is saved or sent. There is no sign-in name any more. Passcode fields are
 not checked: they are secrets and are never shown or stored. The safety evaluation still catches 155 of 155 crisis
 phrasings (`tests/safety-eval.test.ts`).
 

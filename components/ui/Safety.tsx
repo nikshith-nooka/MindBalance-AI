@@ -29,7 +29,14 @@ const EMERGENCY = [
 
 export const CrisisContent: React.FC = () => (
   <div className="space-y-5">
-    <p className="text-ink leading-relaxed">{CRISIS_HELPLINE_MESSAGE}</p>
+    <div>
+      <p className="text-sm font-semibold text-ink mb-2">In immediate danger, call your local emergency number</p>
+      <ul className="flex flex-wrap gap-2">
+        {EMERGENCY.map(e => (
+          <li key={e.href}><a href={e.href} className="chip">{e.label}<span className="text-ink-2">{e.where}</span></a></li>
+        ))}
+      </ul>
+    </div>
     <ul className="grid gap-2">
       {LINES.map(l => (
         <li key={l.href}>
@@ -40,14 +47,7 @@ export const CrisisContent: React.FC = () => (
         </li>
       ))}
     </ul>
-    <div>
-      <p className="text-sm font-semibold text-ink mb-2">In immediate danger, call your local emergency number</p>
-      <ul className="flex flex-wrap gap-2">
-        {EMERGENCY.map(e => (
-          <li key={e.href}><a href={e.href} className="chip">{e.label}<span className="text-ink-2">{e.where}</span></a></li>
-        ))}
-      </ul>
-    </div>
+    <p className="text-ink leading-relaxed">{CRISIS_HELPLINE_MESSAGE}</p>
     <p className="hint">MindBalance is not a crisis service and not a substitute for professional care.</p>
   </div>
 );

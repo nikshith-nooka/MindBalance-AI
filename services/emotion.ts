@@ -169,7 +169,10 @@ export async function analyzeJournalEntry(text: string): Promise<Omit<FullJourna
   const key = parts.length > 1 ? parts[strength.indexOf(Math.max(...strength))] : '';
   const quote = key ? ` What stood out most: "${key.length > 160 ? `${key.slice(0, 157).trimEnd()}...` : key}"` : '';
   const sides = new Set(emotions.map(e => FEELING_WORDS[e]).filter(Boolean));
-  const closing = mood === 'Neutral' && sides.size === 2 ? MIXED : CLOSING[mood];
+  // A feeling on the other side of the mood ("disappointed" in a mostly positive entry) gets the mixed closing, not
+  // "It is lovely to see".
+  const clash = (mood === 'Positive' && sides.has('Negative')) || (mood === 'Negative' && sides.has('Positive'));
+  const closing = (mood === 'Neutral' && sides.size === 2) || clash ? MIXED : CLOSING[mood];
   const close = risk !== 'none' || await soundsLikeCrisis(text) ? SUPPORT_LINE : closing[hash(text) % closing.length];
   const risky = medicalRisk(text);
   const medical = risky ? ` ${risky === 'emergency' ? MEDICAL_REPLY : MEDICAL_LINE}` : '';

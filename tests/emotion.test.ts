@@ -25,6 +25,13 @@ describe('emotion classifier', () => {
     const scared = await analyzeJournalEntry('I am really scared about the surgery next week. I am nervous and cannot stop worrying.');
     expect(scared.emotions.some(e => ['afraid', 'nervous'].includes(e))).toBe(true);
   });
+  it('does not close a reflection that names a hard feeling with "It is lovely to see"', async () => {
+    const r = await analyzeJournalEntry('Work was stressful today but a walk with my sister helped me feel calmer.');
+    if (r.mood === 'Positive' && r.emotions.some(e => ['disappointed', 'stressed', 'sad', 'nervous', 'afraid'].includes(e))) {
+      expect(r.summary).not.toContain('It is lovely to see');
+    }
+    expect(r.summary).not.toMatch(/disappointed.*It is lovely to see/);
+  });
   it('returns the shape the journal shows', async () => {
     const r = await analyzeJournalEntry('Work was fine. I went for a walk after dinner. Tomorrow I have a meeting.');
     expect(Object.keys(r).sort()).toEqual(['emotions', 'mood', 'summary']);
