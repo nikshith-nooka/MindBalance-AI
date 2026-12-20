@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-20",
+ "task": "journal mood (Positive / Neutral / Negative) from GoEmotions labels, ml/prepare.py",
+ "dataset": "GoEmotions (google-research-datasets/go_emotions, simplified, Apache-2.0), official train/validation/test splits",
+ "split": {
+  "train": 42588,
+  "test": 5349,
+  "seed": "official splits; model seed 42 (ml/train.py)"
+ },
+ "model": {
+  "name": "TF-IDF word 1-2 grams (10k) + logistic regression, int8 weights (public/models/emotion-heads.json)",
+  "accuracy": 0.7029,
+  "macro_f1": 0.6801
+ },
+ "baselines": {
+  "majority": {
+   "name": "always 'Neutral'",
+   "accuracy": 0.3999,
+   "macro_f1": 0.1904
+  },
+  "naive_bayes": {
+   "name": "multinomial Naive Bayes on word counts",
+   "accuracy": 0.6704,
+   "macro_f1": 0.6485
+  }
+ }
+}

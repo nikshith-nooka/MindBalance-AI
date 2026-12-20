@@ -48,6 +48,18 @@ Best emotions: gratitude 0.915, amusement 0.788, love 0.772, remorse 0.657. Weak
 
 For reference, the GoEmotions paper reports macro-F1 0.46 for a fine-tuned BERT-base on the same 28 labels; this 590 kB model is in the same range on this test set, but that is Reddit text, not journals.
 
+## Baselines (re-checked 2026-12-20, `ml/eval_metrics.py` -> `ml/reports/metrics.json`)
+
+Mood on the 5,349 test comments with a mood label, same split, baselines fit on train only:
+
+| | accuracy | macro-F1 |
+|---|---|---|
+| Shipped model (TF-IDF + logistic regression, int8) | 0.7029 | 0.6801 |
+| Naive Bayes on word counts | 0.6704 | 0.6485 |
+| Majority class (always Neutral) | 0.3999 | 0.1904 |
+
+The shipped weights were re-scored, not retrained; they give the same numbers as the original test run.
+
 ## Limitations
 
 - **Not tested on journals.** There is no public, openly licensed journal dataset with emotion labels. All numbers above are on Reddit comments.
