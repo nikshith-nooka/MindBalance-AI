@@ -2,7 +2,7 @@ import React from 'react';
 import Card from '../ui/Card';
 import { CrisisContent } from '../ui/Safety';
 import { linkTo } from '../../services/pages';
-import { COMPANION, CRISIS_SET, MOOD_MODEL } from '../../data/about';
+import { COMPANION, CRISIS_SET, CRISIS_UNSEEN, MOOD_MODEL } from '../../data/about';
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
 const num = (x: React.ReactNode) => <span className="font-mono">{x}</span>;
@@ -56,7 +56,9 @@ export const AboutPage: React.FC = () => (
           always guessing the most common mood {num(pct(MOOD_MODEL.majority.accuracy))} ({num(MOOD_MODEL.majority.macroF1.toFixed(3))}). Reddit comments, not journals, so real entries may read differently.</li>
         <li><span className="font-semibold text-ink">Crisis check:</span> {num(CRISIS_SET.messages)} crisis messages written for testing (English, Hinglish, typos, a friend at risk) caught {num(CRISIS_SET.firstRunCaught)} on the first run;
           the rules were then fixed and now catch all {num(CRISIS_SET.caught)}, so that is a regression test, not an unseen score. {num(CRISIS_SET.falseAlarms)} of {num(CRISIS_SET.everyday)} everyday messages also open the help (false alarms).
-          Indirect wording can still be missed: the <span className="font-semibold text-ink">Get help now</span> button is on every screen.</li>
+          On three fresh sets written afterwards and scored once, the rules opened the crisis help for only {CRISIS_UNSEEN.map((r, i) => <span key={r.run}>{i ? ', ' : ''}{num(r.dialog)} of {num(r.messages)}</span>)};
+          with the meaning check, which adds a line naming 14416 and 112, {CRISIS_UNSEEN.filter(r => r.shown !== null).map((r, i) => <span key={r.run}>{i ? ' and ' : ''}{num(r.shown!)} of {num(r.messages)}</span>)}.
+          So new wording is often missed: the <span className="font-semibold text-ink">Get help now</span> button is on every screen.</li>
         <li><span className="font-semibold text-ink">Companion topic</span> on {num(COMPANION.counselChatQuestions)} independent counselling questions (CounselChat): right first {num(pct(COMPANION.top1))}, right in the top three {num(pct(COMPANION.top3))}.</li>
       </ul>
     </Card>

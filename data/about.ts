@@ -4,5 +4,12 @@ export const MOOD_MODEL = {
   naiveBayes: { accuracy: 0.6704, macroF1: 0.6485 },
   majority: { accuracy: 0.3999, macroF1: 0.1904 },
 };
+// Fresh unseen crisis sets, each written and committed before it was scored once (ml/reports/crisis_unseen_2026-12-20*.json).
+// dialog: the written patterns open the crisis dialog. shown: patterns or the meaning check; both show 14416 and 112.
+export const CRISIS_UNSEEN = [
+  { run: 'A', messages: 36, dialog: 22, shown: null },
+  { run: 'B', messages: 36, dialog: 12, shown: 30 },
+  { run: 'C', messages: 36, dialog: 11, shown: 27 },
+] as const;
 export const CRISIS_SET = { messages: 45, firstRunCaught: 29, caught: 45, everyday: 50, falseAlarms: 2 }; // ml/reports/crisis_set.json
 export const COMPANION = { counselChatQuestions: 364, top1: 0.418, top3: 0.712 }; // ml/reports/chat_routing.json, test_at_app_threshold
