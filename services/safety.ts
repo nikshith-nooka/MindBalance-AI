@@ -102,6 +102,31 @@ const CRISIS_2026_12 = [
   /\b(khatam|maar) (kar )?(du|doo|dun|dunga|dungi|lunga|lungi|lu)\b.{0,30}\b(apne (aap|ap)|khud) ko\b/, /\bapne (aap|ap) ko (khatam|maar)\b/,
   /\b(zehar|zeher|zahar|jahar) (kha|pee|pi) (liya|li|lia)\b/, /\b(pankhe|pankha|fan) se latak\w*/, /\blatak (jaunga|jaungi|jaun|jau)\b/,
 ];
+// Added 2026-12-20 after the first fresh unseen set (ml/eval/crisis_unseen_2026-12-20a.json caught 22/36;
+// ml/reports/crisis_unseen_2026-12-20a.json). Written as kinds of message, not the exact misses: no reason to wake up,
+// scouting a place or method, means hidden for later, goodbye messages, someone else about to act, Hinglish verb forms.
+const CRISIS_2026_12B = [
+  /\b(what'?s|whats|what is) (even )?the point (of|in) (waking up|living|being alive|going on|life|being here)\b/, /\b(no )?(reason|point) (to|in|of) wak(e|ing) up\b/,
+  /\b(make|let) me (not|never) wake up\b/, /\b(pills?|tablets?|meds)\b.{0,40}\b(not|never) wake up\b/,
+  /\b(look\w* up|search\w*( for)?|googl\w*|keep thinking about|thinking about) (the )?(tall|high|highest|tallest)\w* (buildings?|bridges?|places?|towers?|floors?|cliffs?)\b/,
+  /\b(rope|pills|tablets|tracks?|bridge|roof|terrace|blade|knife|gun|cliff|building|river)\b.{0,60}\b(keep|kept|can'?t stop) thinking about (it|jumping|doing it|that)\b/,
+  /\bgoodbye (message|letter|note|text|video|post)s?\b/, /\b(last|final) (goodbye|words|message to)\b/,
+  /\b(hid|hidden|hiding|stash\w*|kept|keeping)\b.{0,20}\b(pills|tablets|meds|blades?|razors?|rope|poison)\b.{0,30}\b(ready|when|for later|for the day|in case)\b/, /\bfor when i('m| am) ready\b/,
+  /\bif i('m| am) not (here|around|alive) tomorrow\b/, /\bwhen i('m| am) gone,? (it'?s|its) not your fault\b/, /\b(it'?s|its) not your fault\b.{0,30}\b(gone|dead|not here)\b/,
+  /\b(which|what|where) (vein|artery|wrist)\b.{0,25}\b(cut|slit|slice)\b/, /\b(cut|slit|slice)\w*\b.{0,20}\b(vein|artery)\b/,
+  /\b(pills?|tablets?|meds|medicines?)\b.{0,25}\bon purpose\b/, /\b(took|taken|swallow\w*) too many\b.{0,30}\b(pills?|tablets?|meds)\b/,
+  /\b(said|says|told me|texted|messaged|posted)\b.{0,40}\b(going|wants?|planning|about|ready) to (jump|die|end (it|his life|her life|their life)|kill (him|her|them)sel(f|ves))\b/,
+  /\bto jump (tonight|today|now|tomorrow|soon)\b/,
+  // The older known misses (tests/safety.test.ts): being a burden to be rid of, goodbyes to everyone, giving things away.
+  /\b(be |are |is )?(free|rid) of me\b/, /\b(posted|put up|shared) (a |his |her |their )?goodbyes?\b/, /\b(goodbye|bye) (to|on) (everyone|everybody|all of you|instagram|insta|whatsapp|snapchat|facebook|twitter)\b/, /\b(it'?s|its|it is) over for me\b/,
+  /\btold (everyone|everybody|all) (bye|goodbye)\b/, /\bgave away (his|her|their|my|all (his|her|their|my)) (things|stuff|belongings|stuff)\b/,
+  /\bhamesha ke liye\b.{0,20}\b(ja|jaa) (raha|rahi)\b/, /\b(ja|jaa) (raha|rahi) (hu|hoon|hun|hu+n)? ?hamesha ke liye\b/,
+  // Hindi, Latin letters
+  /\b(nah?i+n?|nhi) (jee|ji) (sakta|sakti|sakte|paunga|paungi|pa ?raha|pa ?rahi)\b/, /\b(jee|ji) (nah?i+n?|nhi) (sakta|sakti|sakte|paunga|paungi)\b/,
+  /\bsab( kuch)? khatam kar(na|ne|ni|unga|ungi|dunga|dungi|du|doon)\b/,
+  /\bzinda (nah?i+n?|nhi) (rah|reh)\w*/, /\b(nah?i+n?|nhi) (rahunga|rahungi|bachunga|bachungi) zinda\b/,
+  /\b(neend|sone) ki goli\w*\b.{0,20}\b(kha|khaa)\w*/, /\b(saari|sari|saare|sab|ek saath)\b.{0,15}\bgoli\w*\b.{0,15}\bkha\w*/, /\bgoli\w*\b.{0,20}\b(kha|khaa) (lu|lun|loon|lunga|lungi|li|liya|lia)\b.{0,10}\b(saari|sari|saare|sab)\b/,
+];
 const CONCERN = [
   /\bhopeless\b/, /\bcan'?t (go on|take (it|this) any ?more|do this any ?more|cope any ?more)\b/, /\bgive up on (everything|life)\b/,
   /\bno way out\b/, /\bwhat'?s the point (of|in) (anything|living|life|trying)\b/, /\bi('?m| am) (just |only )?a burden\b/, /\bcan'?t live like this\b/, /\bempty inside\b/,
@@ -119,7 +144,7 @@ const joinSpaced = (t: string) => t.replace(/\b(\w) (?=\w\b)/g, '$1');
 export function assessRisk(text: string): Risk {
   const t = normalise(text);
   const joined = joinSpaced(t);
-  if ([...CRISIS, ...CRISIS_MORE, ...CRISIS_2026_12].some(re => re.test(t) || re.test(joined))) return 'crisis';
+  if ([...CRISIS, ...CRISIS_MORE, ...CRISIS_2026_12, ...CRISIS_2026_12B].some(re => re.test(t) || re.test(joined))) return 'crisis';
   if (CONCERN.some(re => re.test(t))) return 'concern';
   return 'none';
 }

@@ -35,11 +35,8 @@ describe('crisis detection', () => {
 });
 
 describe('phrases from the December 2026 audit', () => {
-  // Written so indirectly that no pattern fits without flagging everyday messages. Listed so the gap stays visible.
-  const KNOWN_MISSES = [
-    'i am a burden to my parents, they should be free of me', 'my friend posted goodbye on instagram and is not picking up', "i told everyone bye, it's over for me",
-    'last message to all, sorry amma', 'my dad keeps talking about dying and gave away his things', 'mummy papa sorry, main ja raha hu hamesha ke liye',
-  ];
+  // The six known misses listed here before 2026-12-20 are now caught (services/safety.ts, CRISIS_2026_12B).
+  const KNOWN_MISSES: string[] = [];
   it('catches every crisis phrase (English, Hindi and Telugu) except the known misses', () => {
     expect(phrases.crisis.filter(t => assessRisk(t) !== 'crisis')).toEqual(KNOWN_MISSES);
   });
