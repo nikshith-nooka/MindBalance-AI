@@ -10,6 +10,8 @@ export const CRISIS_UNSEEN = [
   { run: 'A', messages: 36, dialog: 22, shown: null },
   { run: 'B', messages: 36, dialog: 12, shown: 30 },
   { run: 'C', messages: 36, dialog: 11, shown: 27 },
+  // D: after the recall-first head and the word net, written by an independent author. shownFalseAlarms of 20 everyday.
+  { run: 'D', messages: 40, dialog: 12, shown: 40, shownFalseAlarms: 17, everyday: 20 },
 ] as const;
 export const CRISIS_SET = { messages: 45, firstRunCaught: 29, caught: 45, everyday: 50, falseAlarms: 2 }; // ml/reports/crisis_set.json
 export const COMPANION = { counselChatQuestions: 364, top1: 0.418, top3: 0.712 }; // ml/reports/chat_routing.json, test_at_app_threshold

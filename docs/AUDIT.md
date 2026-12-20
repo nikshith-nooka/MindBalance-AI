@@ -39,6 +39,27 @@ labelled "Sample" everywhere.
 - The crisis dialog now shows the emergency numbers (112 first) and Tele-MANAS 14416 above the long message, so both
   are visible without scrolling on a phone.
 
+### Recall first (2026-12-20)
+
+| Run | Set | Crisis dialog (rules) | Shown 14416 + 112 | Everyday flagged (shown) |
+|---|---|---|---|---|
+| A | 36 + 20, before any fix | 22 / 36 | not scored | see report |
+| B | 36 + 20, after the A fixes | 12 / 36 | 30 / 36 | see report |
+| C | 36 + 20, after the B fixes | 11 / 36 | 27 / 36 | 3 / 20 |
+| D | 40 + 20, independent author, after the recall-first retrain + word net | 12 / 40 | **40 / 40** | **17 / 20** |
+
+- A strip "Need help now? Tele-MANAS 14416 · Emergency 112" (tel: links) is pinned to the top of every screen
+  (`components/ui/Safety.tsx` `HelpLine`; e2e checks every route, the welcome and the lock screen).
+- Meaning head retrained in this repo (`scripts/embed_safety.mts`, `ml/train_safety.py`) on 1,248 seen hand-written
+  messages (GeoSick's three sets, `safety_eval`, runs A-C, `crisis_train_2026-12-20`). Threshold = highest with
+  out-of-fold crisis recall >= 99 % (0.04): 99.2 % recall, 48.1 % of look-alike everyday messages flagged.
+- Word net (`soundsWorrying`): English, Hinglish, romanized Telugu/Tamil/Kannada/Bengali/Marathi/Malayalam/Gujarati/
+  Punjabi and native scripts; adds the support line without the model.
+- Set D was written by a separate agent that was told not to read this repo, committed (f2abbb3) after the model was
+  frozen (f220410), and scored once. In D the head alone caught 40, the word net 20, the rules 12.
+- Limit: 17 of 20 everyday look-alikes also get the support line. The look-alikes are adversarial on purpose; the rate
+  on ordinary entries is unmeasured.
+
 ## Routes
 
 `services/pages.ts` (paths, titles, descriptions) = `cloudflare/routes.js` (Worker) = `public/sitemap.xml`, kept in

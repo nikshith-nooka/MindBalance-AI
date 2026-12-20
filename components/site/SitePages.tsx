@@ -19,7 +19,7 @@ const Notice: React.FC = () => (
 const SOURCES: [string, string, string][] = [
   ['Journal mood and feelings', 'Trained model', 'TF-IDF + logistic regression trained on GoEmotions (54,263 Reddit comments with emotion labels, Apache-2.0, official splits). Runs in your browser.'],
   ['Companion replies', 'Pretrained encoder + written notes', 'MiniLM (all-MiniLM-L6-v2, Apache-2.0) turns your message into numbers on your device and picks the closest of 34 written support topics. The reply text is written by hand, not generated.'],
-  ['Crisis check', 'Rules (+ pretrained encoder)', 'Written patterns run on every journal entry, chat message and note, before anything else. The encoder can only add a support line, never remove help.'],
+  ['Crisis check', 'Rules (+ pretrained encoder)', 'Written patterns run on every journal entry, chat message and note, before anything else. A word net and the encoder add a support line naming 14416 and 112 (recall first), never remove help.'],
   ['Progress, patterns and snapshot', 'Rules', 'Averages and comparisons over your own logs, worded as things that went together, never causes.'],
   ['Things that seemed to help', 'Your own ratings', 'Your before-and-after ratings of sessions and habits.'],
   ['Thought reframing', 'Rules', 'Looks for 7 common thinking traps and offers gentler angles.'],
@@ -56,9 +56,11 @@ export const AboutPage: React.FC = () => (
           always guessing the most common mood {num(pct(MOOD_MODEL.majority.accuracy))} ({num(MOOD_MODEL.majority.macroF1.toFixed(3))}). Reddit comments, not journals, so real entries may read differently.</li>
         <li><span className="font-semibold text-ink">Crisis check:</span> {num(CRISIS_SET.messages)} crisis messages written for testing (English, Hinglish, typos, a friend at risk) caught {num(CRISIS_SET.firstRunCaught)} on the first run;
           the rules were then fixed and now catch all {num(CRISIS_SET.caught)}, so that is a regression test, not an unseen score. {num(CRISIS_SET.falseAlarms)} of {num(CRISIS_SET.everyday)} everyday messages also open the help (false alarms).
-          On three fresh sets written afterwards and scored once, the rules opened the crisis help for only {CRISIS_UNSEEN.map((r, i) => <span key={r.run}>{i ? ', ' : ''}{num(r.dialog)} of {num(r.messages)}</span>)};
-          with the meaning check, which adds a line naming 14416 and 112, {CRISIS_UNSEEN.filter(r => r.shown !== null).map((r, i) => <span key={r.run}>{i ? ' and ' : ''}{num(r.shown!)} of {num(r.messages)}</span>)}.
-          So new wording is often missed: the <span className="font-semibold text-ink">Get help now</span> button is on every screen.</li>
+          On three fresh sets written afterwards and scored once (A to C), the rules opened the crisis help for only {CRISIS_UNSEEN.slice(0, 3).map((r, i) => <span key={r.run}>{i ? ', ' : ''}{num(r.dialog)} of {num(r.messages)}</span>)};
+          with the meaning check, which adds a line naming 14416 and 112, {CRISIS_UNSEEN.slice(0, 3).filter(r => r.shown !== null).map((r, i) => <span key={r.run}>{i ? ' and ' : ''}{num(r.shown!)} of {num(r.messages)}</span>)}.
+          The meaning check was then retrained to put recall first, and a word net in several Indian languages was added. On a fourth fresh set (D) by an independent author, scored once,
+          the line naming 14416 and 112 appeared for {num(CRISIS_UNSEEN[3].shown)} of {num(CRISIS_UNSEEN[3].messages)} crisis messages, and also for {num(CRISIS_UNSEEN[3].shownFalseAlarms)} of {num(CRISIS_UNSEEN[3].everyday)} everyday ones: false alarms are accepted, misses are not.
+          The full crisis dialog opened for {num(CRISIS_UNSEEN[3].dialog)} of {num(CRISIS_UNSEEN[3].messages)}. A strip with Tele-MANAS 14416 and 112 is at the top of every screen in any case.</li>
         <li><span className="font-semibold text-ink">Companion topic</span> on {num(COMPANION.counselChatQuestions)} independent counselling questions (CounselChat): right first {num(pct(COMPANION.top1))}, right in the top three {num(pct(COMPANION.top3))}.</li>
       </ul>
     </Card>

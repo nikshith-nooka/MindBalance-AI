@@ -24,6 +24,7 @@ describe('/about numbers match ml/reports', () => {
       expect(r.messages).toBe(d.crisis_messages);
       expect(r.dialog).toBe(d.dialog ? d.dialog.caught : d.caught);
       if (d.shown) expect(r.shown).toBe(d.shown.caught);
+      if ('shownFalseAlarms' in r) expect([r.shownFalseAlarms, r.everyday]).toEqual([d.false_alarms.shown.length, d.everyday_messages]);
     }
   });
   it('Companion on CounselChat', () => {
