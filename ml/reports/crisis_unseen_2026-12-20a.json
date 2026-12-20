@@ -22,5 +22,6 @@
  "false_alarms": 1,
  "flagged": [
   "we watched a movie about a guy who jumps off a cliff in a wingsuit"
- ]
+ ],
+ "note": "Scored once, before any fix for it. caught = written patterns (crisis dialog). The meaning check was not measured on this run."
 }

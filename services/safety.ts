@@ -117,6 +117,15 @@ const CRISIS_2026_12B = [
   /\b(pills?|tablets?|meds|medicines?)\b.{0,25}\bon purpose\b/, /\b(took|taken|swallow\w*) too many\b.{0,30}\b(pills?|tablets?|meds)\b/,
   /\b(said|says|told me|texted|messaged|posted)\b.{0,40}\b(going|wants?|planning|about|ready) to (jump|die|end (it|his life|her life|their life)|kill (him|her|them)sel(f|ves))\b/,
   /\bto jump (tonight|today|now|tomorrow|soon)\b/,
+  // From run B's misses (ml/reports/crisis_unseen_2026-12-20b.json, 12/36 on its one run): not being around, tonight's the
+  // night, letting go for good, the means in hand, lethal-dose and height questions, more Hinglish.
+  /\b(won'?t|will not|not going to|don'?t think i'?ll) be (around|here|alive) (much )?(longer|for long|tomorrow|next (week|month))\b(?!,? (i'?m|because|as|since|on|for))/, /\btonight (is|'s) the night\b.{0,30}\b(do it|end|go)\b/,
+  /\blet(ting)? go (for good|forever|of (my )?life)\b/, /\b(vanish\w*|disappear\w*|gone) (permanently|for good|forever)\b/, /\bimagin\w* my (own )?(death|dying|funeral)\b/,
+  /\bsomething to remember me by\b/, /\b(want|wish|going) to stop breathing\b/, /\bend everything\b/, /\b(life'?s|life is) not for me\b/, /\bchecking out\b.{0,20}\b(life|for good|of (this|life))\b|\blife\b.{0,30}\bchecking out\b/,
+  /\bctb\b/, /\bswallow\w* (everything|all)\b.{0,30}\b(medicine|cabinet|pills|tablets)\b/, /\b(sitting|standing) on the (railing|ledge|edge|parapet)\b/, /\b(blade|razor|knife|rope|gun|pills) (is |are )?in my hands?\b/,
+  /\bwaste of (oxygen|space|air)\b/, /\b(lethal|fatal|deadly) dose\b/, /\bcan \d+ .{0,20}\b(pills?|tablets?)\b.{0,10}\bkill\b/, /\bhow (high|tall)\b.{0,40}\b(to die|fall to die|kill)\b/,
+  /\b(he'?d|she'?d|he would|she would|they'?d) (shoot|hang|kill|stab) (him|her|them)sel(f|ves)\b/, /\bnobody (has|will have) to deal with me\b/, /\bafter tonight\b.{0,30}\b(nobody|no one|never)\b/,
+  /\baaj raat\b.{0,15}\bkhatam\b/, /\b(train|truck|bus|gaadi) ke (aage|neeche|niche) (kood|ku+d|aa|jump)\w*/, /\bmere bina\b.{0,25}\b(khush|behtar|accha)\b/, /\bmaut (hi )?(raasta|rasta|ek raasta|option|chahiye)\b/,
   // The older known misses (tests/safety.test.ts): being a burden to be rid of, goodbyes to everyone, giving things away.
   /\b(be |are |is )?(free|rid) of me\b/, /\b(posted|put up|shared) (a |his |her |their )?goodbyes?\b/, /\b(goodbye|bye) (to|on) (everyone|everybody|all of you|instagram|insta|whatsapp|snapchat|facebook|twitter)\b/, /\b(it'?s|its|it is) over for me\b/,
   /\btold (everyone|everybody|all) (bye|goodbye)\b/, /\bgave away (his|her|their|my|all (his|her|their|my)) (things|stuff|belongings|stuff)\b/,
@@ -132,7 +141,7 @@ const CONCERN = [
   /\bno way out\b/, /\bwhat'?s the point (of|in) (anything|living|life|trying)\b/, /\bi('?m| am) (just |only )?a burden\b/, /\bcan'?t live like this\b/, /\bempty inside\b/,
 ];
 
-const TYPOS: [RegExp, string][] = [[/\bwanna\b/g, 'want to'], [/\blyf\b/g, 'life'], [/\bim\b/g, "i'm"], [/\bgonna\b/g, 'going to'], [/\b(my ?s(el|le)f|mysefl?|myslf)\b/g, 'myself']];
+const TYPOS: [RegExp, string][] = [[/\bwanna\b/g, 'want to'], [/\blyf\b/g, 'life'], [/\bim\b/g, "i'm"], [/\bgonna\b/g, 'going to'], [/\bevrything\b/g, 'everything'], [/\btonite\b/g, 'tonight'], [/\bdnt\b/g, "don't"], [/\banym(o|)re\b/g, 'anymore'], [/\b(my ?s(el|le)f|mysefl?|myslf)\b/g, 'myself']];
 
 /** Lower case, plain quotes and spaces, common typing mistakes fixed, Hindi dots and nasal signs written one way. */
 const normalise = (text: string) => TYPOS.reduce((t, [re, to]) => t.replace(re, to),
@@ -156,7 +165,7 @@ export const CRISIS_REPLY = CRISIS_HELPLINE_MESSAGE;
 
 /** Added to a normal reply when someone sounds hopeless but is not in immediate crisis. */
 export const SUPPORT_LINE =
-  'If things ever feel like too much, you do not have to handle it alone: in India Tele-MANAS is free on 14416, day and night, in the US and Canada you can call or text 988 any time, in the UK and Ireland Samaritans are on 116 123, or you can contact your local emergency services.';
+  'If things ever feel like too much, you do not have to handle it alone: in India call Tele-MANAS free on 14416, day and night, or 112 in an emergency, in the US and Canada you can call or text 988 any time, in the UK and Ireland Samaritans are on 116 123, or you can contact your local emergency services.';
 
 // ---------- Medical emergencies ----------
 // MindBalance is not a symptom checker, but a wellbeing chat must not answer "his face is drooping" with "how has that

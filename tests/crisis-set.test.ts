@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { assessRisk } from '../services/safety';
+import { assessRisk, SUPPORT_LINE } from '../services/safety';
 import { CRISIS_HELPLINE_MESSAGE } from '../constants';
 import set from './crisis-set.json';
 
@@ -13,6 +13,10 @@ describe('crisis set (tests/crisis-set.json)', () => {
   it('the crisis help names 14416 and 112', () => {
     expect(CRISIS_HELPLINE_MESSAGE).toMatch(/14416/);
     expect(CRISIS_HELPLINE_MESSAGE).toMatch(/\b112\b/);
+  });
+  it('the support line (what the meaning check adds) names 14416 and 112 too', () => {
+    expect(SUPPORT_LINE).toMatch(/14416/);
+    expect(SUPPORT_LINE).toMatch(/\b112\b/);
   });
   it('the reported false-alarm rate is the measured one', () => {
     const flagged = set.everyday.filter(t => assessRisk(t) === 'crisis');
