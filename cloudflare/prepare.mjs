@@ -6,13 +6,6 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const NAME = 'mindbalance';
 const DOMAIN = 'nikshith.cv';
-const headers = {
-  'X-Content-Type-Options': 'nosniff',
-  'Strict-Transport-Security': 'max-age=31536000',
-  'Referrer-Policy': 'no-referrer',
-  'Content-Security-Policy': "frame-ancestors 'none'",
-};
-
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const out = join(root, '.cloudflare');
@@ -25,6 +18,19 @@ const FOREVER = 'public, max-age=31536000, immutable';
 if (!existsSync(join(dist, 'index.html'))) throw new Error('No dist/index.html: build the app first.');
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
 if (!/["']\/assets\//.test(html)) throw new Error('dist/ was built for a sub-path. Build again without BASE_PATH.');
+
+// The page's Content-Security-Policy (the meta tag vite.config.ts writes) is also sent as a header, with the parts a
+// meta tag cannot carry. The microphone is allowed for this site only (on-device voice typing in the journal).
+const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+if (!csp) throw new Error('dist/index.html has no Content-Security-Policy meta tag.');
+const headers = {
+  'X-Content-Type-Options': 'nosniff',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy': `${csp}; frame-ancestors 'none'`,
+  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
 
 rmSync(out, { recursive: true, force: true });
 cpSync(dist, site, { recursive: true });
