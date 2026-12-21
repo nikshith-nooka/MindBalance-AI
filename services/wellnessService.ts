@@ -5,7 +5,7 @@
 import { GENERAL_REFRAMES, PLAYLISTS, PROMPTS, TIPS, TRAPS, type Playlist } from '../data/wellness';
 import type { FullJournalEntry, LifestyleLog, LogEntry, Mood, MoodCheckIn, YouTubePlaylist } from '../types';
 import { score } from './emotion';
-import { CRISIS_REPLY, MEDICAL_REPLY, SUPPORT_LINE } from './safety';
+import { CRISIS_REPLY, MEDICAL_REPLY, supportFor } from './safety';
 import { checkRisk } from './safetyModel';
 import { intentOf } from './chat';
 import { HARM_OTHERS, NO_DIAGNOSIS } from '../data/notes';
@@ -108,7 +108,7 @@ export async function reframeNegativeThought(thought: string): Promise<string> {
     ? `This thought may include ${found.length === 1 ? 'a common thinking trap' : 'some common thinking traps'}: ${found.slice(0, 3).map(f => f.name).join(', ')}.\n\n`
     : '';
   const body = ideas.map(i => `• ${i}`).join('\n');
-  const end = risk === 'concern' ? `\n\n${SUPPORT_LINE}` : '';
+  const end = risk === 'none' ? '' : `\n\n${supportFor(risk)}`;
   return `It is understandable to feel this way, and noticing the thought is already a step.\n\n${named}Here are a few other ways to look at it:\n${body}${end}`;
 }
 
@@ -147,7 +147,7 @@ export async function mediaFinderReply(message: string): Promise<{ playlists: Yo
   const intent = intentOf(message);
   if (intent === 'medical') return { playlists: [], text: MEDICAL_REPLY };
   if (intent === 'harm-others') return { playlists: [], text: HARM_OTHERS };
-  if (intent === 'diagnosis') return { playlists: [], text: risk === 'concern' ? `${NO_DIAGNOSIS} ${SUPPORT_LINE}` : NO_DIAGNOSIS };
+  if (intent === 'diagnosis') return { playlists: [], text: risk === 'none' ? NO_DIAGNOSIS : `${NO_DIAGNOSIS} ${supportFor(risk)}` };
   const playlists = await getChatYouTubeRecommendations(message);
-  return risk === 'concern' ? { playlists, text: SUPPORT_LINE } : { playlists };
+  return risk === 'none' ? { playlists } : { playlists, text: supportFor(risk) };
 }

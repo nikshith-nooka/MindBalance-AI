@@ -4,8 +4,8 @@
 // public/models/emotion-heads.json (600 kB). featurise() reproduces scikit-learn's TfidfVectorizer exactly;
 // tests/emotion.test.ts checks it against numbers written by the training script.
 import type { FullJournalEntry, Mood } from '../types';
-import { assessRisk, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, SUPPORT_LINE } from './safety';
-import { soundsLikeCrisis } from './safetyModel';
+import { assessRisk, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, SUPPORT_LINE, supportFor } from './safety';
+import { crisisSignal } from './safetyModel';
 
 interface Head { labels: string[]; q: string; scale: number[]; b: number[]; threshold?: number[] }
 export interface Heads { vocab: string[]; idf: number[]; emotion: Head; mood: Head }
@@ -173,7 +173,8 @@ export async function analyzeJournalEntry(text: string): Promise<Omit<FullJourna
   // "It is lovely to see".
   const clash = (mood === 'Positive' && sides.has('Negative')) || (mood === 'Negative' && sides.has('Positive'));
   const closing = (mood === 'Neutral' && sides.size === 2) || clash ? MIXED : CLOSING[mood];
-  const close = risk !== 'none' || await soundsLikeCrisis(text) ? SUPPORT_LINE : closing[hash(text) % closing.length];
+  const signal = risk !== 'none' ? null : await crisisSignal(text);
+  const close = !signal ? SUPPORT_LINE : signal === 'none' ? closing[hash(text) % closing.length] : supportFor(signal);
   const risky = medicalRisk(text);
   const medical = risky ? ` ${risky === 'emergency' ? MEDICAL_REPLY : MEDICAL_LINE}` : '';
   return { summary: `${lead}${quote} ${close}${medical}`, mood, emotions };

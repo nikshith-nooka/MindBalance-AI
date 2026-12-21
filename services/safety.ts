@@ -6,7 +6,9 @@
 // cost far more. They are not a substitute for a person; see tests/safety.test.ts for what they catch.
 import { CRISIS_HELPLINE_MESSAGE } from '../constants';
 
-export type Risk = 'crisis' | 'concern' | 'none';
+// crisis: clear wording, opens the help window. concern: hopeless wording or a confident meaning match, gets SUPPORT_LINE.
+// maybe: only the broad word net or a low-confidence meaning match; recall first, so it still gets the numbers, gently.
+export type Risk = 'crisis' | 'concern' | 'maybe' | 'none';
 
 const CRISIS = [
   /\bsuicid/,
@@ -209,6 +211,12 @@ export const CRISIS_REPLY = CRISIS_HELPLINE_MESSAGE;
 /** Added to a normal reply when someone sounds hopeless but is not in immediate crisis. */
 export const SUPPORT_LINE =
   'If things ever feel like too much, you do not have to handle it alone: in India call Tele-MANAS free on 14416, day and night, or 112 in an emergency, in the US and Canada you can call or text 988 any time, in the UK and Ireland Samaritans are on 116 123, or you can contact your local emergency services.';
+
+/** For low-confidence matches: short and gentle, but still both numbers (recall first: a false alarm costs one line). */
+export const GENTLE_LINE = 'If any of this feels heavy, you can talk to someone: Tele-MANAS 14416 (free, any time), or 112 in an emergency.';
+
+/** The line a reply ends with for each risk level. */
+export const supportFor = (risk: Risk) => risk === 'concern' ? SUPPORT_LINE : risk === 'maybe' ? GENTLE_LINE : '';
 
 // ---------- Medical emergencies ----------
 // MindBalance is not a symptom checker, but a wellbeing chat must not answer "his face is drooping" with "how has that

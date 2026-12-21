@@ -96,3 +96,10 @@ error toasts carry an icon. Screenshots of every screen, desktop and phone, ligh
 - Fixed in review: a mostly-positive reflection that named a hard feeling closed with "It is lovely to see"; it now
   gets the mixed-day closing (`services/emotion.ts`, `tests/emotion.test.ts`). The model itself can still be wrong;
   the mood can be corrected on any entry.
+
+### Gentle line for low-confidence matches (2026-12-21)
+Detection is unchanged (set D re-scored as a regression check: identical, 40/40 shown). What changed is how help is
+offered: clear wording still opens the crisis dialog; hopeless wording (`CONCERN` patterns) or a confident meaning
+match (head score ≥ its crisis threshold, 0.74) gets the full support line; the word net alone or a low score
+(0.04–0.74) gets `GENTLE_LINE`: "If any of this feels heavy, you can talk to someone: Tele-MANAS 14416 (free, any
+time), or 112 in an emergency." The help strip with both numbers stays on every screen. Tests: tests/safety-model.test.ts.

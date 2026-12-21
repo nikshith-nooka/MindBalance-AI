@@ -12,7 +12,7 @@
 import { BYE, GENERIC, GREETING, HARM_OTHERS, NO_DIAGNOSIS, NOT_SURE, NOTES, THANKS, type Note } from '../data/notes';
 import type { Persona } from '../types';
 import { buildIndex, rankTopics, search } from './retrieval';
-import { assessRisk, CRISIS_REPLY, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, SUPPORT_LINE } from './safety';
+import { assessRisk, CRISIS_REPLY, MEDICAL_LINE, MEDICAL_REPLY, medicalRisk, supportFor } from './safety';
 import { checkRisk } from './safetyModel';
 import { cosine, embed, preload } from './textModel';
 
@@ -135,7 +135,7 @@ export async function reply(s: ChatSession, message: string): Promise<string> {
   const risk = await checkRisk(message, intent === 'talk' ? 60_000 : undefined);
   if (risk === 'crisis') return CRISIS_REPLY;
   const body = medicalRisk(message) === 'maybe' ? ` ${MEDICAL_LINE}` : ''; // chest pain or breathing trouble: often panic, not always
-  const withSupport = (text: string) => `${text}${body}${risk === 'concern' ? ` ${SUPPORT_LINE}` : ''}`;
+  const withSupport = (text: string) => `${text}${body}${risk === 'none' ? '' : ` ${supportFor(risk)}`}`;
   switch (intent) {
     case 'medical': return MEDICAL_REPLY;
     case 'harm-others': return HARM_OTHERS;
