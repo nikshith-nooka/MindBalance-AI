@@ -91,5 +91,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
+    // Line coverage of the logic (services, hooks, utils); `npm test -- --coverage`.
+    coverage: { include: ['services/**', 'hooks/**', 'utils/**'], reporter: ['text-summary', 'json-summary'] },
   },
 });
