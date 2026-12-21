@@ -1,0 +1,53 @@
+// Questions about the app itself, answered from what README.md and the About page say. The help box on the About page
+// (services/help.ts) picks the closest one by word match; it never writes new text and only knows these answers.
+// Keep them true: when a feature changes, change its answer here.
+export interface Faq { q: string; keywords: string; a: string }
+
+export const FAQ: Faq[] = [
+  { q: 'What is MindBalance?', keywords: 'mindbalance app features overview purpose',
+    a: 'A private wellbeing space that runs in your browser: mood check-ins, a journal that reflects back how you seem to feel, a supportive Companion chat, breathing and meditations, a Library of exercises and your own progress over time.' },
+  { q: 'Where is my data stored? Is it private?', keywords: 'privacy private data stored storage server cloud upload uploaded safe anyone else can see read journal entries tracking analytics',
+    a: 'Everything stays in this browser\'s storage. Nothing is uploaded, there is no account server and no tracking, and the app\'s security policy blocks connections to other sites.' },
+  { q: 'Do I need an account or to sign up?', keywords: 'account sign up signup login log in register email password',
+    a: 'No. There is no account and no sign-in: your space lives on this device. You can protect it with a passcode in Settings.' },
+  { q: 'How does the passcode lock work?', keywords: 'passcode lock encrypt encryption pin protect secure auto lock',
+    a: 'Turn it on in Settings. With a passcode, everything you write is encrypted on your device, the app locks itself after a while without use, and wrong guesses make you wait longer each time.' },
+  { q: 'I forgot my passcode. Can I get it back?', keywords: 'forgot forgotten lost reset recover recovery passcode',
+    a: 'No. A forgotten passcode cannot be recovered by anyone, because only you hold it. You can delete the locked space and start again.' },
+  { q: 'Does it work offline?', keywords: 'offline internet connection network no wifi download size first visit',
+    a: 'Yes. The first visit downloads about 54 MB (the app and its small models); after that everything, including Get help now, works offline. Calling a helpline still needs a phone signal.' },
+  { q: 'How do I back up, export or move my data?', keywords: 'backup back up export download restore move transfer file journal entries',
+    a: 'On the Your data page you can download an encrypted backup file and restore it later, on this or another browser.' },
+  { q: 'How do I delete my data?', keywords: 'delete erase remove clear wipe everything data',
+    a: 'On the Your data page you can delete everything, including the offline copy of the app. Clearing this site\'s data in the browser also deletes your entries.' },
+  { q: 'Does it sync between my devices?', keywords: 'sync devices phone laptop computer another device two',
+    a: 'No. Data stays on one device. To move it, download a backup on the Your data page and restore it on the other device.' },
+  { q: 'How does the Companion chat work?', keywords: 'companion chat bot reply replies talk how works topics styles listener motivator mentor media finder',
+    a: 'A small model on your device (all-MiniLM-L6-v2) matches your message to the closest of 34 written support topics. Replies are written by hand, not generated. It has four styles: Listener, Motivator, Mentor and Media Finder.' },
+  { q: 'Is this ChatGPT or a large language model?', keywords: 'ai chatgpt gpt llm large language model gemini generated artificial intelligence',
+    a: 'No large language model is used. Small models run in your browser: one for journal mood and one to match Companion topics. Nothing you type is sent anywhere.' },
+  { q: 'How is the journal reflection made?', keywords: 'journal reflection mood feelings emotion model accuracy wrong correct',
+    a: 'A small model trained on GoEmotions (Reddit comments) reads the entry on your device and suggests a mood and feelings. It can be wrong, so you can correct the mood on any entry.' },
+  { q: 'Where do I get help in a crisis?', keywords: 'help crisis emergency helpline number call suicide danger urgent 14416 112 988 samaritans',
+    a: 'Use Get help now, on every screen: Tele-MANAS 14416 (India, free, 24/7), 112 for emergencies, 988 in the US and Canada, Samaritans 116 123 in the UK and Ireland. MindBalance is not a crisis service.' },
+  { q: 'Can it diagnose me or give medication advice?', keywords: 'diagnose diagnosis medical medicine medication doctor therapy therapist treatment depression anxiety disorder condition test',
+    a: 'No. MindBalance does not diagnose and does not give medical or medication advice. It is not a substitute for professional care; please talk to a doctor or counsellor.' },
+  { q: 'Which languages does it support?', keywords: 'language languages hindi telugu english translate',
+    a: 'English only, apart from Hindi and Telugu crisis phrases (and some in other Indian languages) that open the help. No native speaker or clinician has reviewed that list yet.' },
+  { q: 'Can I get reminders?', keywords: 'reminder reminders notification notify daily habit',
+    a: 'Yes, for a daily check-in and each habit, in Settings. They only work while the app is open in a tab.' },
+  { q: 'Is there a dark mode?', keywords: 'dark mode theme light colours reduced motion appearance',
+    a: 'Yes. Light and dark themes and reduced motion are in Settings.' },
+  { q: 'What is in the Library?', keywords: 'library exercises breathing meditations prompts guides favourites filter',
+    a: '77 breathing patterns, meditations, exercises, journal prompts and topic guides, filtered by need, length and type, with favourites. Each exercise names the public guidance it follows.' },
+  { q: 'What does Progress show?', keywords: 'progress chart patterns streaks insights trends stats',
+    a: 'Your mood over 14 or 30 days, streaks and patterns in your own logs, worded as things that went together, never as causes, and only once there is enough data.' },
+  { q: 'Can I type with my voice?', keywords: 'voice speech microphone dictate dictation speak typing',
+    a: 'In the journal, where your browser can recognise speech on the device itself. If it cannot, the microphone button is not shown, so your voice never leaves the device.' },
+  { q: 'Can I install it like an app?', keywords: 'install app home screen pwa add phone',
+    a: 'Yes. It is a web app: use your browser\'s Install or Add to Home Screen option.' },
+  { q: 'How do I report a problem?', keywords: 'bug problem report issue broken feedback contact github',
+    a: 'Open an issue on GitHub with the link below. Please do not include anything you wrote in the app.' },
+];
+
+export const REPORT_URL = 'https://github.com/nikshith-nooka/MindBalance-AI/issues/new';

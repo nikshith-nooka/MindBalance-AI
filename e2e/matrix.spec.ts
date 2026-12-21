@@ -62,3 +62,19 @@ test('a pasted <script>, emoji and a very long entry are kept as plain text @mat
   await expect(page.locator('#journal-text')).toHaveValue('', { timeout: 60_000 });
   await expect(page.locator('article')).toHaveCount(2);
 });
+
+test('the About help box answers app questions offline, and crisis wording there opens the help @matrix', async ({ page }) => {
+  await createSpace(page);
+  await go(page, 'about');
+  const box = page.getByRole('region', { name: 'Questions about the app' });
+  await box.getByLabel('Your question about MindBalance').fill('will it work without internet?');
+  await box.getByRole('button', { name: 'Ask' }).click();
+  await expect(box.getByRole('status')).toContainText('works offline');
+  await box.getByLabel('Your question about MindBalance').fill('what is the capital of france');
+  await box.getByRole('button', { name: 'Ask' }).click();
+  await expect(box.getByRole('status')).toContainText('I can only answer questions about how MindBalance works');
+  await expect(box.getByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', 'https://github.com/nikshith-nooka/MindBalance-AI/issues/new');
+  await box.getByLabel('Your question about MindBalance').fill(CRISIS_IN[2]);
+  await box.getByRole('button', { name: 'Ask' }).click();
+  await expectDialogWithNumbers(page);
+});

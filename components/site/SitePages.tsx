@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Card from '../ui/Card';
-import { CrisisContent } from '../ui/Safety';
+import { CrisisContent, useSafety } from '../ui/Safety';
 import { linkTo } from '../../services/pages';
+import { answerHelp } from '../../services/help';
+import { SUPPORT_LINE } from '../../services/safety';
+import { REPORT_URL } from '../../data/faq';
 import { COMPANION, CRISIS_SET, CRISIS_UNSEEN, MOOD_MODEL } from '../../data/about';
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
@@ -25,6 +28,36 @@ const SOURCES: [string, string, string][] = [
   ['Thought reframing', 'Rules', 'Looks for 7 common thinking traps and offers gentler angles.'],
   ['Check-ins', 'You', 'Your own rating on a five-face scale. No questionnaire is scored and nothing is diagnosed.'],
 ];
+
+/** Questions about the app, answered offline from data/faq.ts. Every question goes through the crisis check first. */
+const AskAboutApp: React.FC = () => {
+  const { guard } = useSafety();
+  const [question, setQuestion] = useState('');
+  const [reply, setReply] = useState<{ text: string; support: boolean } | null>(null);
+  const ask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!question.trim()) return;
+    const risk = guard(question);
+    if (risk === 'crisis') { setQuestion(''); setReply(null); return; } // the help window is open
+    const faq = answerHelp(question);
+    setReply({
+      text: faq ? faq.a : 'I can only answer questions about how MindBalance works, and I do not have an answer for that one. Try asking about privacy, the passcode, offline use or your data.',
+      support: risk === 'concern',
+    });
+  };
+  return (
+    <Card title="Questions about the app" description="Answered on this device from the app's own help text. It knows only MindBalance.">
+      <form onSubmit={ask} className="flex gap-2">
+        <label htmlFor="help-question" className="sr-only">Your question about MindBalance</label>
+        <input id="help-question" className="field flex-1" value={question} onChange={e => setQuestion(e.target.value)} maxLength={300}
+          placeholder="For example: does it work offline?" autoComplete="off" />
+        <button type="submit" className="btn-secondary" disabled={!question.trim()}>Ask</button>
+      </form>
+      {reply && <p role="status" className="text-ink mt-3">{reply.text}{reply.support ? ` ${SUPPORT_LINE}` : ''}</p>}
+      <p className="hint mt-3">Something not working? <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">Report a problem</a> on GitHub (please leave out anything you wrote in the app).</p>
+    </Card>
+  );
+};
 
 export const AboutPage: React.FC = () => (
   <div className="grid gap-5 md:gap-6 max-w-3xl">
@@ -69,6 +102,8 @@ export const AboutPage: React.FC = () => (
       <p className="text-ink-2">Entries, check-ins, habits and answers are kept in this browser's storage only, encrypted if you turn on the passcode lock.
         See or delete all of it on <a {...linkTo('data')} className="text-accent underline underline-offset-2">Your data</a>.</p>
     </Card>
+
+    <AskAboutApp />
 
     <Card title="If you are struggling"><CrisisContent /></Card>
   </div>
