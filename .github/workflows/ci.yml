@@ -44,7 +44,15 @@ jobs:
       - run: npm ci
       # Includes tests/crisis-set.test.ts: every crisis message must open the help with 14416 and 112 (100 %).
       - name: Unit tests
-        run: npm test
+        run: npm test -- --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unit-results
+          path: |
+            test-results/unit-junit.xml
+            coverage/coverage-summary.json
+          retention-days: 14
       - name: Ledger colour contrast
         run: python3 scripts/ledger_contrast.py
       - name: Dependency audit
@@ -66,6 +74,12 @@ jobs:
         run: npm run build
       - name: Size budget
         run: npm run check:size
+      # The Worker's headers: the full CSP (with frame-ancestors) and a Permissions-Policy on every response.
+      - name: Cloudflare headers
+        run: |
+          node cloudflare/prepare.mjs
+          grep -q "Content-Security-Policy: default-src 'self'.*frame-ancestors 'none'" .cloudflare/public/_headers
+          grep -q "Permissions-Policy: camera=()" .cloudflare/public/_headers
       - uses: actions/upload-artifact@v7
         with:
           name: dist
@@ -121,13 +135,38 @@ jobs:
       - name: Install Chromium system libraries
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      # Builds the app and serves it with `vite preview` (playwright.config.ts): desktop journeys, then the key ones on a Pixel 7.
+      # Builds the app and serves it with `vite preview` (playwright.config.ts): desktop journeys, the key ones and axe
+      # on a Pixel 7, then the @matrix journeys on nine device profiles. Retries are off.
       - name: End-to-end tests
         run: npm run e2e
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
           name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  # Visual regression on five screens, in the same Playwright image the baselines were made in (e2e/visual.spec.ts).
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Visual regression
+        run: npx playwright test e2e/visual.spec.ts --project=desktop
+        env:
+          VISUAL: '1'
+          HOME: /root
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: visual-report
           path: |
             playwright-report
             test-results
