@@ -236,6 +236,15 @@ test('offline: after the first visit, reload offline, unlock and save an entry @
   await expect(page.locator('article').first()).toContainText(/Mostly (positive|neutral|low)/);
 });
 
+test('offline on the first visit, without a reload: a journal entry is still saved', async ({ page, context }) => {
+  test.setTimeout(240_000);
+  await createSpace(page);
+  await waitForOfflineCache(page);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true); // the page is served offline
+  await context.setOffline(true);
+  await writeEntry(page, 'Lost signal halfway through writing this, and it still saved.');
+});
+
 test('Settings shows what MindBalance remembers, and forgets an item', async ({ page }) => {
   await createSpace(page);
   await go(page, 'library');

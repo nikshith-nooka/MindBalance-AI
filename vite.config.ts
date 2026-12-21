@@ -74,6 +74,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,wasm,json,onnx}'],
         maximumFileSizeToCacheInBytes: MAX_FILE,
         cleanupOutdatedCaches: true,
+        // The first visit's page is served by the worker as soon as it is ready, so going offline before any reload
+        // still works (the offline banner says it does). Updates still wait for the "new version" prompt.
+        clientsClaim: true,
         manifestTransforms: [async entries => {
           const total = entries.reduce((s, e) => s + e.size, 0);
           if (total > MAX_TOTAL) throw new Error(`Offline cache is ${(total / 1048576).toFixed(1)} MB, over the ${MAX_TOTAL / 1048576} MB limit.`);
