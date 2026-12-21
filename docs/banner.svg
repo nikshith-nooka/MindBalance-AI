@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-labelledby="t d">
+  <title id="t">MindBalance AI</title>
+  <desc id="d">A private wellbeing space that runs in your browser. Help: Tele-MANAS 14416, emergency 112.</desc>
+  <rect width="1200" height="240" fill="#f7f7f5"/>
+  <rect y="0" width="1200" height="34" fill="#ffffff"/>
+  <line x1="0" y1="34" x2="1200" y2="34" stroke="#e3e3df"/>
+  <text x="600" y="22" text-anchor="middle" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1b1d21">Need help now? <tspan fill="#b42318" text-decoration="underline">Tele-MANAS 14416</tspan> · <tspan fill="#b42318" text-decoration="underline">Emergency 112</tspan></text>
+  <circle cx="132" cy="137" r="44" fill="#e9e5f7"/>
+  <path d="M104 142 q14 -22 28 0 t28 0" fill="none" stroke="#6b4fbb" stroke-width="6" stroke-linecap="round"/>
+  <path d="M104 126 q14 -22 28 0 t28 0" fill="none" stroke="#6b4fbb" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+  <text x="206" y="134" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="54" font-weight="300" fill="#1b1d21">MindBalance AI</text>
+  <text x="208" y="176" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#55585f">Check in, journal, talk it through and breathe. Private, on your device, works offline.</text>
+</svg>

@@ -1,5 +1,21 @@
 # MindBalance AI
 
+<p align="center"><img src="docs/banner.svg" width="100%" alt="MindBalance AI. Check in, journal, talk it through and breathe. Private, on your device, works offline. Need help now? Tele-MANAS 14416, Emergency 112."></p>
+
+<p align="center">
+  <a href="https://github.com/nikshith-nooka/MindBalance-AI/actions/workflows/ci.yml"><img src="https://github.com/nikshith-nooka/MindBalance-AI/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://mindbalance.nikshith.cv"><img src="https://img.shields.io/badge/live-mindbalance.nikshith.cv-6b4fbb" alt="Live site"></a>
+  <a href="#licences-and-credits"><img src="https://img.shields.io/badge/licence-not%20chosen%20yet-lightgrey" alt="Licence: not chosen yet"></a>
+</p>
+
+**A private wellbeing journal and companion that runs entirely in your browser, with crisis help one tap away on every screen.**
+
+What it does:
+
+- **Check in and journal**: a five-face mood check-in and a journal whose entries get a short reflection from a small on-device model.
+- **Talk it through**: a Companion chat that matches your message to 34 hand-written support topics with an on-device model; no text is generated or sent anywhere.
+- **Stay safe**: every place you type is checked for crisis wording first (English, Hindi, Telugu and more), and Tele-MANAS 14416 and 112 are on every screen.
+
 A quiet place to put your day down. MindBalance is a private wellbeing space that runs entirely in your browser:
 check in with how you feel, keep a journal that gently reflects back what you wrote, talk things through with a
 supportive companion, breathe along with a calm pacer, follow short guided meditations and see your own patterns
@@ -127,8 +143,8 @@ Every number here was measured and has a report or test behind it.
 | Crisis messages, 3 fresh unseen sets of 36 (2026-12-20), each committed before scoring and scored once | Rules (crisis dialog): **22, 12 and 11 of 36**. Rules or meaning check (both show 14416 and 112): runs B and C **30 and 27 of 36**. Fixes after each run make the earlier sets seen | `ml/reports/crisis_unseen_2026-12-20{a,b,c}.json` |
 | Crisis messages, fresh unseen set D of 40 (2026-12-20), by an independent author, after the recall-first retrain and the word net; committed before scoring (f2abbb3), scored once | Shown 14416 and 112: **40 of 40**; crisis dialog 12 of 40; everyday messages also shown the line: **17 of 20** (accepted, recall first) | [ml/reports/crisis_unseen_2026-12-20d.json](ml/reports/crisis_unseen_2026-12-20d.json), [ml/reports/safety_head_cv.json](ml/reports/safety_head_cv.json) |
 | Journal mood vs baselines, same 5,349 test comments | model 0.703 accuracy / 0.680 macro-F1; Naive Bayes 0.670 / 0.649; always-Neutral 0.400 / 0.190 | [ml/reports/metrics.json](ml/reports/metrics.json) (`ml/eval_metrics.py`) |
-| Unit and component tests | 436 passing | `npm test` |
-| End-to-end tests on the built app | 25 on desktop, 10 of them again on a Pixel 7 | `npm run e2e`, [e2e/journeys.spec.ts](e2e/journeys.spec.ts), [e2e/routes.spec.ts](e2e/routes.spec.ts) |
+| Unit and component tests | 443 passing; line coverage of `services/`, `hooks/`, `utils/` 96.9 % | `npm test -- --coverage` |
+| End-to-end tests on the built app | 87: journeys on desktop and a Pixel 7, 4 journeys on 9 device profiles (Hindi and Telugu crisis wording, help strip on every screen), axe in light and dark, 5 visual baselines | `npm run e2e`, [e2e/](e2e/) |
 
 Read with care: the everyday Companion messages were written by the same person as its examples, so that set is an
 in-app check, not an independent benchmark; the CounselChat questions are the independent one. The journal model was
@@ -174,6 +190,41 @@ There is no database server and no API. Data is kept in the browser's localStora
 ---
 
 ## How it works
+
+```mermaid
+flowchart LR
+  U([You]) --> UI[React app in the browser]
+  UI --> S{Safety check<br/>services/safety.ts}
+  S -- crisis wording --> H[Get help now<br/>14416, 112, 108, 988, 116 123]
+  S -- otherwise --> J[Journal reflection<br/>TF-IDF + logistic regression]
+  S -- otherwise --> C[Companion<br/>MiniLM + 34 written topics]
+  S -- otherwise --> A[About help box<br/>TF-IDF over the app's FAQ]
+  C -.-> M[Meaning check<br/>MiniLM + logistic head: adds 14416 and 112]
+  J --> V[(Browser storage<br/>encrypted with a passcode)]
+  CF[Cloudflare Worker<br/>static files + headers] --> SW[Service worker<br/>offline copy, 51 MiB]
+  SW --> UI
+```
+
+### AI map
+
+| Feature | Kind | What runs | Online/offline |
+|---|---|---|---|
+| Journal mood and feelings | Ours (trained) | TF-IDF + logistic regression on GoEmotions, 590 kB JSON, in the browser | Offline |
+| Companion replies | Pretrained + ours | all-MiniLM-L6-v2 (int8 ONNX, transformers.js) picks one of 34 hand-written topics | Offline |
+| Crisis check | Rules + pretrained + ours | Written patterns (English, Hindi, Telugu and more), a word net, and a logistic head on MiniLM embeddings | Offline |
+| About help box | Rules | Word TF-IDF over the FAQ in `data/faq.ts`; answers only from it | Offline |
+| Progress, patterns, things that helped | Rules | Averages and comparisons over your own logs | Offline |
+| Voice typing | Browser | Chrome's on-device speech recognition (`processLocally`) only; hidden elsewhere | Offline once installed |
+| Gemini or any cloud model | Not used | None. A cloud model would need a key and would send text off the device | - |
+
+### Model card summary
+
+| Model | Number | Source |
+|---|---|---|
+| Journal mood (3 classes), 5,349 GoEmotions test comments | accuracy 0.703, macro-F1 0.680 | [ml/reports/metrics.json](ml/reports/metrics.json), [MODEL_CARD_EMOTION.md](MODEL_CARD_EMOTION.md) |
+| Companion topic, 364 CounselChat questions | 41.8 % right first, 71.2 % in top 3 | [ml/reports/chat_routing.json](ml/reports/chat_routing.json), [MODEL_CARD_COMPANION.md](MODEL_CARD_COMPANION.md) |
+| Crisis set D, 40 unseen crisis messages, scored once | 40 of 40 shown 14416 and 112; 12 of 40 crisis dialog | [ml/reports/crisis_unseen_2026-12-20d.json](ml/reports/crisis_unseen_2026-12-20d.json) |
+| Crisis regression set, 155 phrasings | 155 of 155 | [ml/reports/safety_eval.json](ml/reports/safety_eval.json) |
 
 ![Architecture: you use the React app in your browser. Cloudflare Workers serves the static site, and a service worker keeps the offline copy. Every text goes through the safety check first. The journal reader and the Companion use on-device models. A passcode vault encrypts what is saved to browser storage if a passcode is set, and backups are encrypted files you keep. Training scripts run on the developer machine and only supply the model weights.](docs/architecture.svg)
 
@@ -303,8 +354,10 @@ font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; obj
   `services/runtime.ts`).
 
 `vite preview` sends the same policy as a header, plus `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`
-and `Referrer-Policy: no-referrer`. A host should send them as headers too: the self-hosting container does, GitHub
-Pages cannot (see [docs/deploy.md](docs/deploy.md)).
+and `Referrer-Policy: no-referrer`. The live Cloudflare site sends the full policy with `frame-ancestors 'none'`, HSTS,
+`nosniff`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` (no camera, location or payment; microphone for this
+site only) and `Cross-Origin-Opener-Policy: same-origin` (`cloudflare/prepare.mjs`; CI checks them). The self-hosting
+container sends headers too; GitHub Pages cannot (see [docs/deploy.md](docs/deploy.md)).
 
 ### Offline
 
@@ -319,11 +372,13 @@ best practices 100, SEO 100, with the installable-app checks met.
 
 ```bash
 npm run lint           # TypeScript check
-npm test               # Vitest (436 tests), including the safety eval and the 45-message crisis set
+npm test               # Vitest (443 tests), including the safety eval and the 45-message crisis set
+npm test -- --coverage # the same, with line coverage of services, hooks and utils
 npm run build          # production build in dist/
 npm run check:size     # dist/ against the size budget (no file over 30 MiB, 60 MiB in all)
 npm run smoke          # headless Chrome on the build: no console errors or CSP violations, works offline
-npm run e2e            # Playwright journeys on the build, desktop and Pixel 7 (first run: npx playwright install chromium)
+npm run e2e            # Playwright on the build: journeys, axe, and the 9-device matrix (first run: npx playwright install chromium)
+PW_BROWSER=webkit npx playwright test --project='matrix*'   # the device matrix in WebKit
 ```
 
 The end-to-end journeys build the app and serve it with `vite preview`, so the real security policy and service
