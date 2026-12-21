@@ -18,8 +18,9 @@ const useOnline = () => {
 export const OfflineBanner: React.FC = () => {
   const online = useOnline();
   if (online) return null;
+  // Not sticky: a sticky banner sat on top of the crisis help strip once the page was scrolled.
   return (
-    <div role="status" className="sticky top-0 z-40 bg-sunken text-ink text-sm px-4 py-2 flex items-center justify-center gap-2 text-center">
+    <div role="status" className="bg-sunken text-ink text-sm px-4 py-2 flex items-center justify-center gap-2 text-center">
       <Icon name="offline" className="w-4 h-4 shrink-0" />
       <span>You are offline. Everything still works on this device, including Get help now (calls need a phone signal).</span>
     </div>

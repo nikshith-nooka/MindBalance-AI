@@ -78,3 +78,20 @@ test('the About help box answers app questions offline, and crisis wording there
   await box.getByRole('button', { name: 'Ask' }).click();
   await expectDialogWithNumbers(page);
 });
+
+test('offline and scrolled, nothing covers 14416 and 112 in the help strip @matrix', async ({ page, context }) => {
+  await createSpace(page);
+  await go(page, 'library');
+  await context.setOffline(true);
+  await expect(page.getByText('You are offline.')).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 1500));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  for (const href of ['tel:14416', 'tel:112']) {
+    const onTop = await page.evaluate(h => {
+      const r = document.querySelector(`[data-helpline] a[href="${h}"]`)!.getBoundingClientRect();
+      return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-helpline]');
+    }, href);
+    expect(onTop, `${href} is covered`).toBe(true);
+  }
+  await context.setOffline(false);
+});
