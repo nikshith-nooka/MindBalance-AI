@@ -1,0 +1,4 @@
+# SHA-256 checksums of the model files in ml/data_manifest.json, not secrets.
+23a2dfd080b207d4b6f931860d0af757064421e2:ml/data_manifest.json:generic-api-key:9
+23a2dfd080b207d4b6f931860d0af757064421e2:ml/data_manifest.json:generic-api-key:10
+23a2dfd080b207d4b6f931860d0af757064421e2:ml/data_manifest.json:generic-api-key:11
